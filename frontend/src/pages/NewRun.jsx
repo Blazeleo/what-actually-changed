@@ -37,7 +37,9 @@ export default function NewRun() {
   const sourceRef = useRef(null);
 
   useEffect(() => {
-    listDocuments().then(setDocuments);
+    listDocuments()
+      .then(setDocuments)
+      .catch((err) => setError(String(err)));
     return () => sourceRef.current?.close();
   }, []);
 

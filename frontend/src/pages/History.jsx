@@ -15,10 +15,13 @@ function impactBadge(run) {
 
 export default function History() {
   const [runs, setRuns] = useState([]);
+  const [loadError, setLoadError] = useState(null);
   const [expandedId, setExpandedId] = useState(null);
 
   useEffect(() => {
-    listRuns().then(setRuns);
+    listRuns()
+      .then(setRuns)
+      .catch((err) => setLoadError(String(err)));
   }, []);
 
   return (
@@ -30,9 +33,22 @@ export default function History() {
         future runs. Click a row for the full memo.
       </p>
 
-      {runs.length === 0 && <p className="muted">No completed runs yet — go run something first.</p>}
+      {loadError && (
+        <div className="banner banner--error">
+          {loadError}
+          <br />
+          <span className="muted">
+            Start it with: <code>uvicorn index_copilot.webapp.app:app --port 8000</code>, then reload
+            this page.
+          </span>
+        </div>
+      )}
 
-      {runs.length > 0 && (
+      {!loadError && runs.length === 0 && (
+        <p className="muted">No completed runs yet — go run something first.</p>
+      )}
+
+      {!loadError && runs.length > 0 && (
         <table className="history-table">
           <thead>
             <tr>

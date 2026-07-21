@@ -1,13 +1,50 @@
 const BASE = "/api";
 
-export async function listDocuments() {
-  const res = await fetch(`${BASE}/documents`);
+const BACKEND_HINT = 'is "uvicorn index_copilot.webapp.app:app" running on :8000?';
+
+// In dev, Vite proxies /api/* to :8000 (see vite.config.js). If the backend
+// process itself is down, the proxy is still up and answers with a real
+// HTTP error (502/503/504) rather than the browser's fetch() throwing a
+// network error - so both cases need to read as "backend unreachable",
+// not just a raw status code nobody but a developer would parse.
+function unreachableMessage(detail) {
+  return `Can't reach the backend — ${BACKEND_HINT} (${detail})`;
+}
+
+async function request(path, options) {
+  let res;
+  try {
+    res = await fetch(path, options);
+  } catch (err) {
+    throw new Error(unreachableMessage(err.message));
+  }
+  if ([502, 503, 504].includes(res.status)) {
+    throw new Error(unreachableMessage(`proxy got HTTP ${res.status} from the backend`));
+  }
+  if (!res.ok) {
+    throw new Error(`${path} returned ${res.status}`);
+  }
   return res.json();
 }
 
+function getJSON(path) {
+  return request(path);
+}
+
+function postJSON(path, body) {
+  return request(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export async function listDocuments() {
+  return getJSON(`${BASE}/documents`);
+}
+
 export async function getDocumentText(path) {
-  const res = await fetch(`${BASE}/documents/text?path=${encodeURIComponent(path)}`);
-  return res.json();
+  return getJSON(`${BASE}/documents/text?path=${encodeURIComponent(path)}`);
 }
 
 export function documentRawUrl(path) {
@@ -15,13 +52,7 @@ export function documentRawUrl(path) {
 }
 
 export async function createRun(payload) {
-  const res = await fetch(`${BASE}/runs`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-  if (!res.ok) throw new Error(`create_run failed: ${res.status}`);
-  return res.json();
+  return postJSON(`${BASE}/runs`, payload);
 }
 
 /**
@@ -42,21 +73,13 @@ export function streamRun(runId, { onNode, onInterrupt, onError }) {
 }
 
 export async function submitDecision(runId, decision) {
-  const res = await fetch(`${BASE}/runs/${runId}/decision`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ decision }),
-  });
-  if (!res.ok) throw new Error(`decision failed: ${res.status}`);
-  return res.json();
+  return postJSON(`${BASE}/runs/${runId}/decision`, { decision });
 }
 
 export async function listRuns() {
-  const res = await fetch(`${BASE}/runs`);
-  return res.json();
+  return getJSON(`${BASE}/runs`);
 }
 
 export async function getRun(runId) {
-  const res = await fetch(`${BASE}/runs/${runId}`);
-  return res.json();
+  return getJSON(`${BASE}/runs/${runId}`);
 }

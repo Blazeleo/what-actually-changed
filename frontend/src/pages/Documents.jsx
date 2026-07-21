@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { documentRawUrl, getDocumentText, listDocuments } from "../api.js";
 
 function DocList({ title, docs, selected, onSelect }) {
+  if (docs.length === 0) return null;
   return (
     <div className="doc-list">
       <h3>{title}</h3>
@@ -24,50 +25,84 @@ function DocList({ title, docs, selected, onSelect }) {
 
 export default function Documents() {
   const [documents, setDocuments] = useState({ provider_docs: [], internal_ops: [] });
+  const [loadError, setLoadError] = useState(null);
   const [selectedDoc, setSelectedDoc] = useState(null);
   const [textContent, setTextContent] = useState(null);
+  const [previewError, setPreviewError] = useState(null);
 
   useEffect(() => {
-    listDocuments().then(setDocuments);
+    listDocuments()
+      .then(setDocuments)
+      .catch((err) => setLoadError(String(err)));
   }, []);
 
   async function handleSelect(doc) {
     setSelectedDoc(doc);
     setTextContent(null);
+    setPreviewError(null);
     if (doc.kind !== "pdf") {
-      const { text } = await getDocumentText(doc.path);
-      setTextContent(text);
+      try {
+        const { text } = await getDocumentText(doc.path);
+        setTextContent(text);
+      } catch (err) {
+        setPreviewError(String(err));
+      }
     }
   }
+
+  const noDocuments =
+    !loadError && documents.provider_docs.length === 0 && documents.internal_ops.length === 0;
 
   return (
     <div className="page page--documents">
       <h1>Documents</h1>
-      <div className="documents-layout">
-        <div className="documents-sidebar">
-          <DocList
-            title="Provider documents"
-            docs={documents.provider_docs}
-            selected={selectedDoc?.path}
-            onSelect={handleSelect}
-          />
-          <DocList
-            title="Internal SOPs"
-            docs={documents.internal_ops}
-            selected={selectedDoc?.path}
-            onSelect={handleSelect}
-          />
+
+      {loadError && (
+        <div className="banner banner--error">
+          {loadError}
+          <br />
+          <span className="muted">
+            Start it with: <code>uvicorn index_copilot.webapp.app:app --port 8000</code>, then reload
+            this page.
+          </span>
         </div>
-        <div className="documents-preview">
-          {!selectedDoc && <p className="muted">Select a document to preview it.</p>}
-          {selectedDoc && selectedDoc.kind === "pdf" && (
-            <iframe title={selectedDoc.label} src={documentRawUrl(selectedDoc.path)} className="pdf-frame" />
-          )}
-          {selectedDoc && selectedDoc.kind !== "pdf" && textContent !== null && (
-            <pre className="text-preview">{textContent}</pre>
-          )}
+      )}
+
+      {noDocuments && (
+        <div className="banner banner--neutral">
+          No documents found under <code>corpus/provider_docs/</code> or{" "}
+          <code>corpus/internal_ops/</code>.
         </div>
-      </div>
+      )}
+
+      {!loadError && !noDocuments && (
+        <div className="documents-layout">
+          <div className="documents-sidebar">
+            <DocList
+              title="Provider documents"
+              docs={documents.provider_docs}
+              selected={selectedDoc?.path}
+              onSelect={handleSelect}
+            />
+            <DocList
+              title="Internal SOPs"
+              docs={documents.internal_ops}
+              selected={selectedDoc?.path}
+              onSelect={handleSelect}
+            />
+          </div>
+          <div className="documents-preview">
+            {!selectedDoc && <p className="muted">Select a document to preview it.</p>}
+            {previewError && <div className="banner banner--error">{previewError}</div>}
+            {selectedDoc && selectedDoc.kind === "pdf" && (
+              <iframe title={selectedDoc.label} src={documentRawUrl(selectedDoc.path)} className="pdf-frame" />
+            )}
+            {selectedDoc && selectedDoc.kind !== "pdf" && !previewError && textContent !== null && (
+              <pre className="text-preview">{textContent}</pre>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
