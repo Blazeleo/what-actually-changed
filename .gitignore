@@ -6,6 +6,9 @@ venv/
 *.egg-info/
 .chroma/
 data/feedback_log.jsonl
+data/run_history.jsonl
+frontend/node_modules/
+frontend/dist/
 evals/results/*.json
 .DS_Store
 .codemeter/

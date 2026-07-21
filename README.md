@@ -42,6 +42,10 @@ All coding phases (2–5, 7, 9) and the required deliverable docs are done:
   (`scripts/run_eval.py`), and a genuine prompt comparison that changed
   the shipped default (see `docs/02-prompt-engineering.md`).
 
+Beyond the graded phases: a web UI (FastAPI + React) that streams each
+node's execution live as it runs, lets you browse the corpus documents,
+and keeps a persistent history of past runs. See "Web UI" below.
+
 Deliverable docs: [`docs/01-problem-framing.md`](docs/01-problem-framing.md),
 [`docs/02-prompt-engineering.md`](docs/02-prompt-engineering.md),
 [`docs/03-evaluation-report.md`](docs/03-evaluation-report.md),
@@ -87,6 +91,20 @@ pytest tests/                # fast, deterministic, no API key needed
 python scripts/run_eval.py   # real pipeline against the labeled test set,
                               # requires OPENAI_API_KEY - see docs/03-evaluation-report.md
 ```
+
+## Web UI
+
+```
+# terminal 1
+uvicorn index_copilot.webapp.app:app --reload --port 8000
+# terminal 2
+cd frontend && npm install && npm run dev
+```
+
+Open http://localhost:5173. See
+[`frontend/README.md`](frontend/README.md) for what each page does; the
+backend is `src/index_copilot/webapp/app.py`, which calls the same
+`build_graph()` the CLI and eval runner use - no separate implementation.
 
 ## MCP server
 

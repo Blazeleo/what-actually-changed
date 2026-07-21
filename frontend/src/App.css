@@ -1,0 +1,373 @@
+.app-shell {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 20px 60px;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+
+.app-title {
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.app-nav {
+  display: flex;
+  gap: 20px;
+}
+
+.app-nav a {
+  color: var(--text);
+  text-decoration: none;
+  padding: 6px 0;
+  border-bottom: 2px solid transparent;
+}
+
+.app-nav a.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.page {
+  min-height: 60vh;
+}
+
+.muted {
+  color: var(--text);
+  opacity: 0.6;
+}
+
+/* ---------------------------------------------------------------- forms */
+
+.run-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-alt);
+}
+
+.run-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.run-form select {
+  font: inherit;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-h);
+}
+
+.run-form button,
+.signoff-actions button {
+  font: inherit;
+  font-weight: 600;
+  padding: 10px 18px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+}
+
+.run-form button {
+  grid-column: 1 / -1;
+  justify-self: start;
+  background: var(--accent);
+  color: white;
+}
+
+.run-form button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* --------------------------------------------------------------- banner */
+
+.banner {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+.banner--error {
+  background: var(--red-bg);
+  color: var(--red);
+}
+.banner--success {
+  background: var(--green-bg);
+  color: var(--green);
+}
+.banner--neutral {
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+
+/* ------------------------------------------------------------- graph view */
+
+.graph-view {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 8px 0 16px;
+}
+
+.graph-node-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.graph-node {
+  min-width: 150px;
+  padding: 12px;
+  border-radius: 8px;
+  border: 2px solid var(--border);
+  background: var(--bg-alt);
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.graph-node--running {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.graph-node--done {
+  border-color: var(--green);
+  background: var(--green-bg);
+}
+
+.graph-node--error {
+  border-color: var(--red);
+  background: var(--red-bg);
+}
+
+.graph-node__label {
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.graph-node__status {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+  margin: 2px 0 6px;
+}
+
+.graph-node__summary {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.graph-arrow {
+  opacity: 0.4;
+  font-size: 18px;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+/* -------------------------------------------------------------- memo view */
+
+.signoff-panel {
+  margin-top: 20px;
+  padding: 16px;
+  border: 1px solid var(--accent-border);
+  border-radius: 8px;
+  background: var(--accent-bg);
+}
+
+.memo-view {
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.memo-error {
+  color: var(--red);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.memo-summary {
+  white-space: pre-wrap;
+}
+
+.memo-deadline {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--amber-bg);
+  border-radius: 6px;
+}
+.memo-deadline p {
+  margin: 4px 0 0;
+  font-style: italic;
+}
+
+.memo-citations ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+.memo-citations li {
+  margin-bottom: 8px;
+}
+.citation-source {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--accent);
+}
+
+.signoff-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+.btn-approve {
+  background: var(--green);
+  color: white;
+}
+.btn-reject {
+  background: var(--red);
+  color: white;
+}
+
+/* --------------------------------------------------------------- documents */
+
+.documents-layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.documents-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.doc-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.doc-list__item {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  padding: 8px 10px;
+  border: none;
+  background: none;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  color: var(--text);
+}
+
+.doc-list__item:hover {
+  background: var(--bg-alt);
+}
+
+.doc-list__item--active {
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.doc-kind {
+  font-size: 11px;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.documents-preview {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  min-height: 500px;
+  padding: 16px;
+}
+
+.pdf-frame {
+  width: 100%;
+  height: 70vh;
+  border: none;
+}
+
+.text-preview {
+  white-space: pre-wrap;
+  font-size: 13px;
+  line-height: 1.5;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+/* ----------------------------------------------------------------- history */
+
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.history-table th,
+.history-table td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.history-row {
+  cursor: pointer;
+}
+.history-row:hover {
+  background: var(--bg-alt);
+}
+
+.history-detail-row td {
+  background: var(--bg-alt);
+}
+
+.history-detail {
+  padding: 12px 0;
+}
+
+.decision-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.decision-badge--approved {
+  background: var(--green-bg);
+  color: var(--green);
+}
+.decision-badge--rejected {
+  background: var(--red-bg);
+  color: var(--red);
+}

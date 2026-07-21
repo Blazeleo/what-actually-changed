@@ -12,14 +12,18 @@ dependencies = [
     "python-dotenv",
     "openai",
     "mcp",
+    "fastapi",
+    "uvicorn",
+    "python-multipart",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = ["pytest", "httpx"]
 
 [project.scripts]
 index-copilot = "index_copilot.cli:main"
 index-copilot-mcp = "index_copilot.mcp_servers.server:mcp.run"
+index-copilot-web = "index_copilot.webapp.app:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
