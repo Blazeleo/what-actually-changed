@@ -1,0 +1,98 @@
+# index-copilot
+
+An agent that reads index provider methodology documents (ground rules
+changes, review notices) and drafts an impact memo for an index operations
+team: what changed, does it affect us, what SOPs does it touch, what's the
+deadline. Every claim is cited back to its source document and section.
+A human always signs off before anything is marked actionable.
+
+Provider-agnostic by design. Demonstrated on public FTSE Russell documents.
+
+> Built entirely on publicly available documents. Not affiliated with,
+> endorsed by, or built using non-public information from FTSE Russell,
+> LSEG, or any index provider.
+
+See `corpus/provider_docs/SOURCES.md` for exactly what was used and where
+it came from.
+
+Full project brief, architecture, capstone requirements mapping, and build
+plan: see [`BRIEF.md`](./BRIEF.md).
+
+## Status
+
+All coding phases (2–5, 7, 9) and the required deliverable docs are done:
+
+- **Phase 2** — four-node LangGraph pipeline (`watcher` → `applicability_screen`
+  → `impact_mapper` → `memo_drafter`) with a real `interrupt`/sign-off node
+  and a `MemorySaver` checkpointer.
+- **Phase 3** — real LLM calls (OpenAI, via the course's Vocareum proxy) in
+  `applicability_screen` and `memo_drafter`, with 2–3 selectable prompt
+  variants each and graceful no-key/failure fallbacks.
+- **Phase 4** — RAG over the internal SOP corpus (Chroma + OpenAI
+  embeddings) in `impact_mapper`, with a self-reconciling index.
+- **Phase 5** — the document fetcher, index register lookup, and internal
+  policy search wrapped as a real MCP server (`mcp_servers/server.py`),
+  usable from this agent or any other MCP client without duplicating logic.
+- **Phase 7** — a minimal, deliberately-not-oversold feedback loop
+  (`tools/feedback_log.py`): every analyst approve/reject decision is
+  logged, and topically similar past decisions are surfaced as extra
+  context (not a rule to follow) to `applicability_screen` on future runs.
+  Plain keyword overlap, no embeddings, no trained weights.
+- **Phase 9** — a labeled eval set of 8 real cases, a runner
+  (`scripts/run_eval.py`), and a genuine prompt comparison that changed
+  the shipped default (see `docs/02-prompt-engineering.md`).
+
+Deliverable docs: [`docs/01-problem-framing.md`](docs/01-problem-framing.md),
+[`docs/02-prompt-engineering.md`](docs/02-prompt-engineering.md),
+[`docs/03-evaluation-report.md`](docs/03-evaluation-report.md),
+[`docs/04-engineering-justification.md`](docs/04-engineering-justification.md),
+[`docs/05-demo-script.md`](docs/05-demo-script.md).
+
+## Setup
+
+```
+python3.11 -m venv .venv
+source .venv/bin/activate
+pip install -e .
+cp .env.example .env   # then fill in OPENAI_API_KEY (and OPENAI_BASE_URL if
+                        # your key is issued through a proxy, e.g. Vocareum)
+```
+
+Without a key, every LLM/RAG-backed node falls back to a deterministic
+stub — the pipeline, CLI, and test suite all still run.
+
+## Run it
+
+```
+index-copilot --document path/to/notice.pdf --prior-document path/to/prior-version.pdf
+```
+
+Or try it against the real worked example already in the repo:
+
+```
+index-copilot \
+  --document corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf \
+  --prior-document corpus/provider_docs/ftse-uk-index-series-ground-rules-v15.2-2021-12.pdf
+```
+
+`--applicability-prompt-variant` / `--memo-prompt-variant` select among the
+variants defined in `src/index_copilot/prompts/`. See
+[`docs/05-demo-script.md`](docs/05-demo-script.md) for real, run-it-yourself
+transcripts covering the positive, negative, and honest-gap cases.
+
+## Tests and eval
+
+```
+pytest tests/                # fast, deterministic, no API key needed
+python scripts/run_eval.py   # real pipeline against the labeled test set,
+                              # requires OPENAI_API_KEY - see docs/03-evaluation-report.md
+```
+
+## MCP server
+
+```
+python -m index_copilot.mcp_servers.server
+```
+
+See [`src/index_copilot/mcp_servers/README.md`](src/index_copilot/mcp_servers/README.md)
+for connecting it to Claude Desktop or another MCP client.

@@ -1,0 +1,25 @@
+[project]
+name = "index-copilot"
+version = "0.1.0"
+description = "Provider-agnostic index methodology change copilot. Capstone project."
+requires-python = ">=3.11"
+dependencies = [
+    "langgraph",
+    "langchain",
+    "langchain-community",
+    "chromadb",
+    "pypdf",
+    "python-dotenv",
+    "openai",
+    "mcp",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+index-copilot = "index_copilot.cli:main"
+index-copilot-mcp = "index_copilot.mcp_servers.server:mcp.run"
+
+[tool.setuptools.packages.find]
+where = ["src"]

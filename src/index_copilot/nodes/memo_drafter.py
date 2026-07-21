@@ -1,0 +1,215 @@
+"""Memo drafter node: produce an impact memo, every claim cited.
+
+Phase 3: real LLM-drafted prose for applicable documents, replacing the
+Phase 2 template stub. The stub remains as the fallback when no
+OPENAI_API_KEY is configured, or when the LLM call itself fails - a failure
+here must stay visible in the memo, not be silently smoothed over into a
+clean-looking summary.
+
+Deadline extraction is deliberately NOT part of the LLM call (BRIEF.md:
+"parsed from the document, not LLM-estimated") - tools/deadline_extraction.py
+runs first and its result is handed to the model as a given fact.
+"""
+
+from __future__ import annotations
+
+import logging
+
+from index_copilot.graph.state import GraphState, MemoDraft, SourceCitation
+from index_copilot.llm.client import LLMError, call_structured, is_configured
+from index_copilot.prompts.memo import DEFAULT_VARIANT, VARIANTS
+from index_copilot.tools.deadline_extraction import extract_deadline_sentence
+
+logger = logging.getLogger("index_copilot.nodes.memo_drafter")
+
+
+def _not_applicable_memo() -> MemoDraft:
+    return MemoDraft(
+        summary="Document reviewed: does not apply to any tracked index. No action needed.",
+        deadline=None,
+        citations=[],
+        requires_signoff=True,
+        error=None,
+    )
+
+
+def _template_summary(applicability, impact, diff) -> str:
+    gap_note = (
+        " No existing internal SOP was matched to this change - this is "
+        "itself a finding, not a missing feature (see docs/01-problem-framing.md)."
+        if impact and impact["gap_found"]
+        else ""
+    )
+    return (
+        f"Document applies to: {', '.join(applicability['matched_funds'])}. "
+        f"{diff['summary'] if diff else ''}{gap_note}"
+    )
+
+
+def _sop_context_text(impact) -> str:
+    if impact and impact.get("error"):
+        return (
+            f"Impact mapping (SOP retrieval) FAILED: {impact['error']}. Say "
+            "explicitly that internal SOP impact could not be determined - "
+            "do not claim there is no match."
+        )
+    if not impact or not impact["affected_sops"]:
+        return "No internal SOP matched this change by retrieval - flag as a gap, not a missing feature."
+    lines = [
+        f"- {c['document']} {c['locator']}: {c['quote']}" for c in impact["affected_sops"]
+    ]
+    return "\n".join(lines)
+
+
+def _diff_excerpt_text(diff) -> str:
+    if not diff or not diff["citations"]:
+        return "(no specific change text available - diff produced a summary only)"
+    lines = [f"- document={c['document']} locator={c['locator']}: {c['quote']}" for c in diff["citations"]]
+    return "\n".join(lines)
+
+
+# Anchored deterministically onto every applicable memo (LLM path or
+# fallback) regardless of what the model chooses to cite - these came
+# straight out of the watcher's diff, not a model guess, so they're safe to
+# attach unconditionally as ground truth for "what changed".
+def _anchored_diff_citations(diff) -> list[SourceCitation]:
+    if not diff:
+        return []
+    return list(diff["citations"][:3])
+
+
+def _dedupe_citations(citations: list[SourceCitation]) -> list[SourceCitation]:
+    """The model is instructed to reuse the anchored diff citations verbatim
+    rather than paraphrase them - which means they'd otherwise show up
+    twice: once anchored, once echoed back in the model's own output."""
+    seen: set[tuple[str, str, str]] = set()
+    deduped: list[SourceCitation] = []
+    for c in citations:
+        key = (c["document"], c["locator"], c["quote"])
+        if key in seen:
+            continue
+        seen.add(key)
+        deduped.append(c)
+    return deduped
+
+
+_PLACEHOLDER_VALUES = {"n/a", "none", "unknown", "-", ""}
+
+
+def _known_documents(diff, impact, document_path: str) -> set[str]:
+    """Documents the model was actually shown, in either the diff excerpt
+    or the SOP-context block - the only things it's allowed to cite."""
+    known = {document_path}
+    if diff:
+        known.update(c["document"] for c in diff["citations"])
+    if impact:
+        known.update(c["document"] for c in impact["affected_sops"])
+    return known
+
+
+def _validate_citations(raw: list, known_documents: set[str]) -> list[SourceCitation]:
+    """Reject any citation whose document isn't one the model was actually
+    shown, or whose document/locator is an obvious placeholder ("N/A",
+    "corpus/provider_docs/" with no filename, etc). The system prompt
+    already says "never cite a document or section you were not shown" -
+    this is the code-level check for when the model does it anyway."""
+    citations: list[SourceCitation] = []
+    for item in raw or []:
+        if not isinstance(item, dict):
+            continue
+        if not all(isinstance(item.get(k), str) and item.get(k) for k in ("document", "locator", "quote")):
+            continue
+        document, locator = item["document"], item["locator"]
+        if document.strip().lower() in _PLACEHOLDER_VALUES or locator.strip().lower() in _PLACEHOLDER_VALUES:
+            continue
+        if document not in known_documents:
+            continue
+        citations.append(SourceCitation(document=document, locator=locator, quote=item["quote"]))
+    return citations
+
+
+def memo_drafter(state: GraphState) -> GraphState:
+    applicability = state.get("applicability_result")
+    impact = state.get("impact_result")
+    diff = state.get("diff_result")
+
+    if not applicability or not applicability["applies"]:
+        return {**state, "memo": _not_applicable_memo()}
+
+    document_text = state.get("document_text", "")
+    # Only pass real diff text as a relevance hint - _diff_excerpt_text's
+    # "(no specific change text available...)" placeholder isn't content to
+    # match against, and would incorrectly suppress a genuine single match.
+    deadline_hint = _diff_excerpt_text(diff) if diff and diff["citations"] else ""
+    deadline = extract_deadline_sentence(document_text, context_hint=deadline_hint)
+
+    if not is_configured():
+        logger.warning("OPENAI_API_KEY not set; falling back to template memo")
+        return {
+            **state,
+            "memo": MemoDraft(
+                summary=_template_summary(applicability, impact, diff),
+                deadline=deadline,
+                citations=_dedupe_citations(
+                    _anchored_diff_citations(diff) + (impact["affected_sops"] if impact else [])
+                ),
+                requires_signoff=True,
+                error=None,
+            ),
+        }
+
+    variant_id = state.get("memo_prompt_variant") or DEFAULT_VARIANT
+    if variant_id not in VARIANTS:
+        logger.warning("Unknown memo prompt variant %r, falling back to %r", variant_id, DEFAULT_VARIANT)
+        variant_id = DEFAULT_VARIANT
+    variant = VARIANTS[variant_id]
+
+    try:
+        result = call_structured(
+            node="memo_drafter",
+            variant=variant_id,
+            system_prompt=variant["system"],
+            user_prompt=variant["user_template"].format(
+                applicability_reasoning=applicability["reasoning"],
+                matched_funds=", ".join(applicability["matched_funds"]),
+                diff_summary=diff["summary"] if diff else "(no diff available)",
+                diff_excerpt=_diff_excerpt_text(diff),
+                sop_context=_sop_context_text(impact),
+                deadline=deadline or "none found",
+            ),
+        )
+        data = result.data
+        known_documents = _known_documents(diff, impact, state.get("document_path", ""))
+        citations = _anchored_diff_citations(diff)
+        citations.extend(_validate_citations(data.get("citations", []), known_documents))
+        citations.extend(impact["affected_sops"] if impact else [])
+        citations = _dedupe_citations(citations)
+
+        return {
+            **state,
+            "memo": MemoDraft(
+                summary=str(data.get("summary", "")),
+                deadline=deadline,
+                citations=citations,
+                requires_signoff=True,
+                error=None,
+            ),
+        }
+    except LLMError as exc:
+        logger.error("memo_drafter LLM call failed: %s", exc)
+        return {
+            **state,
+            "memo": MemoDraft(
+                summary=(
+                    "MEMO DRAFTING FAILED (LLM call error) - showing fallback "
+                    "template summary; treat as incomplete and needing manual "
+                    f"drafting. {_template_summary(applicability, impact, diff)}"
+                ),
+                deadline=deadline,
+                citations=_dedupe_citations(
+                    _anchored_diff_citations(diff) + (impact["affected_sops"] if impact else [])
+                ),
+                requires_signoff=True,
+                error=str(exc),
+            ),
+        }

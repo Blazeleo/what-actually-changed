@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.egg-info/
+.chroma/
+data/feedback_log.jsonl
+evals/results/*.json
+.DS_Store
+.codemeter/

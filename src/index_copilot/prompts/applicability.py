@@ -1,0 +1,75 @@
+"""Prompt variants for the applicability_screen node.
+
+Two variants, selectable via APPLICABILITY_PROMPT_VARIANT (env) or
+--applicability-prompt-variant (CLI). This is the mechanism the Phase 9
+prompt-comparison table runs against - see docs/02-prompt-engineering.md
+once that's written.
+
+Both variants must return a single JSON object matching this shape:
+{
+  "applies": bool,
+  "confidence": "low" | "medium" | "high",
+  "reasoning": str,
+  "matched_funds": [str, ...]   # subset of the fund names in the register
+}
+"""
+
+from __future__ import annotations
+
+RESPONSE_SHAPE = (
+    '{"applies": bool, "confidence": "low"|"medium"|"high", '
+    '"reasoning": str, "matched_funds": [str, ...]}'
+)
+
+_BASE_SYSTEM = (
+    "You are an index operations applicability screen. You decide whether a "
+    "provider methodology document applies to a firm's tracked index funds, "
+    "given the firm's index register. You never comment on trading, "
+    "positioning, or expected rebalance flows - that is out of scope; if the "
+    "document only concerns those topics, treat it as not applicable to this "
+    "operational screen. You may be shown RECENT ANALYST DECISIONS on "
+    "topically similar past documents - use these as context on how this "
+    "analyst team has handled similar cases, not as a rule to copy; a past "
+    "decision on a similar-sounding document is not proof this document "
+    "should get the same answer. Respond with exactly one JSON object, no "
+    f"prose outside it: {RESPONSE_SHAPE}"
+)
+
+VARIANTS: dict[str, dict[str, str]] = {
+    "v1_direct": {
+        "system": _BASE_SYSTEM,
+        "user_template": (
+            "INDEX REGISTER:\n{register}\n\n"
+            "RECENT ANALYST DECISIONS ON SIMILAR DOCUMENTS:\n{past_feedback}\n\n"
+            "PROVIDER DOCUMENT:\n{document}\n\n"
+            "Does this document apply to any fund in the register? Return the "
+            "JSON object now."
+        ),
+    },
+    "v2_reasoned": {
+        "system": (
+            _BASE_SYSTEM
+            + " Before answering, work through: (1) what index or index "
+            "series the document's stated scope names, (2) whether that "
+            "scope includes any index in the register, (3) which specific "
+            "funds follow from that match. Put that reasoning in the "
+            "'reasoning' field itself - keep it to 2-3 sentences, cite the "
+            "specific scope language from the document."
+        ),
+        "user_template": (
+            "INDEX REGISTER:\n{register}\n\n"
+            "RECENT ANALYST DECISIONS ON SIMILAR DOCUMENTS:\n{past_feedback}\n\n"
+            "PROVIDER DOCUMENT:\n{document}\n\n"
+            "Work through the three steps, then return the JSON object."
+        ),
+    },
+}
+
+DEFAULT_VARIANT = "v1_direct"
+"""Promoted over v2_reasoned after the Phase 9 eval run (see
+docs/02-prompt-engineering.md, Finding 1): v2_reasoned's decomposed
+reasoning pushed the model toward demanding an explicit extra showing of
+"operational impact" beyond scope match alone, causing false negatives on
+real, in-scope documents (8/8 vs 6/8 applicability_correct on the labeled
+test set). v2_reasoned is kept in VARIANTS for the comparison record and as
+a selectable option, not deleted."""
