@@ -105,6 +105,74 @@ different things the current pipeline doesn't distinguish — a direction for
 future prompt work on the memo drafter (explicitly ask it to assess fit,
 not just cite).
 
+## A tried-and-reverted experiment: a methodology glossary for impact_mapper
+
+Prompted by a real question about whether a grounded reference document
+(not a vague "you are an expert" persona - actual cited FTSE definitions,
+see `corpus/reference/methodology_glossary.md`) could fix the two false
+positives in Limitation 1 above. Two designs were built and tested against
+this eval set; both were reverted.
+
+**Attempt 1 - shared top-k.** Indexed the glossary in the same Chroma
+collection `impact_mapper` searches. Result: no reliable fix for the two
+target gap cases, and a new, *reproducible* regression - `quarterly_review
+_march_2026` lost its correct (if weak, distance 0.96) SOP-002 match,
+because the glossary's well-written definitions out-competed it for the
+same top-3 slots. Confirmed across two separate clean eval runs.
+
+**Attempt 2 - kind-filtered separate queries.** Queried the SOP corpus and
+the glossary independently (Chroma `where={"kind": ...}`), then compared
+each side's best distance: if the closest glossary definition beat the
+closest SOP hit, treat it as a gap rather than trust an SOP hit that only
+appeared because the SOP-side query always returns its top-k regardless of
+relevance. This genuinely fixed `fast_entry_trading_currency_2025`
+(consistently, across all 4 prompt combinations) - a real, reproducible
+win. But it broke the **flagship free-float case**:
+`free_float_alignment_diff`'s citation to SOP-001 §2.1 was suppressed
+because the glossary's "Free float" entry embedded at distance 0.6967
+against the real SOP-001 match's 0.7088 - a margin of 0.012, purely
+because a clean textbook definition and a firm's procedural prose about
+the *same concept* will often score similarly, and there's no principled
+reason "closest wins" should favor one over the other when they're not
+actually in conflict.
+
+**Verdict: reverted.** One reproducible fix does not outweigh a regression
+on the project's own showcase example. `impact_mapper` now calls
+`retrieve(query, k=3, glossary_k=0)` - the glossary plays no role in
+automated gap-detection. What's kept: the glossary content itself (real,
+cited, and independently useful - exposed standalone via the MCP
+`search_internal_policies` tool with an explicit `kind` label so an
+external caller can make their own judgment call about a topically-
+overlapping match, which is a decision this pipeline's simple distance
+heuristic proved unfit to automate), and the `kind`-tagging infrastructure
+in `tools/vector_store.py`, tested and ready if a better disambiguation
+approach (e.g. an LLM-judged relevance check rather than raw distance)
+is worth trying later.
+
+**A second finding from this exercise, arguably more important than the
+glossary result itself: this eval set has more run-to-run noise than
+the earlier reports acknowledged.** Two consecutive "clean" eval runs
+(same code, same cases, feedback-log contamination ruled out and fixed -
+see below) produced different `applicability_correct` and `sop_correct`
+scores on `foreign_ownership_headroom_2024` with no code change between
+them. Some of this is real: OpenAI's API isn't perfectly deterministic at
+temperature 0, and embedding calls have their own floating-point variance
+that can flip a ranking when two candidates are this close. Practical
+consequence: a single eval run should not be treated as a precise score -
+future prompt/retrieval comparisons on this project should average
+multiple runs before concluding a change helped or hurt, especially for
+metrics already close to a decision boundary.
+
+**A real bug found and fixed along the way:** `tests/test_webapp.py`'s
+full-flow test drives the actual graph through `analyst_signoff`, which
+calls `record_decision()` - and the test isolated the run-history file but
+not the feedback log, so every `pytest` run was silently appending a
+stub-mode entry to the real `data/feedback_log.jsonl`. That leftover entry
+was then surfaced as misleading "recent analyst decision" context in an
+unrelated eval run and looked exactly like a real regression until traced
+back to its source. Fixed by isolating `feedback_log.LOG_PATH` in that
+test too, same as `run_store.HISTORY_PATH` already was.
+
 ## Labeling caveats (documented per BRIEF.md's instruction not to hide compromises)
 
 - `funds_correct` failed on `fast_entry_trading_currency_2025` and

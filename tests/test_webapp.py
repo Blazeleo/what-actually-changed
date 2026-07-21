@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 import index_copilot.nodes.applicability_screen as applicability_mod
 import index_copilot.nodes.impact_mapper as impact_mod
 import index_copilot.nodes.memo_drafter as memo_mod
+import index_copilot.tools.feedback_log as feedback_log_mod
 import index_copilot.webapp.run_store as run_store_mod
 from index_copilot.webapp.app import app
 
@@ -45,6 +46,13 @@ def test_document_raw_rejects_nonexistent_file():
 def test_full_run_flow_reaches_interrupt_and_persists_history(monkeypatch, tmp_path):
     _force_stub_mode(monkeypatch)
     monkeypatch.setattr(run_store_mod, "HISTORY_PATH", tmp_path / "history.jsonl")
+    # This test drives the real graph through analyst_signoff, which calls
+    # record_decision() - without this, every test run silently appends a
+    # stub-mode entry to the *real* data/feedback_log.jsonl. Confirmed live:
+    # that exact leftover entry got surfaced as misleading "recent analyst
+    # decision" context in an unrelated eval run and looked like a genuine
+    # regression until traced back here.
+    monkeypatch.setattr(feedback_log_mod, "LOG_PATH", tmp_path / "feedback_log.jsonl")
 
     create_resp = client.post(
         "/api/runs",

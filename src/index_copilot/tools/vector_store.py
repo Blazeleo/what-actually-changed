@@ -1,4 +1,4 @@
-"""RAG over corpus/internal_ops/ - Phase 4.
+"""RAG over corpus/internal_ops/ and corpus/reference/ - Phase 4.
 
 Chroma per BRIEF.md's stack decision ("either is fine, pick one and move
 on"). Chunking is heading-aware rather than fixed-size: the internal SOPs
@@ -7,10 +7,17 @@ are short, hand-authored markdown with meaningful section numbers (e.g.
 instead of an arbitrary character offset - directly serving the citation-
 integrity requirement in docs/01-problem-framing.md.
 
+Two corpora share this index: corpus/internal_ops/ (kind="sop" - the
+firm's actual procedures) and corpus/reference/ (kind="glossary" - real,
+cited FTSE methodology definitions, not firm policy). The kind travels
+with every chunk so a caller can tell "this matched an internal SOP" from
+"this matched a definition" - conflating the two would let a well-matched
+glossary entry masquerade as evidence an internal SOP covers a change.
+
 The index is built lazily on first use and persisted to .chroma/ (already
-gitignored). Rebuilding is cheap - five small files - so there's no
-separate "reindex" step to remember; if the corpus changes, the next run
-just re-embeds it (content-hashed ids make re-adding idempotent).
+gitignored). Rebuilding is cheap - a handful of small files - so there's
+no separate "reindex" step to remember; if either corpus changes, the
+next run just re-embeds it (content-hashed ids make re-adding idempotent).
 """
 
 from __future__ import annotations
@@ -25,9 +32,15 @@ from index_copilot.llm.client import LLMError, embed
 
 logger = logging.getLogger("index_copilot.tools.vector_store")
 
-CORPUS_DIR = Path(__file__).resolve().parents[3] / "corpus/internal_ops"
-PERSIST_DIR = Path(__file__).resolve().parents[3] / ".chroma"
+ROOT = Path(__file__).resolve().parents[3]
+SOP_DIR = ROOT / "corpus/internal_ops"
+GLOSSARY_DIR = ROOT / "corpus/reference"
+PERSIST_DIR = ROOT / ".chroma"
 COLLECTION_NAME = "internal_ops"
+
+# Meta-commentary sections that aren't actual glossary definitions and
+# shouldn't be retrievable as if they were.
+_EXCLUDED_LOCATORS = {"Validation note"}
 
 _HEADING_RE = re.compile(r"^(#{1,3})\s+(.*)$")
 
@@ -37,6 +50,7 @@ class Chunk:
     document: str
     locator: str
     text: str
+    kind: str  # "sop" | "glossary"
 
 
 @dataclass
@@ -45,9 +59,10 @@ class RetrievedChunk:
     locator: str
     text: str
     distance: float
+    kind: str
 
 
-def _chunk_markdown_file(path: Path) -> list[Chunk]:
+def _chunk_markdown_file(path: Path, kind: str) -> list[Chunk]:
     lines = path.read_text().splitlines()
     doc_title = path.name
     section_heading = "intro"
@@ -56,8 +71,8 @@ def _chunk_markdown_file(path: Path) -> list[Chunk]:
 
     def flush():
         text = "\n".join(buffer).strip()
-        if text:
-            chunks.append(Chunk(document=doc_title, locator=section_heading, text=text))
+        if text and section_heading not in _EXCLUDED_LOCATORS:
+            chunks.append(Chunk(document=doc_title, locator=section_heading, text=text, kind=kind))
         buffer.clear()
 
     for line in lines:
@@ -81,8 +96,10 @@ def _chunk_markdown_file(path: Path) -> list[Chunk]:
 
 def _load_all_chunks() -> list[Chunk]:
     chunks: list[Chunk] = []
-    for path in sorted(CORPUS_DIR.glob("*.md")):
-        chunks.extend(_chunk_markdown_file(path))
+    for path in sorted(SOP_DIR.glob("*.md")):
+        chunks.extend(_chunk_markdown_file(path, kind="sop"))
+    for path in sorted(GLOSSARY_DIR.glob("*.md")):
+        chunks.extend(_chunk_markdown_file(path, kind="glossary"))
     return chunks
 
 
@@ -114,7 +131,7 @@ def ensure_indexed() -> None:
     collection = _get_collection()
     chunks = _load_all_chunks()
     if not chunks:
-        logger.warning("No files found in %s - nothing to index", CORPUS_DIR)
+        logger.warning("No files found in %s or %s - nothing to index", SOP_DIR, GLOSSARY_DIR)
         return
 
     current_ids = {_chunk_id(c) for c in chunks}
@@ -134,13 +151,38 @@ def ensure_indexed() -> None:
         ids=[_chunk_id(c) for c in new_chunks],
         embeddings=vectors,
         documents=[c.text for c in new_chunks],
-        metadatas=[{"document": c.document, "locator": c.locator} for c in new_chunks],
+        metadatas=[{"document": c.document, "locator": c.locator, "kind": c.kind} for c in new_chunks],
     )
     logger.info("vector_store_indexed count=%d dir=%s", len(new_chunks), PERSIST_DIR)
 
 
-def retrieve(query: str, k: int = 3) -> list[RetrievedChunk]:
-    """Raises LLMError on embedding failure - callers must treat that as a
+def _query_kind(collection, query_vector: list[float], kind: str, k: int) -> list[RetrievedChunk]:
+    if k <= 0:
+        return []
+    result = collection.query(query_embeddings=[query_vector], n_results=k, where={"kind": kind})
+
+    retrieved: list[RetrievedChunk] = []
+    documents = result.get("documents", [[]])[0]
+    metadatas = result.get("metadatas", [[]])[0]
+    distances = result.get("distances", [[]])[0]
+    for text, meta, distance in zip(documents, metadatas, distances):
+        retrieved.append(
+            RetrievedChunk(document=meta["document"], locator=meta["locator"], text=text, distance=distance, kind=kind)
+        )
+    return retrieved
+
+
+def retrieve(query: str, k: int = 3, glossary_k: int = 1) -> list[RetrievedChunk]:
+    """Two independent filtered searches over the same query embedding,
+    not one shared top-k across both corpora. Tried the shared-top-k
+    version first; the Phase 9 eval caught a real regression from it - a
+    genuine but weak SOP match got crowded out of the top-3 once glossary
+    content, which tends to score well on general FTSE terminology, was
+    competing for the same slots. Filtering by `kind` means a glossary
+    definition can never outrank (and therefore can never hide) a real SOP
+    match, no matter how well-written the definition is.
+
+    Raises LLMError on embedding failure - callers must treat that as a
     retrieval failure, not as "no SOP found"."""
     ensure_indexed()
     collection = _get_collection()
@@ -148,15 +190,6 @@ def retrieve(query: str, k: int = 3) -> list[RetrievedChunk]:
         return []
 
     query_vector = embed([query])[0]
-    result = collection.query(query_embeddings=[query_vector], n_results=min(k, collection.count()))
-
-    retrieved: list[RetrievedChunk] = []
-    ids = result.get("ids", [[]])[0]
-    documents = result.get("documents", [[]])[0]
-    metadatas = result.get("metadatas", [[]])[0]
-    distances = result.get("distances", [[]])[0]
-    for _id, text, meta, distance in zip(ids, documents, metadatas, distances):
-        retrieved.append(
-            RetrievedChunk(document=meta["document"], locator=meta["locator"], text=text, distance=distance)
-        )
-    return retrieved
+    return _query_kind(collection, query_vector, "sop", k) + _query_kind(
+        collection, query_vector, "glossary", glossary_k
+    )

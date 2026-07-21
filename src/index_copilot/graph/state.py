@@ -56,6 +56,12 @@ class ImpactResult(TypedDict):
     """True if the change is applicable but no existing SOP covers it -
     see docs/01-problem-framing.md Section 6, this is a real finding, not
     an error state."""
+    glossary_context: list[SourceCitation]
+    """Retrieved hits from corpus/reference/methodology_glossary.md, kept
+    strictly separate from affected_sops - a glossary definition explains
+    a term, it is not evidence an internal SOP covers the change. Mixing
+    the two would let a well-matched glossary entry masquerade as SOP
+    coverage and silently flip gap_found to False when it shouldn't."""
     error: str | None
     """Set when retrieval itself failed (embedding call error, etc.) - not
     the same as gap_found=True, which means retrieval ran fine and found

@@ -12,6 +12,7 @@ only" claim in the README — keep it accurate.
 | `review-notice-2026-index-review-faq-update.pdf` | Real FTSE Russell index notice (19 January 2026): "FTSE UK Index Series - 2026 Index Review FAQ - Update" | https://research.ftserussell.com/products/index-notices/home/getnotice/?id=2618444 | 2026-07-19 |
 | `quarterly-review-march-2026-press-release.html` | Real FTSE UK Index Series quarterly review results, March 2026 (constituent adds/deletes for FTSE 100 / FTSE 250) | https://www.lseg.com/en/media-centre/press-releases/ftse-russell/2026/ftse-uk-index-series-review-march-2026 | 2026-07-19 |
 | `ftse-china-a50-ground-rule-update-2019-02-22.pdf` | Real FTSE China A50 Index ground rule update (22 Feb 2019) — a genuinely out-of-scope index (Fenwick Street tracks no non-UK FTSE Russell index), used as the negative/"doesn't apply" case in the eval test set | https://research.ftserussell.com/products/index-notices/home/getmethodology?id=2591961 | 2026-07-20 |
+| `ftse-uk-foreign-ownership-restrictions-and-headroom.pdf` | FTSE UK Index Series Foreign Ownership Restrictions and Minimum Foreign Headroom Requirement, v2.0, April 2026 — the policy doc the main ground rules point to rather than inline; used to source the methodology glossary (`corpus/reference/methodology_glossary.md`) | https://www.lseg.com/content/dam/ftse-russell/en_us/documents/policy-documents/ftse-uk-index-series-foreign-ownership-restrictions-and-minimum-foreign-headroom-requirement.pdf | 2026-07-21 |
 
 ## Verified real methodology change (for diff logic + eval test set)
 

@@ -45,9 +45,13 @@ def test_search_internal_policies_returns_structured_matches(monkeypatch):
     monkeypatch.setattr(
         server_mod,
         "_retrieve",
-        lambda query, k=3: [RetrievedChunk(document="SOP-001", locator="2.1 Free float", text="...", distance=0.1)],
+        lambda query, k=3: [
+            RetrievedChunk(document="SOP-001", locator="2.1 Free float", text="...", distance=0.1, kind="sop")
+        ],
     )
 
     result = _run(mcp.call_tool("search_internal_policies", {"query": "free float"}))
     structured = result[1]
-    assert structured["result"] == [{"document": "SOP-001", "locator": "2.1 Free float", "text": "...", "distance": 0.1}]
+    assert structured["result"] == [
+        {"document": "SOP-001", "locator": "2.1 Free float", "text": "...", "distance": 0.1, "kind": "sop"}
+    ]

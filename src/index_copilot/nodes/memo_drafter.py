@@ -53,12 +53,23 @@ def _sop_context_text(impact) -> str:
             "explicitly that internal SOP impact could not be determined - "
             "do not claim there is no match."
         )
+
+    glossary = impact.get("glossary_context") if impact else None
+    glossary_text = (
+        "\n".join(f"- (glossary definition, NOT an internal SOP) {c['document']} {c['locator']}: {c['quote']}" for c in glossary)
+        if glossary
+        else ""
+    )
+
     if not impact or not impact["affected_sops"]:
-        return "No internal SOP matched this change by retrieval - flag as a gap, not a missing feature."
+        gap_line = "No internal SOP matched this change by retrieval - flag as a gap, not a missing feature."
+        return f"{gap_line}\n{glossary_text}" if glossary_text else gap_line
+
     lines = [
         f"- {c['document']} {c['locator']}: {c['quote']}" for c in impact["affected_sops"]
     ]
-    return "\n".join(lines)
+    sop_text = "\n".join(lines)
+    return f"{sop_text}\n{glossary_text}" if glossary_text else sop_text
 
 
 def _diff_excerpt_text(diff) -> str:
@@ -96,6 +107,15 @@ def _dedupe_citations(citations: list[SourceCitation]) -> list[SourceCitation]:
 _PLACEHOLDER_VALUES = {"n/a", "none", "unknown", "-", ""}
 
 
+def _impact_citations(impact) -> list[SourceCitation]:
+    """Both the real SOP hits and any glossary definitions retrieval
+    surfaced - anchored onto the memo deterministically regardless of what
+    the LLM chooses to cite, same reasoning as _anchored_diff_citations."""
+    if not impact:
+        return []
+    return list(impact["affected_sops"]) + list(impact.get("glossary_context", []))
+
+
 def _known_documents(diff, impact, document_path: str) -> set[str]:
     """Documents the model was actually shown, in either the diff excerpt
     or the SOP-context block - the only things it's allowed to cite."""
@@ -104,6 +124,7 @@ def _known_documents(diff, impact, document_path: str) -> set[str]:
         known.update(c["document"] for c in diff["citations"])
     if impact:
         known.update(c["document"] for c in impact["affected_sops"])
+        known.update(c["document"] for c in impact.get("glossary_context", []))
     return known
 
 
@@ -151,7 +172,7 @@ def memo_drafter(state: GraphState) -> GraphState:
                 summary=_template_summary(applicability, impact, diff),
                 deadline=deadline,
                 citations=_dedupe_citations(
-                    _anchored_diff_citations(diff) + (impact["affected_sops"] if impact else [])
+                    _anchored_diff_citations(diff) + _impact_citations(impact)
                 ),
                 requires_signoff=True,
                 error=None,
@@ -182,7 +203,7 @@ def memo_drafter(state: GraphState) -> GraphState:
         known_documents = _known_documents(diff, impact, state.get("document_path", ""))
         citations = _anchored_diff_citations(diff)
         citations.extend(_validate_citations(data.get("citations", []), known_documents))
-        citations.extend(impact["affected_sops"] if impact else [])
+        citations.extend(_impact_citations(impact))
         citations = _dedupe_citations(citations)
 
         return {
@@ -207,7 +228,7 @@ def memo_drafter(state: GraphState) -> GraphState:
                 ),
                 deadline=deadline,
                 citations=_dedupe_citations(
-                    _anchored_diff_citations(diff) + (impact["affected_sops"] if impact else [])
+                    _anchored_diff_citations(diff) + _impact_citations(impact)
                 ),
                 requires_signoff=True,
                 error=str(exc),

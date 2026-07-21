@@ -59,17 +59,19 @@ def lookup_index_register() -> str:
 
 @mcp.tool()
 def search_internal_policies(query: str, top_k: int = 3) -> list[dict]:
-    """Search the internal SOP corpus for sections relevant to `query`
-    (typically a description of what changed in a provider document).
-    Returns up to `top_k` matches, each with the source document name, the
-    section locator, the matched text, and the retrieval distance (lower
-    is more relevant - there's no fixed relevance cutoff yet, see
-    docs/03-evaluation-report.md's Limitations for why one hasn't been
-    added). Embeds `query` and indexes the corpus lazily on first call, so
-    the first call after a corpus edit is slower than subsequent ones."""
+    """Search the internal SOP corpus and the FTSE methodology glossary for
+    sections relevant to `query` (typically a description of what changed
+    in a provider document). Returns up to `top_k` matches, each with the
+    source document name, section locator, matched text, retrieval
+    distance (lower is more relevant - there's no fixed relevance cutoff
+    yet, see docs/03-evaluation-report.md's Limitations), and `kind`
+    ("sop" or "glossary") - a glossary hit explains a term, it is not
+    evidence an internal SOP covers the change, so callers must not treat
+    the two as interchangeable. Indexes both corpora lazily on first call,
+    so the first call after an edit is slower than subsequent ones."""
     results = _retrieve(query, k=top_k)
     return [
-        {"document": r.document, "locator": r.locator, "text": r.text, "distance": r.distance}
+        {"document": r.document, "locator": r.locator, "text": r.text, "distance": r.distance, "kind": r.kind}
         for r in results
     ]
 

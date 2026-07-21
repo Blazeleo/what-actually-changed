@@ -1,10 +1,10 @@
 """Impact mapper node: RAG over the internal ops corpus.
 
-Phase 4: real embeddings + retrieval over corpus/internal_ops/ (Chroma, per
-BRIEF.md's stack decision), replacing the Phase 2 placeholder. Falls back
-to the old "always a gap" stub when no OPENAI_API_KEY is configured, same
-pattern as the other two LLM-backed nodes - keeps the graph and tests
-runnable without a secret.
+Phase 4: real embeddings + retrieval (Chroma, per BRIEF.md's stack
+decision), replacing the Phase 2 placeholder. Falls back to the old
+"always a gap" stub when no OPENAI_API_KEY is configured, same pattern as
+the other two LLM-backed nodes - keeps the graph and tests runnable
+without a secret.
 
 The query handed to retrieval is built purely from the watcher's diff
 citations - what actually changed - not the applicability screen's
@@ -12,7 +12,23 @@ reasoning. See _build_query's docstring: mixing scope-matching language in
 was tried and confirmed live to hurt retrieval, pulling results toward
 chunks that coincidentally share applicability vocabulary instead of the
 SOP section whose content actually matches.
-"""
+
+A real FTSE methodology glossary (corpus/reference/methodology_glossary.md)
+is indexed alongside the SOPs and independently queryable (see
+tools/vector_store.py, kind="glossary"; also exposed via the MCP
+`search_internal_policies` tool) but is deliberately NOT consulted here.
+Two attempts at using it for automated gap-detection were built and tested
+against the labeled eval set: a shared top-k (regressed a genuinely correct
+but weak SOP match by letting glossary content outrank it) and a
+kind-filtered "closest side wins" comparison (fixed one gap case but broke
+the flagship free-float citation - the glossary's clean definition
+out-embedded the real SOP-001 match by a razor-thin margin, 0.6967 vs
+0.7088, purely because they cover the same topic in different prose
+styles). Neither was a net improvement, so neither shipped - see
+docs/03-evaluation-report.md for the full before/after. The glossary
+remains real, cited, standalone-useful content; it's just not safe to let
+an embedding-distance heuristic decide "is this an SOP match or not" when
+the two corpora can legitimately describe the same concept."""
 
 from __future__ import annotations
 
@@ -55,35 +71,42 @@ def impact_mapper(state: GraphState) -> GraphState:
     if not applicability or not applicability["applies"]:
         return {
             **state,
-            "impact_result": ImpactResult(affected_sops=[], gap_found=False, error=None),
+            "impact_result": ImpactResult(affected_sops=[], gap_found=False, glossary_context=[], error=None),
         }
 
     if not is_configured():
         logger.warning("OPENAI_API_KEY not set; impact mapping RAG unavailable")
         return {
             **state,
-            "impact_result": ImpactResult(affected_sops=[], gap_found=True, error=None),
+            "impact_result": ImpactResult(affected_sops=[], gap_found=True, glossary_context=[], error=None),
         }
 
     query = _build_query(state)
     try:
-        results = retrieve(query, k=TOP_K)
+        # glossary_k=0: don't let glossary hits into this decision at all -
+        # see the module docstring for why that was tried and reverted.
+        results = retrieve(query, k=TOP_K, glossary_k=0)
     except LLMError as exc:
         logger.error("impact_mapper retrieval failed: %s", exc)
         return {
             **state,
-            "impact_result": ImpactResult(affected_sops=[], gap_found=False, error=str(exc)),
+            "impact_result": ImpactResult(affected_sops=[], gap_found=False, glossary_context=[], error=str(exc)),
         }
 
     if not results:
         return {
             **state,
-            "impact_result": ImpactResult(affected_sops=[], gap_found=True, error=None),
+            "impact_result": ImpactResult(affected_sops=[], gap_found=True, glossary_context=[], error=None),
         }
 
+    # Defensive, even though glossary_k=0 above means retrieve() should
+    # never hand back a glossary-kind hit here: a glossary definition must
+    # never be counted as SOP coverage, so filter by kind rather than trust
+    # the caller-side k=0 alone to keep that guarantee.
+    sop_hits = [r for r in results if r.kind != "glossary"]
     affected_sops = [
         SourceCitation(document=r.document, locator=r.locator, quote=r.text[:400])
-        for r in results
+        for r in sop_hits
     ]
     logger.info(
         "impact_mapper_retrieved query_chars=%d top_distances=%s",
@@ -92,5 +115,7 @@ def impact_mapper(state: GraphState) -> GraphState:
 
     return {
         **state,
-        "impact_result": ImpactResult(affected_sops=affected_sops, gap_found=False, error=None),
+        "impact_result": ImpactResult(
+            affected_sops=affected_sops, gap_found=len(affected_sops) == 0, glossary_context=[], error=None
+        ),
     }
