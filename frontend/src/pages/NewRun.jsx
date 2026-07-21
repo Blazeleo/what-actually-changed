@@ -17,6 +17,9 @@ const MEMO_VARIANTS = [
   { value: "v3_skeptical", label: "v3_skeptical" },
 ];
 
+// SOURCES.md is the paper-trail log, not a provider notice to analyze.
+const NON_ANALYZABLE = new Set(["SOURCES.md"]);
+
 export default function NewRun() {
   const [documents, setDocuments] = useState({ provider_docs: [], internal_ops: [] });
   const [documentPath, setDocumentPath] = useState("");
@@ -38,6 +41,8 @@ export default function NewRun() {
     return () => sourceRef.current?.close();
   }, []);
 
+  const analyzable = documents.provider_docs.filter((d) => !NON_ANALYZABLE.has(d.label));
+
   function markNext(currentKey) {
     const idx = NODE_ORDER.indexOf(currentKey);
     const nextKey = NODE_ORDER[idx + 1];
@@ -48,6 +53,9 @@ export default function NewRun() {
   async function handleRun(e) {
     e.preventDefault();
     if (!documentPath) return;
+
+    // Close any still-open stream from a previous run before starting a new one.
+    sourceRef.current?.close();
 
     setError(null);
     setPendingMemo(null);
@@ -73,6 +81,7 @@ export default function NewRun() {
           }));
         },
         onInterrupt: ({ memo }) => {
+          setStatuses((prev) => ({ ...prev, analyst_signoff: { status: "awaiting" } }));
           setPendingMemo(memo);
           setBusy(false);
         },
@@ -105,15 +114,23 @@ export default function NewRun() {
     }
   }
 
+  const hasRun = Object.keys(statuses).length > 0;
+
   return (
     <div className="page">
       <h1>New Run</h1>
+      <p className="page-intro">
+        Pick a provider document. The agent diffs it, judges whether it affects the tracked
+        funds, retrieves the internal SOPs it touches, and drafts a cited impact memo — then
+        stops for a human to approve or reject. Nothing is ever marked actionable on its own.
+      </p>
+
       <form className="run-form" onSubmit={handleRun}>
         <label>
           Document to analyze
           <select value={documentPath} onChange={(e) => setDocumentPath(e.target.value)} required>
             <option value="">Select a document…</option>
-            {documents.provider_docs.map((d) => (
+            {analyzable.map((d) => (
               <option key={d.path} value={d.path}>
                 {d.label}
               </option>
@@ -125,7 +142,7 @@ export default function NewRun() {
           Prior version (optional, enables diffing)
           <select value={priorDocumentPath} onChange={(e) => setPriorDocumentPath(e.target.value)}>
             <option value="">None</option>
-            {documents.provider_docs.map((d) => (
+            {analyzable.map((d) => (
               <option key={d.path} value={d.path}>
                 {d.label}
               </option>
@@ -156,13 +173,23 @@ export default function NewRun() {
         </label>
 
         <button type="submit" disabled={busy || !documentPath}>
-          {busy ? "Running…" : "Run"}
+          {busy ? "Running…" : "Run pipeline"}
         </button>
       </form>
 
       {error && <div className="banner banner--error">{error}</div>}
 
-      {Object.keys(statuses).length > 0 && (
+      {!hasRun && (
+        <div className="empty-hint">
+          <p>
+            Tip: to see the flagship methodology change, analyze
+            <code>ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf</code> with prior version
+            <code>…v15.2-2021-12.pdf</code> — a real 25% → 10% free-float rule change.
+          </p>
+        </div>
+      )}
+
+      {hasRun && (
         <>
           <h2>Pipeline</h2>
           <GraphView statuses={statuses} />
@@ -171,7 +198,10 @@ export default function NewRun() {
 
       {pendingMemo && (
         <div className="signoff-panel">
-          <h2>Draft memo — not yet actionable</h2>
+          <div className="signoff-head">
+            <h2>Draft memo — not yet actionable</h2>
+            <span className="signoff-tag">Human sign-off required</span>
+          </div>
           <MemoView memo={pendingMemo} />
           <div className="signoff-actions">
             <button className="btn-approve" onClick={() => handleDecision("approved")} disabled={busy}>
