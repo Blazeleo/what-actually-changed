@@ -31,8 +31,18 @@ _BASE_SYSTEM = (
     "topically similar past documents - use these as context on how this "
     "analyst team has handled similar cases, not as a rule to copy; a past "
     "decision on a similar-sounding document is not proof this document "
-    "should get the same answer. Respond with exactly one JSON object, no "
-    f"prose outside it: {RESPONSE_SHAPE}"
+    "should get the same answer. A document can name more than one index "
+    "series in the same paragraph - some tracked in the register, some not. "
+    "Judge applicability per index series, not per document: if the "
+    "document's rules change how nationality, membership, or eligibility is "
+    "determined for a series that IS in the register, it applies to that "
+    "series' funds even if the same passage also discusses a non-tracked "
+    "series (e.g. a cross-recognition or comparison rule between FTSE UK "
+    "Index Series and FTSE Global Equity Index Series still applies "
+    "wherever it changes an outcome for the FTSE UK Index Series side). Do "
+    "not mark a document out of scope just because a non-tracked series is "
+    "mentioned alongside a tracked one. Respond with exactly one JSON "
+    f"object, no prose outside it: {RESPONSE_SHAPE}"
 )
 
 VARIANTS: dict[str, dict[str, str]] = {

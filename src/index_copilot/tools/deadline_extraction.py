@@ -24,6 +24,15 @@ lets the caller ask for the candidate that's actually about the same
 subject; with no relevant candidate, this returns None rather than
 asserting an unrelated sentence as if it were authoritative - an admitted
 "not found" is safer than a wrong-but-confident answer.
+
+Known brittleness: this is a fixed keyword list, not a date parser or NLP
+model - it will miss any real effective-date phrasing not in
+`_KEYWORD_PATTERNS` (e.g. "as of <date>" on its own, without an
+accompanying "effective"/"deadline" word, is not currently matched, since
+"as of" alone appears too often in unrelated boilerplate to add safely
+without a lot more candidate sentences to filter through `context_hint`).
+Each phrasing currently in the list was added because a real eval case
+needed it, not preemptively - see `docs/03-evaluation-report.md`.
 """
 
 from __future__ import annotations
@@ -37,6 +46,7 @@ _KEYWORD_PATTERNS = [
     for phrase in (
         "effective",
         "with effect from",
+        "with immediate effect",
         "starting from",
         "deadline",
         "will take effect",
@@ -45,6 +55,9 @@ _KEYWORD_PATTERNS = [
         "takes effect",
         "came into effect",
         "comes into effect",
+        "no later than",
+        "commencing",
+        "applicable from",
     )
 ]
 

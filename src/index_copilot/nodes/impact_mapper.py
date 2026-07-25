@@ -1,4 +1,4 @@
-"""Impact mapper node: RAG over the internal ops corpus.
+"""Impact mapper node: RAG over the internal ops corpus, then a relevance gate.
 
 Phase 4: real embeddings + retrieval (Chroma, per BRIEF.md's stack
 decision), replacing the Phase 2 placeholder. Falls back to the old
@@ -6,12 +6,31 @@ decision), replacing the Phase 2 placeholder. Falls back to the old
 the other two LLM-backed nodes - keeps the graph and tests runnable
 without a secret.
 
+Relevance gate (docs/03-evaluation-report.md, Limitation 1). Chroma always
+returns its closest-k SOP chunks whether or not any of them actually
+governs the change - so a genuinely uncovered change (a real gap) used to
+come back with a confident SOP-001 citation at cosine distance ~0.72,
+indistinguishable in the output from a true match. The report showed a
+fixed distance threshold can't separate the two on this corpus (a real
+SOP-002 match sat at distance 0.96, worse than the false positives), so
+the disambiguation is a judgment, not a number: after retrieval, an LLM
+gate (prompts/relevance.py) reads each candidate against what changed and
+keeps only the sections whose subject matter actually governs it. The rest
+are moved to ImpactResult.screened_out with the gate's reason - visible and
+auditable, never silently dropped, never counted as coverage. gap_found is
+now driven by "did anything survive the gate", not "did retrieval return
+anything". This is the citation-presence-vs-relevance distinction the
+evaluation report flagged the pipeline as previously not making.
+
 The query handed to retrieval is built purely from the watcher's diff
 citations - what actually changed - not the applicability screen's
 reasoning. See _build_query's docstring: mixing scope-matching language in
 was tried and confirmed live to hurt retrieval, pulling results toward
 chunks that coincidentally share applicability vocabulary instead of the
-SOP section whose content actually matches.
+SOP section whose content actually matches. (The gate, unlike the embedding
+query, *is* given the applicability reasoning as background context - it's
+a reasoning step, not a similarity match, so richer context helps it rather
+than skewing it.)
 
 A real FTSE methodology glossary (corpus/reference/methodology_glossary.md)
 is indexed alongside the SOPs and independently queryable (see
@@ -28,19 +47,34 @@ styles). Neither was a net improvement, so neither shipped - see
 docs/03-evaluation-report.md for the full before/after. The glossary
 remains real, cited, standalone-useful content; it's just not safe to let
 an embedding-distance heuristic decide "is this an SOP match or not" when
-the two corpora can legitimately describe the same concept."""
+the two corpora can legitimately describe the same concept. The relevance
+gate above is the LLM-judged relevance check that report named as the
+principled alternative to a raw-distance heuristic."""
 
 from __future__ import annotations
 
 import logging
 
-from index_copilot.graph.state import GraphState, ImpactResult, SourceCitation
-from index_copilot.llm.client import LLMError, is_configured
-from index_copilot.tools.vector_store import retrieve
+from index_copilot.graph.state import (
+    GraphState,
+    ImpactResult,
+    ScreenedCandidate,
+    SourceCitation,
+)
+from index_copilot.llm.client import LLMError, call_structured, is_configured
+from index_copilot.prompts import relevance
+from index_copilot.tools.vector_store import RetrievedChunk, retrieve
 
 logger = logging.getLogger("index_copilot.nodes.impact_mapper")
 
 TOP_K = 3
+# How much of each candidate SOP section to show the gate. The internal
+# SOPs are chunked per heading (~700 chars per subsection), so this shows
+# the whole section - crucially, the part that enumerates what the section
+# actually covers, which is what lets the gate tell "this section screens
+# free float" from "this change is about something free-float-adjacent but
+# different".
+_CANDIDATE_CHARS = 800
 
 
 def _build_query(state: GraphState) -> str:
@@ -65,20 +99,99 @@ def _build_query(state: GraphState) -> str:
     return state.get("document_text", "")[:1500]
 
 
+def _change_description(state: GraphState) -> str:
+    """Human-readable "what changed" for the gate. Unlike _build_query
+    (which is optimized for embedding retrieval and is content-only), this
+    is prose for an LLM to reason over, so it keeps the diff summary and
+    labels the before/after quotes. Falls back to a document excerpt for
+    notice-type inputs that were never diffed."""
+    diff = state.get("diff_result") or {}
+    citations = diff.get("citations") or []
+    quotes = [c["quote"] for c in citations if c.get("quote")]
+    if quotes:
+        summary = (diff.get("summary") or "").strip()
+        body = "\n".join(f"- {q}" for q in quotes)
+        return f"{summary}\n{body}".strip()
+    return (state.get("document_text") or "")[:1500]
+
+
+def _format_candidates(candidates: list[RetrievedChunk]) -> str:
+    return "\n\n".join(
+        f"CANDIDATE {i} - source: {c.document} | {c.locator}\n{c.text[:_CANDIDATE_CHARS]}"
+        for i, c in enumerate(candidates, 1)
+    )
+
+
+def _judge_relevance(change: str, context: str, candidates: list[RetrievedChunk]) -> list[dict]:
+    """Ask the gate to rule on each candidate. Returns a verdict dict
+    ({"verdict", "reason"}) per candidate, aligned by position to
+    `candidates`. Raises LLMError if the underlying call fails - the caller
+    decides how to surface that (it must not be read as "no match").
+
+    A candidate the model omits from its answer defaults to "uncertain":
+    never silently promoted to a match, never silently dropped as
+    unrelated - surfaced for a human instead."""
+    result = call_structured(
+        node="impact_mapper.relevance_gate",
+        variant=relevance.VARIANT_ID,
+        system_prompt=relevance.SYSTEM_PROMPT,
+        user_prompt=relevance.USER_TEMPLATE.format(
+            change=change or "(no change text available)",
+            context=context or "(none)",
+            candidates=_format_candidates(candidates),
+        ),
+    )
+
+    by_num: dict[int, dict] = {}
+    for item in result.data.get("assessments", []) or []:
+        if not isinstance(item, dict) or isinstance(item.get("candidate"), bool):
+            continue
+        try:
+            num = int(item.get("candidate"))
+        except (TypeError, ValueError):
+            continue
+        if not 1 <= num <= len(candidates):
+            continue
+        verdict = item.get("verdict")
+        if verdict not in ("governs", "uncertain", "unrelated"):
+            verdict = "uncertain"
+        reason = (str(item.get("reason", "")).strip() or "(no reason given)")[:300]
+        by_num[num] = {"verdict": verdict, "reason": reason}
+
+    return [
+        by_num.get(
+            i,
+            {
+                "verdict": "uncertain",
+                "reason": (
+                    "the relevance gate returned no assessment for this "
+                    "candidate; treated as uncertain rather than assumed "
+                    "either way"
+                ),
+            },
+        )
+        for i in range(1, len(candidates) + 1)
+    ]
+
+
 def impact_mapper(state: GraphState) -> GraphState:
     applicability = state.get("applicability_result")
 
     if not applicability or not applicability["applies"]:
         return {
             **state,
-            "impact_result": ImpactResult(affected_sops=[], gap_found=False, glossary_context=[], error=None),
+            "impact_result": ImpactResult(
+                affected_sops=[], gap_found=False, glossary_context=[], screened_out=[], error=None
+            ),
         }
 
     if not is_configured():
         logger.warning("OPENAI_API_KEY not set; impact mapping RAG unavailable")
         return {
             **state,
-            "impact_result": ImpactResult(affected_sops=[], gap_found=True, glossary_context=[], error=None),
+            "impact_result": ImpactResult(
+                affected_sops=[], gap_found=True, glossary_context=[], screened_out=[], error=None
+            ),
         }
 
     query = _build_query(state)
@@ -90,13 +203,9 @@ def impact_mapper(state: GraphState) -> GraphState:
         logger.error("impact_mapper retrieval failed: %s", exc)
         return {
             **state,
-            "impact_result": ImpactResult(affected_sops=[], gap_found=False, glossary_context=[], error=str(exc)),
-        }
-
-    if not results:
-        return {
-            **state,
-            "impact_result": ImpactResult(affected_sops=[], gap_found=True, glossary_context=[], error=None),
+            "impact_result": ImpactResult(
+                affected_sops=[], gap_found=False, glossary_context=[], screened_out=[], error=str(exc)
+            ),
         }
 
     # Defensive, even though glossary_k=0 above means retrieve() should
@@ -104,18 +213,84 @@ def impact_mapper(state: GraphState) -> GraphState:
     # never be counted as SOP coverage, so filter by kind rather than trust
     # the caller-side k=0 alone to keep that guarantee.
     sop_hits = [r for r in results if r.kind != "glossary"]
-    affected_sops = [
-        SourceCitation(document=r.document, locator=r.locator, quote=r.text[:400])
-        for r in sop_hits
-    ]
+    if not sop_hits:
+        return {
+            **state,
+            "impact_result": ImpactResult(
+                affected_sops=[], gap_found=True, glossary_context=[], screened_out=[], error=None
+            ),
+        }
+
+    # Relevance gate: retrieval found the closest SOP sections, but "closest"
+    # isn't "governs". Judge each candidate; only the ones that actually
+    # govern the change count as coverage.
+    try:
+        verdicts = _judge_relevance(
+            _change_description(state),
+            (applicability.get("reasoning") or ""),
+            sop_hits,
+        )
+    except LLMError as exc:
+        # The gate itself failed. Retrieval succeeded, so this is neither a
+        # confirmed gap nor confirmed coverage - surface the candidates
+        # unscreened and flag the failure, exactly as a retrieval failure is
+        # kept distinct from gap_found (see state.py). Never let a gate
+        # outage read as "no SOP covers this".
+        logger.error("impact_mapper relevance gate failed: %s", exc)
+        screened = [
+            ScreenedCandidate(
+                document=r.document,
+                locator=r.locator,
+                verdict="unscreened",
+                reason="the relevance gate's LLM call failed; candidate retrieved but not assessed - needs manual review",
+            )
+            for r in sop_hits
+        ]
+        return {
+            **state,
+            "impact_result": ImpactResult(
+                affected_sops=[],
+                gap_found=False,
+                glossary_context=[],
+                screened_out=screened,
+                error=f"relevance screening failed: {exc}",
+            ),
+        }
+
+    affected_sops: list[SourceCitation] = []
+    screened_out: list[ScreenedCandidate] = []
+    for chunk, verdict in zip(sop_hits, verdicts):
+        if verdict["verdict"] == "governs":
+            affected_sops.append(
+                SourceCitation(document=chunk.document, locator=chunk.locator, quote=chunk.text[:400])
+            )
+        else:
+            screened_out.append(
+                ScreenedCandidate(
+                    document=chunk.document,
+                    locator=chunk.locator,
+                    verdict=verdict["verdict"],
+                    reason=verdict["reason"],
+                )
+            )
+
     logger.info(
-        "impact_mapper_retrieved query_chars=%d top_distances=%s",
-        len(query), [round(r.distance, 4) for r in results],
+        "impact_mapper_gated query_chars=%d candidates=%d governs=%d screened=%d distances=%s verdicts=%s",
+        len(query),
+        len(sop_hits),
+        len(affected_sops),
+        len(screened_out),
+        [round(r.distance, 4) for r in sop_hits],
+        [v["verdict"] for v in verdicts],
     )
 
     return {
         **state,
         "impact_result": ImpactResult(
-            affected_sops=affected_sops, gap_found=len(affected_sops) == 0, glossary_context=[], error=None
+            affected_sops=affected_sops,
+            gap_found=len(affected_sops) == 0,
+            glossary_context=[],
+            screened_out=screened_out,
+            error=None,
         ),
     }

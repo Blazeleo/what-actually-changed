@@ -1,13 +1,16 @@
-"""Tests for the Phase 4 impact_mapper node. Mocks
-index_copilot.tools.vector_store.retrieve so no embedding calls or Chroma
-disk I/O happen in the suite - same no-network-in-unit-tests principle as
-test_llm_nodes.py.
+"""Tests for the Phase 4 impact_mapper node and its relevance gate.
+
+Mocks index_copilot.tools.vector_store.retrieve so no embedding calls or
+Chroma disk I/O happen, AND mocks the gate's call_structured so no live LLM
+call happens either - same no-network-in-unit-tests principle as
+test_llm_nodes.py. Live end-to-end behavior is exercised by the eval
+(scripts/run_eval.py), not this suite.
 """
 
 from __future__ import annotations
 
 import index_copilot.nodes.impact_mapper as impact_mod
-from index_copilot.llm.client import LLMError
+from index_copilot.llm.client import LLMError, LLMResult
 from index_copilot.tools.vector_store import RetrievedChunk
 
 
@@ -27,6 +30,32 @@ def _applicable_state(**overrides):
     return state
 
 
+def _sop(document="SOP-001", locator="2.1 Free float", text="minimum free float text", distance=0.1):
+    return RetrievedChunk(document=document, locator=locator, text=text, distance=distance, kind="sop")
+
+
+def _mock_gate(monkeypatch, *verdicts):
+    """Make the relevance gate return the given per-candidate verdicts (in
+    order). Each verdict is a (verdict, reason) tuple."""
+    def _call(**kwargs):
+        assessments = [
+            {"candidate": i, "verdict": v, "reason": r}
+            for i, (v, r) in enumerate(verdicts, 1)
+        ]
+        return LLMResult(
+            data={"assessments": assessments}, variant="relevance_gate_v1", model="gpt-4o-mini", latency_ms=1
+        )
+    monkeypatch.setattr(impact_mod, "call_structured", _call)
+
+
+def _forbid_gate(monkeypatch):
+    """Fail loudly if the gate is called - used by tests that must
+    short-circuit before ever judging relevance."""
+    def _call(**kwargs):
+        raise AssertionError("relevance gate should not have been called")
+    monkeypatch.setattr(impact_mod, "call_structured", _call)
+
+
 def test_not_applicable_short_circuits_without_calling_retrieve(monkeypatch):
     called = False
 
@@ -37,33 +66,35 @@ def test_not_applicable_short_circuits_without_calling_retrieve(monkeypatch):
 
     monkeypatch.setattr(impact_mod, "is_configured", lambda: True)
     monkeypatch.setattr(impact_mod, "retrieve", _retrieve)
+    _forbid_gate(monkeypatch)
 
     state = {"applicability_result": {"applies": False, "confidence": "low", "reasoning": "", "matched_funds": [], "error": None}}
     result = impact_mod.impact_mapper(state)["impact_result"]
 
-    assert result == {"affected_sops": [], "gap_found": False, "glossary_context": [], "error": None}
+    assert result == {
+        "affected_sops": [],
+        "gap_found": False,
+        "glossary_context": [],
+        "screened_out": [],
+        "error": None,
+    }
     assert called is False
 
 
 def test_no_key_falls_back_to_gap(monkeypatch):
     monkeypatch.setattr(impact_mod, "is_configured", lambda: False)
+    _forbid_gate(monkeypatch)
     result = impact_mod.impact_mapper(_applicable_state())["impact_result"]
     assert result["gap_found"] is True
     assert result["affected_sops"] == []
+    assert result["screened_out"] == []
     assert result["error"] is None
 
 
-def test_retrieval_hit_populates_citations(monkeypatch):
+def test_governing_candidate_becomes_an_affected_sop(monkeypatch):
     monkeypatch.setattr(impact_mod, "is_configured", lambda: True)
-    monkeypatch.setattr(
-        impact_mod,
-        "retrieve",
-        lambda query, k=3, glossary_k=0: [
-            RetrievedChunk(
-                document="SOP-001", locator="2.1 Free float", text="minimum free float text", distance=0.1, kind="sop"
-            )
-        ],
-    )
+    monkeypatch.setattr(impact_mod, "retrieve", lambda query, k=3, glossary_k=0: [_sop()])
+    _mock_gate(monkeypatch, ("governs", "SOP-001 §2.1 screens free float, which is what changed"))
 
     result = impact_mod.impact_mapper(_applicable_state())["impact_result"]
 
@@ -72,7 +103,114 @@ def test_retrieval_hit_populates_citations(monkeypatch):
     assert result["affected_sops"] == [
         {"document": "SOP-001", "locator": "2.1 Free float", "quote": "minimum free float text"}
     ]
+    assert result["screened_out"] == []
     assert result["glossary_context"] == []
+
+
+def test_nongoverning_candidate_is_screened_out_as_a_gap(monkeypatch):
+    """The core fix: retrieval returns its closest SOP, but the gate judges
+    it doesn't actually govern the change - so it's a gap, not a false
+    match, and the rejected candidate is kept (with its reason) rather than
+    silently dropped. This is the fast_entry / foreign_ownership_headroom
+    failure mode from docs/03-evaluation-report.md Limitation 1."""
+    monkeypatch.setattr(impact_mod, "is_configured", lambda: True)
+    monkeypatch.setattr(impact_mod, "retrieve", lambda query, k=3, glossary_k=0: [_sop(distance=0.72)])
+    _mock_gate(monkeypatch, ("unrelated", "SOP-001 covers free float, not fast-entry IPO thresholds"))
+
+    result = impact_mod.impact_mapper(_applicable_state())["impact_result"]
+
+    assert result["affected_sops"] == []
+    assert result["gap_found"] is True
+    assert result["error"] is None
+    assert result["screened_out"] == [
+        {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "verdict": "unrelated",
+            "reason": "SOP-001 covers free float, not fast-entry IPO thresholds",
+        }
+    ]
+
+
+def test_gate_keeps_the_governing_hit_and_screens_the_rest(monkeypatch):
+    monkeypatch.setattr(impact_mod, "is_configured", lambda: True)
+    monkeypatch.setattr(
+        impact_mod,
+        "retrieve",
+        lambda query, k=3, glossary_k=0: [
+            _sop(document="SOP-002", locator="2 Steps", text="quarterly review processing steps"),
+            _sop(document="SOP-001", locator="2.1 Free float", text="free float minimum"),
+        ],
+    )
+    _mock_gate(
+        monkeypatch,
+        ("governs", "SOP-002 governs quarterly review processing"),
+        ("unrelated", "free float screen unrelated to a routine review result"),
+    )
+
+    result = impact_mod.impact_mapper(_applicable_state())["impact_result"]
+
+    assert result["affected_sops"] == [
+        {"document": "SOP-002", "locator": "2 Steps", "quote": "quarterly review processing steps"}
+    ]
+    assert result["gap_found"] is False
+    assert [c["document"] for c in result["screened_out"]] == ["SOP-001"]
+    assert result["screened_out"][0]["verdict"] == "unrelated"
+
+
+def test_uncertain_candidate_is_not_counted_as_coverage(monkeypatch):
+    """A hedge is surfaced for analyst judgment, never counted as coverage -
+    a wrong-but-confident match is worse than an admitted maybe."""
+    monkeypatch.setattr(impact_mod, "is_configured", lambda: True)
+    monkeypatch.setattr(impact_mod, "retrieve", lambda query, k=3, glossary_k=0: [_sop()])
+    _mock_gate(monkeypatch, ("uncertain", "possibly related but can't confirm from the text shown"))
+
+    result = impact_mod.impact_mapper(_applicable_state())["impact_result"]
+
+    assert result["affected_sops"] == []
+    assert result["gap_found"] is True
+    assert result["screened_out"][0]["verdict"] == "uncertain"
+
+
+def test_missing_assessment_defaults_to_uncertain_not_a_match(monkeypatch):
+    """If the model omits a candidate from its answer, it must not be
+    silently promoted to a match nor dropped - it defaults to uncertain and
+    is surfaced."""
+    monkeypatch.setattr(impact_mod, "is_configured", lambda: True)
+    monkeypatch.setattr(impact_mod, "retrieve", lambda query, k=3, glossary_k=0: [_sop()])
+    # Gate returns an empty assessment list - candidate 1 is unaccounted for.
+    monkeypatch.setattr(
+        impact_mod,
+        "call_structured",
+        lambda **kwargs: LLMResult(data={"assessments": []}, variant="relevance_gate_v1", model="m", latency_ms=1),
+    )
+
+    result = impact_mod.impact_mapper(_applicable_state())["impact_result"]
+
+    assert result["affected_sops"] == []
+    assert result["gap_found"] is True
+    assert result["screened_out"][0]["verdict"] == "uncertain"
+
+
+def test_gate_failure_surfaces_unscreened_candidates_not_a_gap(monkeypatch):
+    """If the gate's own LLM call fails, that is neither a confirmed gap nor
+    confirmed coverage - the candidates are surfaced 'unscreened' and the
+    failure is flagged, exactly as a retrieval failure is kept distinct from
+    gap_found. A gate outage must never read as 'no SOP covers this'."""
+    monkeypatch.setattr(impact_mod, "is_configured", lambda: True)
+    monkeypatch.setattr(impact_mod, "retrieve", lambda query, k=3, glossary_k=0: [_sop()])
+
+    def _raise(**kwargs):
+        raise LLMError("simulated gate outage")
+
+    monkeypatch.setattr(impact_mod, "call_structured", _raise)
+
+    result = impact_mod.impact_mapper(_applicable_state())["impact_result"]
+
+    assert result["affected_sops"] == []
+    assert result["gap_found"] is False
+    assert result["error"] is not None and "simulated gate outage" in result["error"]
+    assert result["screened_out"][0]["verdict"] == "unscreened"
 
 
 def test_glossary_only_hit_is_not_counted_as_sop_coverage(monkeypatch):
@@ -80,10 +218,7 @@ def test_glossary_only_hit_is_not_counted_as_sop_coverage(monkeypatch):
     shouldn't happen in real operation - but the kind filter is kept as a
     defensive belt-and-suspenders check anyway: a glossary definition must
     never be counted as SOP coverage, even if a future bug ever let one
-    through. See the module docstring for why glossary-assisted automated
-    gap-detection was tried and reverted (it regressed the flagship
-    free-float case) - the glossary itself is still real, cited content,
-    just not safe to use for this specific decision."""
+    through. With no real SOP candidates, the gate is never even consulted."""
     monkeypatch.setattr(impact_mod, "is_configured", lambda: True)
     monkeypatch.setattr(
         impact_mod,
@@ -98,11 +233,13 @@ def test_glossary_only_hit_is_not_counted_as_sop_coverage(monkeypatch):
             )
         ],
     )
+    _forbid_gate(monkeypatch)
 
     result = impact_mod.impact_mapper(_applicable_state())["impact_result"]
 
     assert result["gap_found"] is True
     assert result["affected_sops"] == []
+    assert result["screened_out"] == []
 
 
 def test_retrieval_failure_is_not_reported_as_a_gap(monkeypatch):
@@ -112,9 +249,11 @@ def test_retrieval_failure_is_not_reported_as_a_gap(monkeypatch):
         raise LLMError("simulated embedding outage")
 
     monkeypatch.setattr(impact_mod, "retrieve", _raise)
+    _forbid_gate(monkeypatch)
 
     result = impact_mod.impact_mapper(_applicable_state())["impact_result"]
 
     assert result["gap_found"] is False
     assert result["error"] == "simulated embedding outage"
     assert result["affected_sops"] == []
+    assert result["screened_out"] == []

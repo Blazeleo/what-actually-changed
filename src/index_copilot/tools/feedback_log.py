@@ -11,6 +11,12 @@ scoring - no new dependency, no embeddings call, so this stays free and
 instant even though it's cruder than real semantic search). The LLM sees
 this as extra context, not as a rule to follow; it is not told to imitate
 past decisions, only to be aware of them.
+
+`relevant_past_decisions` ranks primarily by keyword overlap (relevance);
+at equal overlap, a rejected/corrected past decision is surfaced ahead of
+a routine approval, since a correction is the rarer signal worth the LLM's
+attention. Still no rule changes and no ranking override on relevance
+itself - see that function's docstring for the exact tie-break logic.
 """
 
 from __future__ import annotations
@@ -85,7 +91,14 @@ def relevant_past_decisions(document_text: str, limit: int = 3) -> list[dict]:
         entry = json.loads(line)
         overlap = len(_content_words(entry["document_excerpt"]) & query_words)
         if overlap >= MIN_OVERLAP:
-            scored.append((overlap, entry))
+            was_rejected = entry.get("decision") not in ("approved", None)
+            scored.append((overlap, was_rejected, entry))
 
-    scored.sort(key=lambda pair: pair[0], reverse=True)
-    return [entry for _score, entry in scored[:limit]]
+    # Relevance (overlap) still decides the ranking; a rejected/corrected
+    # past decision only breaks ties at equal overlap. A rejection is the
+    # rarer, higher-signal case - it means the model's default reasoning
+    # was wrong on a topically similar document - so it's worth surfacing
+    # ahead of a routine approval when both are equally relevant, but not
+    # worth ever outranking a more topically relevant approval.
+    scored.sort(key=lambda triple: (triple[0], triple[1]), reverse=True)
+    return [entry for _overlap, _was_rejected, entry in scored[:limit]]

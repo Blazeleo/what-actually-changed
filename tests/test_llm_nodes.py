@@ -150,3 +150,100 @@ def test_memo_drafter_llm_failure_stays_visible(monkeypatch):
     assert memo["error"] == "simulated timeout"
     assert "FAILED" in memo["summary"]
     assert memo["deadline"] is None
+
+
+def test_gap_notice_memo_is_still_grounded_by_provider_citation(monkeypatch):
+    """An applicable notice with no prior version to diff and no confirmed
+    SOP (an honest gap, post relevance gate) must still cite its source -
+    the provider document itself - so citation_integrity holds. Before the
+    gate this slot was filled by a false-positive SOP citation; correctly
+    screening that out must not leave the memo ungrounded."""
+    monkeypatch.setattr(memo_mod, "is_configured", lambda: True)
+    monkeypatch.setattr(
+        memo_mod,
+        "call_structured",
+        lambda **kwargs: LLMResult(
+            data={"summary": "Applies to tracked funds, but no internal SOP governs it.", "citations": []},
+            variant="v2_structured",
+            model="gpt-4o-mini",
+            latency_ms=1,
+        ),
+    )
+
+    state = {
+        "document_text": "March 2025: Fast Entry thresholds updated for the FTSE UK Index Series.",
+        "document_path": "notice:fast_entry_trading_currency_2025",
+        "applicability_result": {
+            "applies": True,
+            "confidence": "high",
+            "reasoning": "FTSE UK Index Series",
+            "matched_funds": ["Fenwick FTSE 100 UCITS ETF"],
+            "error": None,
+        },
+        "impact_result": {
+            "affected_sops": [],
+            "gap_found": True,
+            "glossary_context": [],
+            "screened_out": [
+                {"document": "SOP-001", "locator": "2.1 Free float", "verdict": "unrelated", "reason": "covers free float, not fast entry"}
+            ],
+            "error": None,
+        },
+        "diff_result": {"changed": True, "summary": "no prior version supplied", "citations": []},
+    }
+
+    memo = memo_mod.memo_drafter(state)["memo"]
+
+    assert memo["error"] is None
+    assert len(memo["citations"]) == 1
+    citation = memo["citations"][0]
+    assert citation["document"] == "notice:fast_entry_trading_currency_2025"
+    assert citation["quote"]  # verbatim provider excerpt, non-empty
+    # A screened-out SOP must never be cited as coverage.
+    assert all("SOP-001" not in c["document"] for c in memo["citations"])
+
+
+def test_screened_out_candidates_reach_the_memo_prompt(monkeypatch):
+    """The relevance gate's rejected candidates are handed to the memo so it
+    can flag an uncertain fit for analyst judgment rather than silently drop
+    it - the citation-presence-vs-relevance signal from
+    docs/03-evaluation-report.md Limitation 2."""
+    monkeypatch.setattr(memo_mod, "is_configured", lambda: True)
+    captured = {}
+
+    def _capture(**kwargs):
+        captured.update(kwargs)
+        return LLMResult(
+            data={"summary": "ok", "citations": []}, variant="v2_structured", model="m", latency_ms=1
+        )
+
+    monkeypatch.setattr(memo_mod, "call_structured", _capture)
+
+    state = {
+        "document_text": "Some applicable change notice.",
+        "document_path": "notice:x",
+        "applicability_result": {
+            "applies": True,
+            "confidence": "high",
+            "reasoning": "r",
+            "matched_funds": ["Fenwick FTSE 100 UCITS ETF"],
+            "error": None,
+        },
+        "impact_result": {
+            "affected_sops": [],
+            "gap_found": True,
+            "glossary_context": [],
+            "screened_out": [
+                {"document": "SOP-001", "locator": "2.1 Free float", "verdict": "uncertain", "reason": "borderline fit needs a human"}
+            ],
+            "error": None,
+        },
+        "diff_result": {"changed": True, "summary": "s", "citations": []},
+    }
+
+    memo_mod.memo_drafter(state)
+
+    prompt = captured["user_prompt"]
+    assert "borderline fit needs a human" in prompt
+    assert "UNCERTAIN FIT" in prompt
+    assert "NOT CONFIRMED AS COVERAGE" in prompt

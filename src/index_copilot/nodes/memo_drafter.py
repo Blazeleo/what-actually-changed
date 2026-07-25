@@ -46,12 +46,46 @@ def _template_summary(applicability, impact, diff) -> str:
     )
 
 
+def _screened_text(impact) -> str:
+    """The candidates the relevance gate retrieved but did NOT confirm as
+    coverage, handed to the memo so it can (a) never present a screened-out
+    section as governing the change, and (b) explicitly flag uncertain fits
+    for analyst judgment. This is the structured signal docs/03-evaluation-
+    report.md Limitation 2 said the memo drafter was missing - it can now
+    distinguish citation presence from citation relevance because the gate
+    already did."""
+    screened = (impact or {}).get("screened_out") or []
+    if not screened:
+        return ""
+
+    lines = [
+        "CANDIDATE SOP SECTIONS RETRIEVED BUT NOT CONFIRMED AS COVERAGE by "
+        "the relevance gate - do NOT present these as governing the change "
+        "and do NOT cite them as coverage:"
+    ]
+    for c in screened:
+        if c["verdict"] == "uncertain":
+            tag = "UNCERTAIN FIT - flag explicitly for analyst judgment"
+        elif c["verdict"] == "unscreened":
+            tag = "NOT ASSESSED - relevance gate failed, needs manual review"
+        else:
+            tag = "judged unrelated"
+        lines.append(f"- {c['document']} {c['locator']} [{tag}]: {c['reason']}")
+    return "\n".join(lines)
+
+
 def _sop_context_text(impact) -> str:
+    screened_text = _screened_text(impact)
+
+    def _join(*parts: str) -> str:
+        return "\n".join(p for p in parts if p)
+
     if impact and impact.get("error"):
-        return (
-            f"Impact mapping (SOP retrieval) FAILED: {impact['error']}. Say "
+        return _join(
+            f"Impact mapping could not be completed: {impact['error']}. Say "
             "explicitly that internal SOP impact could not be determined - "
-            "do not claim there is no match."
+            "do not claim there is no match, and do not claim one either.",
+            screened_text,
         )
 
     glossary = impact.get("glossary_context") if impact else None
@@ -62,14 +96,18 @@ def _sop_context_text(impact) -> str:
     )
 
     if not impact or not impact["affected_sops"]:
-        gap_line = "No internal SOP matched this change by retrieval - flag as a gap, not a missing feature."
-        return f"{gap_line}\n{glossary_text}" if glossary_text else gap_line
+        gap_line = (
+            "No internal SOP was confirmed to govern this change (the "
+            "relevance gate found that no retrieved section actually covers "
+            "it) - flag this as a coverage gap, not a missing feature."
+        )
+        return _join(gap_line, screened_text, glossary_text)
 
     lines = [
         f"- {c['document']} {c['locator']}: {c['quote']}" for c in impact["affected_sops"]
     ]
     sop_text = "\n".join(lines)
-    return f"{sop_text}\n{glossary_text}" if glossary_text else sop_text
+    return _join(sop_text, screened_text, glossary_text)
 
 
 def _diff_excerpt_text(diff) -> str:
@@ -102,6 +140,40 @@ def _dedupe_citations(citations: list[SourceCitation]) -> list[SourceCitation]:
         seen.add(key)
         deduped.append(c)
     return deduped
+
+
+def _provider_fallback_citation(state: GraphState) -> SourceCitation | None:
+    """Guarantee an applicable memo always cites the source that triggered
+    it. Diff-based inputs anchor the watcher's before/after citations, and
+    real SOP matches anchor their sections - but an applicable *notice* with
+    no prior version to diff and no confirmed SOP match (an honest gap) would
+    otherwise carry zero citations, leaving the applicability claim itself
+    ungrounded. Before the relevance gate this was masked: a false-positive
+    SOP citation always filled the slot. Now that the gate correctly screens
+    those out, ground the claim on the provider document itself - a verbatim
+    opening excerpt, which is the text that established the change. Returns
+    None only when there is no document text at all."""
+    text = " ".join((state.get("document_text") or "").split())
+    if not text:
+        return None
+    return SourceCitation(
+        document=state.get("document_path") or "provider document",
+        locator="provider document (no prior version supplied to diff)",
+        quote=text[:200],
+    )
+
+
+def _ensure_grounded(citations: list[SourceCitation], state: GraphState) -> list[SourceCitation]:
+    """Dedupe, then guarantee at least one citation on an applicable memo -
+    see _provider_fallback_citation for why a gap notice would otherwise be
+    citation-less. citation_integrity (docs/03-evaluation-report.md) requires
+    every applicable memo to be grounded; a correct gap finding must not cost
+    it that grounding."""
+    deduped = _dedupe_citations(citations)
+    if deduped:
+        return deduped
+    fallback = _provider_fallback_citation(state)
+    return [fallback] if fallback else []
 
 
 _PLACEHOLDER_VALUES = {"n/a", "none", "unknown", "-", ""}
@@ -171,8 +243,8 @@ def memo_drafter(state: GraphState) -> GraphState:
             "memo": MemoDraft(
                 summary=_template_summary(applicability, impact, diff),
                 deadline=deadline,
-                citations=_dedupe_citations(
-                    _anchored_diff_citations(diff) + _impact_citations(impact)
+                citations=_ensure_grounded(
+                    _anchored_diff_citations(diff) + _impact_citations(impact), state
                 ),
                 requires_signoff=True,
                 error=None,
@@ -204,7 +276,7 @@ def memo_drafter(state: GraphState) -> GraphState:
         citations = _anchored_diff_citations(diff)
         citations.extend(_validate_citations(data.get("citations", []), known_documents))
         citations.extend(_impact_citations(impact))
-        citations = _dedupe_citations(citations)
+        citations = _ensure_grounded(citations, state)
 
         return {
             **state,
@@ -227,8 +299,8 @@ def memo_drafter(state: GraphState) -> GraphState:
                     f"drafting. {_template_summary(applicability, impact, diff)}"
                 ),
                 deadline=deadline,
-                citations=_dedupe_citations(
-                    _anchored_diff_citations(diff) + _impact_citations(impact)
+                citations=_ensure_grounded(
+                    _anchored_diff_citations(diff) + _impact_citations(impact), state
                 ),
                 requires_signoff=True,
                 error=str(exc),
