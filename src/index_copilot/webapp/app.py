@@ -21,7 +21,9 @@ from langgraph.types import Command
 from pydantic import BaseModel
 
 from index_copilot.graph.build import build_graph
+from index_copilot.llm.client import LLMError, is_configured
 from index_copilot.tools.document_fetcher import fetch_document
+from index_copilot.tools.vector_store import retrieve
 from index_copilot.webapp.run_store import RunRecord, read_history, read_history_entry, store
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -69,6 +71,18 @@ def list_documents():
     }
 
 
+@app.get("/api/config")
+def get_config():
+    """Whether an LLM key is configured at all. Every LLM-backed node
+    (applicability_screen, impact_mapper, memo_drafter) already degrades to
+    a deterministic stub/fallback rather than crashing when it isn't -
+    correct, but it used to fail silent-ish: the fallback reasoning text
+    was only ever visible buried in a node's own state, never surfaced as
+    a plain "you are not looking at real analysis right now" warning
+    up front. The frontend polls this once to show that banner."""
+    return {"llm_configured": is_configured()}
+
+
 def _safe_resolve(relative_path: str) -> Path:
     """Only ever serve files inside corpus/ - this is a path parameter
     coming from the browser, so it gets the same treatment as any other
@@ -89,7 +103,48 @@ def get_document_raw(path: str):
 @app.get("/api/documents/text")
 def get_document_text(path: str):
     resolved = _safe_resolve(path)
-    return {"text": fetch_document(str(resolved))}
+    return {"text": _fetch_or_422(resolved)}
+
+
+# ---------------------------------------------------------------- retrieval
+
+@app.get("/api/retrieve")
+def retrieve_corpus(query: str, top_k: int = 4):
+    """Direct similarity search over the internal SOP corpus + methodology
+    glossary - the same retrieval the impact mapper runs, exposed on its own
+    so an analyst can explore what the corpus holds without kicking off a
+    full pipeline run.
+
+    This is raw similarity search (lower distance = closer). It deliberately
+    does NOT apply the impact mapper's relevance gate, so a hit here means
+    "semantically nearest", not "confirmed to govern a change". The `kind`
+    field ("sop" vs "glossary") travels with every hit for the same reason
+    it does everywhere else: a glossary definition explains a term, it is
+    never evidence an internal SOP covers something.
+    """
+    q = query.strip()
+    if not q:
+        raise HTTPException(400, "query must not be empty")
+    top_k = max(1, min(top_k, 10))
+    try:
+        hits = retrieve(q, k=top_k, glossary_k=top_k)
+    except LLMError as exc:
+        # No API key configured, or an embedding outage - surface it as an
+        # explicit "retrieval unavailable", never a faked empty result.
+        raise HTTPException(503, f"Retrieval unavailable: {exc}")
+    return {
+        "query": q,
+        "results": [
+            {
+                "document": h.document,
+                "locator": h.locator,
+                "text": h.text,
+                "distance": round(h.distance, 4),
+                "kind": h.kind,
+            }
+            for h in hits
+        ],
+    }
 
 
 # --------------------------------------------------------------------- runs
@@ -101,15 +156,33 @@ class CreateRunRequest(BaseModel):
     memo_variant: str | None = None
 
 
+def _fetch_or_422(path: Path) -> str:
+    """fetch_document, but a malformed/corrupted file becomes a clean 422
+    for the analyst rather than an unhandled 500. This is a system
+    boundary - the file on disk isn't guaranteed to be a well-formed PDF -
+    and docs/01-problem-framing.md's edge case list is explicit that a
+    failed document fetch must be said plainly, never surfaced as a
+    silent or opaque failure."""
+    try:
+        return fetch_document(str(path))
+    except FileNotFoundError:
+        raise HTTPException(404, f"Document not found: {path.name}")
+    except Exception as exc:  # noqa: BLE001 - any parse failure is the same analyst-facing case
+        raise HTTPException(
+            422,
+            f"Could not read {path.name} - the file may be corrupted or not a valid document ({exc}).",
+        )
+
+
 @app.post("/api/runs")
 def create_run(req: CreateRunRequest):
     document_path = _safe_resolve(req.document_path)
-    document_text = fetch_document(str(document_path))
+    document_text = _fetch_or_422(document_path)
     prior_text = None
     prior_label = None
     if req.prior_document_path:
         prior_path = _safe_resolve(req.prior_document_path)
-        prior_text = fetch_document(str(prior_path))
+        prior_text = _fetch_or_422(prior_path)
         prior_label = prior_path.name
 
     initial_state: dict = {

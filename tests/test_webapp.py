@@ -7,6 +7,8 @@ document preview) rather than re-asserted here.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
 import index_copilot.nodes.applicability_screen as applicability_mod
@@ -41,6 +43,48 @@ def test_document_raw_rejects_path_outside_corpus():
 def test_document_raw_rejects_nonexistent_file():
     response = client.get("/api/documents/raw", params={"path": "corpus/provider_docs/does-not-exist.pdf"})
     assert response.status_code == 404
+
+
+def test_retrieve_returns_hits_with_kind_and_distance(monkeypatch):
+    import index_copilot.webapp.app as app_mod
+    from index_copilot.tools.vector_store import RetrievedChunk
+
+    monkeypatch.setattr(
+        app_mod,
+        "retrieve",
+        lambda q, k=4, glossary_k=4: [
+            RetrievedChunk(document="SOP-001", locator="2.1 Free float", text="free float text", distance=0.1234, kind="sop"),
+            RetrievedChunk(document="glossary", locator="Free float", text="definition", distance=0.2, kind="glossary"),
+        ],
+    )
+
+    response = client.get("/api/retrieve", params={"query": "free float", "top_k": 4})
+    assert response.status_code == 200
+    data = response.json()
+    assert data["query"] == "free float"
+    assert [r["kind"] for r in data["results"]] == ["sop", "glossary"]
+    assert data["results"][0]["distance"] == 0.1234
+    assert data["results"][0]["document"] == "SOP-001"
+
+
+def test_retrieve_rejects_empty_query():
+    response = client.get("/api/retrieve", params={"query": "   "})
+    assert response.status_code == 400
+
+
+def test_retrieve_surfaces_retrieval_unavailable(monkeypatch):
+    """No key / embedding outage must read as an explicit 503, never a faked
+    empty result - same surface-the-failure principle as the pipeline nodes."""
+    import index_copilot.webapp.app as app_mod
+    from index_copilot.llm.client import LLMError
+
+    def _raise(q, k=4, glossary_k=4):
+        raise LLMError("OPENAI_API_KEY is not set")
+
+    monkeypatch.setattr(app_mod, "retrieve", _raise)
+
+    response = client.get("/api/retrieve", params={"query": "free float"})
+    assert response.status_code == 503
 
 
 def test_full_run_flow_reaches_interrupt_and_persists_history(monkeypatch, tmp_path):
@@ -82,6 +126,35 @@ def test_full_run_flow_reaches_interrupt_and_persists_history(monkeypatch, tmp_p
     detail_resp = client.get(f"/api/runs/{run_id}")
     assert detail_resp.status_code == 200
     assert detail_resp.json()["run_id"] == run_id
+
+
+def test_create_run_on_corrupted_pdf_returns_clean_422():
+    """docs/01-problem-framing.md's edge case list: a malformed document
+    fetch must be said plainly, never surfaced as an opaque 500 or (worse)
+    silently produce a memo from partial content."""
+    corrupted = Path("corpus/provider_docs/_test_corrupted.pdf")
+    corrupted.write_bytes(b"%PDF-1.4 this is not actually a valid pdf body")
+    try:
+        response = client.post(
+            "/api/runs",
+            json={"document_path": str(corrupted)},
+        )
+    finally:
+        corrupted.unlink()
+
+    assert response.status_code == 422
+    assert "corrupted" in response.json()["detail"].lower() or "not a valid" in response.json()["detail"].lower()
+
+
+def test_document_text_on_corrupted_pdf_returns_clean_422():
+    corrupted = Path("corpus/provider_docs/_test_corrupted2.pdf")
+    corrupted.write_bytes(b"%PDF-1.4 garbage bytes, no real cross-reference table")
+    try:
+        response = client.get("/api/documents/text", params={"path": str(corrupted)})
+    finally:
+        corrupted.unlink()
+
+    assert response.status_code == 422
 
 
 def test_decision_before_stream_is_rejected(monkeypatch, tmp_path):

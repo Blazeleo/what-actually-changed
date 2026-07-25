@@ -1,10 +1,26 @@
+import { useEffect, useState } from "react";
 import { NavLink, Route, Routes } from "react-router-dom";
 import NewRun from "./pages/NewRun.jsx";
+import Retrieval from "./pages/Retrieval.jsx";
 import Documents from "./pages/Documents.jsx";
 import History from "./pages/History.jsx";
+import { getConfig } from "./api.js";
 import "./App.css";
 
 export default function App() {
+  // null = not checked yet, true/false = known. Every LLM-backed node
+  // already degrades to a deterministic fallback when no key is
+  // configured rather than crashing - correct, but that used to be
+  // visible only buried in a node's own reasoning text, never as a plain
+  // up-front warning that nothing on screen is real AI analysis.
+  const [llmConfigured, setLlmConfigured] = useState(null);
+
+  useEffect(() => {
+    getConfig()
+      .then((c) => setLlmConfigured(c.llm_configured))
+      .catch(() => setLlmConfigured(null));
+  }, []);
+
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -16,20 +32,31 @@ export default function App() {
           <NavLink to="/" end>
             New Run
           </NavLink>
+          <NavLink to="/retrieval">Retrieval</NavLink>
           <NavLink to="/documents">Documents</NavLink>
           <NavLink to="/history">History</NavLink>
         </nav>
       </header>
+
+      {llmConfigured === false && (
+        <div className="banner banner--neutral llm-config-banner">
+          No <code>OPENAI_API_KEY</code> configured on the backend — applicability, impact
+          mapping, and memo drafting are all running on deterministic keyword/stub fallbacks, not
+          real analysis. Set it in <code>.env</code> and restart the backend.
+        </div>
+      )}
+
       <main>
         <Routes>
           <Route path="/" element={<NewRun />} />
+          <Route path="/retrieval" element={<Retrieval />} />
           <Route path="/documents" element={<Documents />} />
           <Route path="/history" element={<History />} />
         </Routes>
       </main>
       <footer className="app-footer">
         Built entirely on publicly available documents. Not affiliated with, endorsed by, or
-        built using non-public information from FTSE Russell, LSEG, or any index provider.
+        built using non-public information from FTSE Russell or any index provider.
         Fund names and internal SOPs are fictional.
       </footer>
     </div>

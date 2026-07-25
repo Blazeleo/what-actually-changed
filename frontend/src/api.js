@@ -43,12 +43,20 @@ export async function listDocuments() {
   return getJSON(`${BASE}/documents`);
 }
 
+export async function getConfig() {
+  return getJSON(`${BASE}/config`);
+}
+
 export async function getDocumentText(path) {
   return getJSON(`${BASE}/documents/text?path=${encodeURIComponent(path)}`);
 }
 
 export function documentRawUrl(path) {
   return `${BASE}/documents/raw?path=${encodeURIComponent(path)}`;
+}
+
+export async function retrieveCorpus(query, topK = 4) {
+  return getJSON(`${BASE}/retrieve?query=${encodeURIComponent(query)}&top_k=${topK}`);
 }
 
 export async function createRun(payload) {
