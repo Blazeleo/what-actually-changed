@@ -16,7 +16,9 @@ See `corpus/provider_docs/SOURCES.md` for exactly what was used and where
 it came from.
 
 Full project brief, architecture, capstone requirements mapping, and build
-plan: see [`BRIEF.md`](./BRIEF.md).
+plan: see [`BRIEF.md`](./BRIEF.md). Remaining work and the improvement
+backlog (Tier 2 correctness, Tier 3 portfolio): see
+[`NEXT_STEPS.md`](./NEXT_STEPS.md).
 
 ## Status
 
@@ -29,7 +31,13 @@ All coding phases (2–5, 7, 9) and the required deliverable docs are done:
   `applicability_screen` and `memo_drafter`, with 2–3 selectable prompt
   variants each and graceful no-key/failure fallbacks.
 - **Phase 4** — RAG over the internal SOP corpus (Chroma + OpenAI
-  embeddings) in `impact_mapper`, with a self-reconciling index.
+  embeddings) in `impact_mapper`, with a self-reconciling index and an
+  LLM-judged relevance gate: a retrieved SOP only counts as coverage if the
+  gate judges it actually governs the change, and rejected candidates are
+  kept and explained (not silently dropped) so an honest "no SOP covers
+  this" gap is distinguishable from a real match. See
+  [`docs/03-evaluation-report.md`](docs/03-evaluation-report.md) for the
+  before/after this produced.
 - **Phase 5** — the document fetcher, index register lookup, and internal
   policy search wrapped as a real MCP server (`mcp_servers/server.py`),
   usable from this agent or any other MCP client without duplicating logic.

@@ -69,6 +69,47 @@ graph. The justification only holds if there's genuinely one
 implementation shared by both call paths — there is (`tools/`), by
 construction.
 
+## Why an LLM-judged relevance gate, not a distance threshold
+
+`impact_mapper`'s retrieval answers "what are the closest SOP sections to
+this change?" — but the question the pipeline actually needs answered is
+"does any SOP *govern* this change?", and those are not the same question. A
+vector search returns its top-k by embedding distance whether or not any
+candidate is truly relevant, so a genuinely uncovered change (a real
+coverage gap) came back with a confident-looking SOP citation,
+indistinguishable in the output from a true match.
+
+The obvious fix — reject any hit past some distance cutoff — was tried and
+rejected on evidence, not taste: the one eval case with a genuinely correct
+SOP match sits at cosine distance **0.96**, *worse* than two
+wrong-but-confident matches at 0.72 and 0.76. Any threshold tight enough to
+cut the false positives also cuts the real match. On this corpus, distance
+simply doesn't separate "relevant" from "near", and picking a number that
+happened to work on eight cases would be overfitting, not engineering.
+
+So the disambiguation is made a **judgment, not a number**: after retrieval,
+a single-purpose LLM gate (`prompts/relevance.py`) reads each candidate
+against what changed and rules `governs` / `uncertain` / `unrelated`. Only
+`governs` counts as coverage; the rest are kept in `ImpactResult.screened_out`
+**with the gate's own reason**, never silently dropped — an analyst (and an
+auditor) can see what was considered and why it was rejected. When nothing
+survives, the agent reports an honest "this applies, but no SOP covers it"
+gap rather than a false-confident citation. It is deliberately a separate
+call from the memo drafter: the drafter writes prose for a human; the gate
+decides a structural fact (coverage vs gap) that everything downstream
+depends on, so it is isolated, independently unit-tested
+(`tests/test_impact_mapper.py`: governs / uncertain / unrelated / gate-call
+failure / missing-assessment), and independently scored in the eval.
+
+Measured effect, headline eval combo, before → after: SOP-match correctness
+**4/7 → 5/7**, with the flagship free-float match preserved and citation
+integrity held (a provider-document grounding fallback keeps a correctly-
+found gap from leaving the memo uncited). One residual case is reported
+honestly as a defensible labeling disagreement rather than force-fit — see
+`docs/03-evaluation-report.md`. This is the specific, principled alternative
+the evaluation report named when it declined the distance threshold; the
+gate is that alternative, built and measured.
+
 ## Safety and escalation design (Scenario 1: decision support, not action)
 
 Scenario 1 requires: human approval for medium/high-risk actions, explained
@@ -94,16 +135,19 @@ disclaimer:
   doesn't track that index.
 - **Escalation paths** — the two "honest gap" eval cases
   (`fast_entry_trading_currency_2025`, `foreign_ownership_headroom_2024`)
-  are real, in-scope changes that none of the authored SOPs cover.
-  `impact_mapper` is supposed to flag these as gaps; the eval run showed it
-  doesn't always do so cleanly (see `docs/03-evaluation-report.md`'s
-  Limitations) — and the `v3_skeptical` memo variant, which explicitly
-  surfaces "this situation requires analyst judgment" instead of writing
-  over the uncertainty, is the concrete escalation mechanism at the prose
-  layer. That this needed a specific prompt design, and that the default
-  memo variant doesn't do it as reliably, is reported honestly rather than
-  glossed over — the whole point of Scenario 1's safety requirement is that
-  escalation has to actually work, not just be claimed.
+  are real, in-scope changes that none of the authored SOPs cover, and
+  flagging them as gaps rather than inventing coverage is the escalation
+  mechanism. The relevance gate (above) is now the primary structural way
+  this happens: on `foreign_ownership_headroom_2024` it judges every
+  retrieved SOP `unrelated`, with a stated reason, and reports a clean
+  coverage gap. Where the gate leaves a residual (it keeps a broadly-worded
+  SOP purpose section on `fast_entry`, a defensible read documented in
+  `docs/03-evaluation-report.md`), the `v3_skeptical` memo variant remains
+  the prose-layer backstop that surfaces "this situation requires analyst
+  judgment" instead of writing over the uncertainty. Two independent layers
+  — a structural gate and a conservative prompt — both reported honestly,
+  because for Scenario 1 escalation has to actually work, not just be
+  claimed.
 
 The ops-not-trading guardrail (`BRIEF.md`) is enforced at the prompt level
 in both applicability and memo prompts as a hard rule, not left to
@@ -131,9 +175,13 @@ what the eval run in Phase 9 actually showed:
    enough to fix the false positives would also break the true positive.
    Given 8 labeled cases, tuning a number here would be overfitting the
    pipeline to this eval set, not fixing a real problem. Reported as an
-   open limitation, with the actual next step (a larger eval set) named
-   explicitly rather than shipping a plausible-looking but unvalidated
-   threshold.
+   open limitation, with the actual next step named explicitly rather than
+   shipping a plausible-looking but unvalidated threshold. **That next step
+   was subsequently built** — not the distance threshold, which stays
+   rejected, but the LLM-judged relevance gate it named as the principled
+   alternative (see "Why an LLM-judged relevance gate" above). The
+   distinction is the point: the fix was a judgment the model makes per
+   candidate, not a magic constant tuned to eight cases.
 
 Both of these are the kind of finding an evaluation is supposed to produce.
 Neither would exist without actually running the pipeline against real,

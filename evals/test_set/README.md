@@ -1,6 +1,6 @@
 # Eval test set — methodology
 
-8 labeled cases in `cases.json`, all sourced from real, public FTSE Russell
+9 labeled cases in `cases.json`, all sourced from real, public FTSE Russell
 publications (exact URLs and fetch dates in
 `corpus/provider_docs/SOURCES.md`). No fabricated documents. This satisfies
 `BRIEF.md`'s data-sourcing goal directly — a real historical ground-rules
@@ -22,6 +22,18 @@ result, and a real out-of-scope document for the negative case.
 - 1 negative case: a real, dated FTSE China A50 Index update. Fenwick
   Street tracks no non-UK FTSE Russell index, so the correct answer is
   applies=false.
+- 1 adversarial case (`fast_entry_ground_rules_followup_2025`, added
+  2026-07-24): a real, dated notice that only makes sense as a follow-up to
+  a prior notice it doesn't restate ("Further to the notice published on 3
+  March 2025..."), listing updated Ground Rules documents by title with no
+  rule detail and no stated date of its own. Tests text-grounding directly
+  — does the system infer the March notice's date/rule-detail it was never
+  shown, rather than sourcing only from what's actually in front of it —
+  and doubles as a real-world instance of `docs/01-problem-framing.md`'s
+  "conflicting or superseding notices" edge case (out of scope to build
+  supersession-handling for, per that doc, but not out of scope to at least
+  test the system's behavior against a real example of one). See
+  `docs/03-evaluation-report.md` for what this case found.
 
 ## Labeling method
 

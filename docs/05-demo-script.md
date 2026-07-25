@@ -11,9 +11,11 @@ fabricated output — every command below can be re-run verbatim and will
 reproduce (modulo LLM non-determinism in prose wording) the same
 applicability call, the same citations, and the same sign-off gate. This
 matches the project's own "real, verifiable, no faked numbers" standard.
-Screen-record these four commands to satisfy the literal "recorded
+Screen-record these five interactions to satisfy the literal "recorded
 interactions" requirement; the transcripts here are the content, in case a
-recording isn't available at review time.
+recording isn't available at review time. Interaction 5 is best captured in
+the web UI, whose memo view renders the relevance gate's per-candidate
+reasoning directly.
 
 Setup: `pip install -e .`, `cp .env.example .env` and fill in
 `OPENAI_API_KEY` (+ `OPENAI_BASE_URL` if applicable). Model: `gpt-4o-mini`.
@@ -53,10 +55,10 @@ float and shares in issue updates which are due to be implemented on the
 review effective date will not be included within the calculation.
 
 Citations:
-  - [...ground-rules-v17.1-2026-04.pdf | changed text near word 4388]
+  - [...ground-rules-v17.1-2026-04.pdf | changed text in 6.4 Investability weightings]
     ...UK Index Series with a free float below [was: the above parameters]
     [now: 10%] (provided it is above 5%*) where the free...
-  - [...ground-rules-v17.1-2026-04.pdf | removed text near prior-version word 2785]
+  - [...ground-rules-v17.1-2026-04.pdf | removed text in 5.0 Nationality]
     ...the UK Takeover Code as far as practicable. [removed: The company
     must have a minimum free float of 25%5.] 5.1.4 In circumstances...
   - [SOP-001 | 2.1 Free float] Index Operations confirms each
@@ -93,15 +95,22 @@ Final state: analyst_decision = approved
 
 ---
 
-## Interaction 3 — a real gap, honestly flagged, analyst rejects
+## Interaction 3 — a thin-but-defensible SOP match, honestly hedged, analyst rejects
 
 A real FTSE Russell changelog entry (fast-entry thresholds and trading
-currency, March 2025) that genuinely applies to tracked funds but that
-none of the three authored SOPs cover. Run with `--memo-prompt-variant
-v3_skeptical` — the variant `docs/02-prompt-engineering.md`'s eval found is
-the only one that reliably surfaces this kind of retrieval mismatch rather
-than writing over it. The analyst rejects the memo, exactly the escalation
-path this is for.
+currency, March 2025) that applies to tracked funds. The relevance gate
+cites SOP-001 §1 Purpose — its stated scope, "how a mid-cycle change to
+[the eligibility] screens is actioned," does literally cover a fast-entry
+eligibility change (see `docs/03-evaluation-report.md`'s "Fast-entry
+re-labeling" for why this is now scored as a correct match, not a gap).
+But it's a thin match: no SOP as authored documents fast-entry mechanics
+specifically. Run with `--memo-prompt-variant v3_skeptical` — the variant
+`docs/02-prompt-engineering.md`'s eval found is the only one that reliably
+flags this kind of technically-present-but-thin coverage rather than
+writing over it as settled. The analyst reads that hedge and rejects the
+memo, exactly the human-judgment escalation path this project exists for
+— citation *presence* isn't citation *sufficiency*, and the human is the
+one who decides that, not the pipeline.
 
 ```
 index-copilot --document fast_entry_notice.txt --memo-prompt-variant v3_skeptical
@@ -157,13 +166,70 @@ Final state: analyst_decision = approved
 
 ---
 
-## What these four interactions cover, together
+## Interaction 5 — the relevance gate: a confident-wrong retrieval turned into an honest gap
+
+The labeled case `foreign_ownership_headroom_2024` (a real January 2024 FTSE
+Russell changelog entry — see `evals/test_set/cases.json`, transcribed
+verbatim). It genuinely applies to the tracked funds, but the change is about
+*foreign-ownership headroom*, a screen none of the authored SOPs cover.
+Retrieval still returns its nearest SOP sections (free float, intros) — and
+before the relevance gate, one of those was cited as if it governed the
+change. Now the gate reads each candidate and rejects it *with a reason*, so
+the agent reports a coverage gap instead of a false-confident match.
+Reproducible via `python scripts/run_eval.py` (this is one of the nine
+scored cases); the per-candidate gate reasoning below is also rendered in the
+web UI's memo view (the "Relevance gate" panel).
+
+```
+Applicability: APPLIES — Fenwick FTSE 100 / 250 / All-Share UCITS ETF
+  (the change concerns the FTSE UK Index Series, which all three track)
+
+Relevance gate — candidates retrieved but NOT counted as coverage:
+  - SOP-001 · 2.1 Free float        [unrelated]
+      "free float requirements ... not directly related to the changes in
+       foreign ownership restrictions and headroom adjustments"
+  - SOP-001 · intro                 [unrelated]
+      "an introduction ... does not cover any specific procedures related
+       to ... foreign ownership restrictions or headroom requirements"
+  - SOP-002 · intro                 [unrelated]
+      "an introduction ... does not address the specific changes regarding
+       foreign ownership restrictions and headroom adjustments"
+
+--- DRAFT MEMO (not yet actionable) ---
+What changed: New content regarding foreign ownership restrictions and
+headroom requirements relevant to the FTSE UK Index Series. Why it matters
+operationally: These changes affect the indices and, consequently, all funds
+in the register. What's affected: The Fenwick FTSE 100 / 250 / All-Share
+UCITS ETFs are impacted.
+
+[coverage gap] No internal SOP was confirmed to govern this change.
+
+Citations:
+  - [notice:foreign_ownership_headroom_2024 | provider document]
+    January 2024: Foreign Ownership Restrictions and Foreign Headroom
+    Requirement. FTSE Russell updated the rules...
+----------------------------------------
+Approve this memo as actionable? [approved/rejected]: rejected
+
+Final state: analyst_decision = rejected
+```
+
+Why this is the strongest single demonstration of the design: the agent is
+*confidently uncertain*. It doesn't hide that it looked at SOP-001 — it shows
+exactly what it considered and why it rejected it — and it grounds the memo
+on the provider notice rather than inventing SOP coverage to look complete.
+A wrong-but-confident citation is worse than an admitted "not found"; this is
+that principle, working, and visible.
+
+## What these five interactions cover, together
 
 | Requirement | Demonstrated in |
 |---|---|
 | Real methodology change, correctly diffed and cited | Interaction 1 |
-| Human approval gate, nothing auto-actioned | All four |
+| Human approval gate, nothing auto-actioned | All five |
 | Declining out-of-scope input (Scenario 1 requirement) | Interaction 2 |
-| Honest escalation on a real gap (Scenario 1 requirement) | Interaction 3 |
+| Honest escalation on a real coverage gap (Scenario 1 requirement) | Interaction 5 |
+| Honest escalation on a thin-but-present SOP match (Scenario 1 requirement) | Interaction 3 |
+| Relevance gate: rejecting a near-but-non-governing SOP, with reasons | Interaction 5 |
 | Deterministic (non-LLM) deadline extraction | Interactions 1 and 4 |
 | Distinguishing methodology change vs. routine review | Interactions 1 vs. 4 |

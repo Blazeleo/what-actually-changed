@@ -12,3 +12,4 @@ frontend/dist/
 evals/results/*.json
 .DS_Store
 .codemeter/
+.claude/

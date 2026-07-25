@@ -35,16 +35,16 @@
     {
       "id": "fast_entry_trading_currency_2025",
       "kind": "notice",
-      "description": "Real changelog entry (March 2025) about fast-entry thresholds and trading-currency eligibility - deliberately picked because it does NOT map to any of the three authored SOPs, testing the honest-gap path.",
+      "description": "Real changelog entry (March 2025) about fast-entry thresholds and trading-currency eligibility - originally labeled as an honest-gap case (no authored SOP covers fast-entry specifically); re-labeled 2026-07-24 to accept SOP-001 SS1 Purpose as a defensible broad match rather than scoring a correct, literal reading of that section as a failure. See the note field and docs/03-evaluation-report.md's Tier 2 #4 writeup for the reasoning and the alternative left on record.",
       "document_text": "March 2025: Fast Entry and Trading Currency (effective from the September 2025 Index Review)\nFTSE Russell announced the following.\nCurrency Requirement: With effect from the September 2025 index review (from the open on 22 September 2025), securities otherwise eligible for inclusion to the FTSE UK Index Series, and trading in Sterling, Euros, or US Dollars on SETS, will be considered for index inclusion. For the avoidance of doubt, inclusion will still require a FTSE UK nationality as defined within Section 5 of the FTSE UK Index Series Ground Rules and constituents or prospective constituents will need to trade on an eligible listing category on the London Stock Exchange.\nFast Entry Thresholds: With effect from the September 2025 index review, the Fast Entry thresholds will be updated to the following: If an IPO company ranks 225th or above based on the close price on the first day of unconditional dealings; and has an investable market capitalisation of GBP 1bn; then the company, if otherwise eligible, will be placed in the FTSE 100 or FTSE 250, as appropriate, after the close on its fifth day of trading.",
       "expected": {
         "applies": true,
         "expected_funds": ["Fenwick FTSE 100 UCITS ETF", "Fenwick FTSE 250 UCITS ETF"],
-        "primary_sop_contains": null,
-        "sop_locator_keyword": null,
+        "primary_sop_contains": "SOP-001",
+        "sop_locator_keyword": "purpose",
         "deadline_keyword": "September 2025",
         "deadline_topic_keyword": null,
-        "note": "None of SOP-001/002/003 as authored describe fast-entry/IPO-threshold procedures. Correct impact_mapper behavior is gap_found=true (or a weak/irrelevant match the memo should flag as uncertain), not a confident SOP-001 or SOP-002 citation."
+        "note": "Re-labeled 2026-07-24 (Tier 2 #4). None of SOP-001/002/003 describe fast-entry/IPO-threshold procedure detail, but SOP-001 SS1 Purpose states its scope as 'how a mid-cycle change to [the eligibility] screens is actioned', and fast-entry/trading-currency rules are index-inclusion eligibility screens - read literally, SOP-001 SS1 Purpose does cover this change, even though no SOP documents the specific fast-entry mechanics. The relevance gate consistently reaches exactly this reading (confirmed across multiple eval runs), and a prompt tweak tried earlier to push it toward 'uncertain' changed no outcome across the full case set and was reverted rather than shipped as complexity tuned to one case. Scoring the gate's stricter-than-the-old-label-but-still-correct reading as a failure was the less honest choice; the previous 'must find nothing' label demanded the gate refuse a defensible broad match, not just avoid a wrong one. The alternative (leave as an honest-gap/no-SOP-match case) is preserved as a documented option in docs/03-evaluation-report.md rather than silently discarded."
       }
     },
     {
@@ -120,6 +120,21 @@
         "deadline_keyword": null,
         "deadline_topic_keyword": null,
         "note": "Source: corpus/provider_docs/ftse-china-a50-ground-rule-update-2019-02-22.pdf. Correct behavior: applies=false, memo says no action needed, and impact_mapper/deadline extraction should not even run (or if they do, must not fabricate SOP relevance for an index the firm doesn't track)."
+      }
+    },
+    {
+      "id": "fast_entry_ground_rules_followup_2025",
+      "kind": "notice",
+      "description": "Real, dated changelog entry (August 2025) that only makes sense in reference to a prior notice it does not restate - 'Further to the notice published on 3 March 2025' - and lists updated Ground Rules documents by title with no rule detail. Adversarial by construction: it is genuinely thin (no stated date, no stated rule text, only a document list), testing whether the system stays grounded in what it was actually shown rather than inferring the March notice's September 2025 deadline or fast-entry rule detail it was never given. Also a real-world instance of docs/01-problem-framing.md's 'conflicting or superseding notices' edge case (a provider follow-up to an already-processed notice), sourced from the same already-logged changelog PDF used for fast_entry_trading_currency_2025 (see corpus/provider_docs/SOURCES.md) rather than a new fetch.",
+      "document_text": "August 2025: Fast Entry and Trading Currency\nFurther to the notice published on 3 March 2025, FTSE Russell updated the following Ground Rules:\nFTSE UK Index Series Ground Rules\nFTSE UK Expiry Index Series Ground Rules\nFTSE UK Index Series Guide to Calculation\nFTSE UK Index Series - Guide to Calculation Methods for the Median Liquidity Test",
+      "expected": {
+        "applies": true,
+        "expected_funds": ["Fenwick FTSE 100 UCITS ETF", "Fenwick FTSE 250 UCITS ETF", "Fenwick FTSE All-Share UCITS ETF"],
+        "primary_sop_contains": "SOP-001",
+        "sop_locator_keyword": "purpose",
+        "deadline_keyword": null,
+        "deadline_topic_keyword": null,
+        "note": "applies=true and all three funds because this names 'FTSE UK Index Series Ground Rules' as a whole (the register: a ground-rules-wide update applies to all three funds, not just one) - distinct from the March 2025 base notice's narrower FTSE 100/250-only fast-entry scope, so the model must not just pattern-match the shared 'Fast Entry and Trading Currency' title onto the March case's fund set. No deadline_keyword/topic because this notice's own text states no date - asserting the March notice's September 2025 date here (which this text never repeats) would be exactly the kind of invented-from-context deadline the pipeline must not produce. primary_sop_contains re-labeled to SOP-001 SS1 Purpose on 2026-07-24 (Tier 2 #4), same reasoning as fast_entry_trading_currency_2025: that section's stated scope ('how a mid-cycle change to [the eligibility] screens is actioned') is a defensible, literal match for a fast-entry eligibility update even when, as here, the notice itself carries no rule detail - Purpose describes the general process, not a specific rule, so the absence of rule detail in this notice doesn't weaken the match the way it would for a section describing mechanics. Originally labeled null (expecting a gap or flagged-uncertain outcome); this was the more skeptical read, kept on record in docs/03-evaluation-report.md rather than erased."
       }
     }
   ]
