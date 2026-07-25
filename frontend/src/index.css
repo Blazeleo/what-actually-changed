@@ -1,22 +1,29 @@
 :root {
-  --text: #3f3b46;
-  --text-h: #08060d;
-  --bg: #fdfdfc;
-  --bg-alt: #f4f3ef;
-  --border: #e0dfe2;
-  --code-bg: #f4f3ec;
-  --accent: #7c3aed;
-  --accent-bg: rgba(124, 58, 237, 0.08);
-  --accent-border: rgba(124, 58, 237, 0.35);
-  --green: #1a7f4e;
-  --green-bg: rgba(26, 127, 78, 0.1);
-  --red: #b3261e;
-  --red-bg: rgba(179, 38, 30, 0.1);
-  --amber: #92660a;
-  --amber-bg: rgba(146, 102, 10, 0.12);
+  /* Registrar's control-document palette: prussian ink-blue, not SaaS purple. */
+  --text: #4a4e58;
+  --text-h: #1a1d24;
+  --bg: #fbfaf7;
+  --bg-alt: #f1eee8;
+  --border: #d9d5cc;
+  --code-bg: #f0ede6;
+  /* Blue-black - the ink registrars and legal documents were actually
+     signed in, not a UI-blue pulled from a component library. */
+  --accent: #2c3454;
+  --accent-hover: #1f2640;
+  --accent-bg: rgba(44, 52, 84, 0.07);
+  --accent-border: rgba(44, 52, 84, 0.3);
+  --green: #2e6b4f;
+  --green-bg: rgba(46, 107, 79, 0.1);
+  --red: #a6322a;
+  --red-bg: rgba(166, 50, 42, 0.1);
+  --amber: #8a6a1f;
+  --amber-bg: rgba(138, 106, 31, 0.12);
+  /* Reserved for the sign-off stamp only - never used for structure/interaction. */
+  --stamp: #7a2e2a;
 
-  --sans: system-ui, "Segoe UI", Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --sans: "IBM Plex Sans", system-ui, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
 
   font: 16px/1.5 var(--sans);
   color-scheme: light dark;
@@ -28,21 +35,23 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --text: #c8c6cd;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --bg-alt: #1d1e25;
-    --border: #33343d;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.12);
-    --accent-border: rgba(192, 132, 252, 0.4);
-    --green: #4ade80;
-    --green-bg: rgba(74, 222, 128, 0.12);
-    --red: #f87171;
-    --red-bg: rgba(248, 113, 113, 0.12);
-    --amber: #fbbf24;
-    --amber-bg: rgba(251, 191, 36, 0.12);
+    --text: #b4b2ac;
+    --text-h: #edece6;
+    --bg: #14161b;
+    --bg-alt: #1b1e25;
+    --border: #31343d;
+    --code-bg: #1e2027;
+    --accent: #9aa3d4;
+    --accent-hover: #b3bae0;
+    --accent-bg: rgba(154, 163, 212, 0.13);
+    --accent-border: rgba(154, 163, 212, 0.4);
+    --green: #5fb98a;
+    --green-bg: rgba(95, 185, 138, 0.13);
+    --red: #e0796f;
+    --red-bg: rgba(224, 121, 111, 0.13);
+    --amber: #d8ae52;
+    --amber-bg: rgba(216, 174, 82, 0.13);
+    --stamp: #c06a61;
   }
 }
 
@@ -58,8 +67,23 @@ body {
   min-height: 100svh;
 }
 
+::selection {
+  background: var(--accent-bg);
+  color: var(--text-h);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 h1,
-h2,
+h2 {
+  font-family: var(--serif);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-h);
+}
 h3 {
   font-family: var(--sans);
   font-weight: 600;
@@ -67,17 +91,18 @@ h3 {
 }
 
 h1 {
-  font-size: 28px;
+  font-size: 30px;
   margin: 0 0 20px;
 }
 h2 {
-  font-size: 18px;
+  font-size: 19px;
   margin: 24px 0 12px;
 }
 h3 {
-  font-size: 14px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   color: var(--text);
   margin: 0 0 8px;
 }
@@ -90,6 +115,6 @@ code {
   font-family: var(--mono);
   font-size: 14px;
   padding: 1px 5px;
-  border-radius: 4px;
+  border-radius: 2px;
   background: var(--code-bg);
 }

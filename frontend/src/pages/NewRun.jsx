@@ -5,16 +5,16 @@ import { createRun, listDocuments, streamRun, submitDecision } from "../api.js";
 
 const NODE_ORDER = ["watcher", "applicability_screen", "impact_mapper", "memo_drafter", "analyst_signoff"];
 
-const APPLICABILITY_VARIANTS = [
-  { value: "", label: "Default (v1_direct)" },
-  { value: "v1_direct", label: "v1_direct" },
-  { value: "v2_reasoned", label: "v2_reasoned" },
-];
+// Only variants with a real reason to pick them in a live run are offered
+// here. v2_reasoned (applicability) and v1_concise (memo) exist in the
+// backend purely as the eval's comparison baselines - both scored worse
+// than the default on the labeled eval set (docs/03-evaluation-report.md),
+// so surfacing them as a live choice would just invite picking a
+// known-worse option. They're still reachable via the CLI/eval script for
+// anyone doing prompt comparison work.
 const MEMO_VARIANTS = [
-  { value: "", label: "Default (v2_structured)" },
-  { value: "v1_concise", label: "v1_concise" },
-  { value: "v2_structured", label: "v2_structured" },
-  { value: "v3_skeptical", label: "v3_skeptical" },
+  { value: "", label: "Default (v2_structured) - three-part structured summary" },
+  { value: "v3_skeptical", label: "Skeptical (v3_skeptical) - hedges instead of resolving uncertainty" },
 ];
 
 // SOURCES.md is the paper-trail log, not a provider notice to analyze.
@@ -24,7 +24,6 @@ export default function NewRun() {
   const [documents, setDocuments] = useState({ provider_docs: [], internal_ops: [] });
   const [documentPath, setDocumentPath] = useState("");
   const [priorDocumentPath, setPriorDocumentPath] = useState("");
-  const [applicabilityVariant, setApplicabilityVariant] = useState("");
   const [memoVariant, setMemoVariant] = useState("");
 
   const [runId, setRunId] = useState(null);
@@ -69,7 +68,7 @@ export default function NewRun() {
       const { run_id } = await createRun({
         document_path: documentPath,
         prior_document_path: priorDocumentPath || null,
-        applicability_variant: applicabilityVariant || null,
+        applicability_variant: null,
         memo_variant: memoVariant || null,
       });
       setRunId(run_id);
@@ -153,17 +152,6 @@ export default function NewRun() {
         </label>
 
         <label>
-          Applicability prompt variant
-          <select value={applicabilityVariant} onChange={(e) => setApplicabilityVariant(e.target.value)}>
-            {APPLICABILITY_VARIANTS.map((v) => (
-              <option key={v.value} value={v.value}>
-                {v.label}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label>
           Memo prompt variant
           <select value={memoVariant} onChange={(e) => setMemoVariant(e.target.value)}>
             {MEMO_VARIANTS.map((v) => (
@@ -200,11 +188,19 @@ export default function NewRun() {
 
       {pendingMemo && (
         <div className="signoff-panel">
+          <span className="stamp-mark stamp-mark--pending" key="pending">
+            Pending
+          </span>
           <div className="signoff-head">
             <h2>Draft memo — not yet actionable</h2>
             <span className="signoff-tag">Human sign-off required</span>
           </div>
-          <MemoView memo={pendingMemo} />
+          <MemoView
+            memo={pendingMemo}
+            impact={statuses.impact_mapper?.state}
+            applicability={statuses.applicability_screen?.state}
+            diff={statuses.watcher?.state}
+          />
           <div className="signoff-actions">
             <button className="btn-approve" onClick={() => handleDecision("approved")} disabled={busy}>
               Approve
@@ -217,8 +213,16 @@ export default function NewRun() {
       )}
 
       {finalDecision && (
-        <div className={`banner banner--${finalDecision === "approved" ? "success" : "neutral"}`}>
-          Final decision: <strong>{finalDecision}</strong>. Saved to history.
+        <div className="signoff-panel">
+          <span
+            className={`stamp-mark stamp-mark--${finalDecision === "approved" ? "approved" : "rejected"}`}
+            key={finalDecision}
+          >
+            {finalDecision === "approved" ? "Approved" : "Rejected"}
+          </span>
+          <p>
+            Final decision: <strong>{finalDecision}</strong>. Saved to history.
+          </p>
         </div>
       )}
     </div>

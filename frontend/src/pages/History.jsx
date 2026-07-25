@@ -100,7 +100,12 @@ export default function History() {
                             </>
                           )}
                         </div>
-                        <MemoView memo={run.memo} />
+                        <MemoView
+                          memo={run.memo}
+                          impact={run.impact_result}
+                          applicability={run.applicability_result}
+                          diff={run.diff_result}
+                        />
                       </div>
                     </td>
                   </tr>

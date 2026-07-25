@@ -53,7 +53,7 @@ export default function GraphView({ statuses }) {
           <div className="graph-node-wrap" key={node.key}>
             <div className={`graph-node graph-node--${entry.status}`}>
               <div className="graph-node__head">
-                <span className="graph-node__num">{i + 1}</span>
+                <span className="graph-node__num">{String(i + 1).padStart(2, "0")}</span>
                 <StatusIcon status={entry.status} />
               </div>
               <div className="graph-node__label">{node.label}</div>
@@ -61,7 +61,7 @@ export default function GraphView({ statuses }) {
               <div className="graph-node__status">{STATUS_LABEL[entry.status] || entry.status}</div>
               {summary && <div className="graph-node__summary">{summary}</div>}
             </div>
-            {i < NODES.length - 1 && <div className="graph-arrow">→</div>}
+            {i < NODES.length - 1 && <div className="graph-arrow" aria-hidden="true" />}
           </div>
         );
       })}
