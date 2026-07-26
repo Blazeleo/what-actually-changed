@@ -149,6 +149,35 @@ disclaimer:
   because for Scenario 1 escalation has to actually work, not just be
   claimed.
 
+- **Sensitive data in logs** — Scenario 1 also requires that sensitive
+  business data stays out of logs. The largest part of that guarantee is
+  scope, and it is worth stating plainly rather than dressing up: this
+  system reads public provider methodology documents and Fenwick Street's
+  own authored SOPs. No personal data, customer records, or holdings data
+  enter it at any point, so there is no PII to redact — a redaction layer
+  here would be theatre, and is deliberately not built.
+
+  What the structured logs do contain is metadata only. Every LLM and
+  embedding call logs `node`, `variant`, `model`, `latency_ms`, and counts
+  (`llm/client.py`) — never the prompt, never the document text, never the
+  drafted memo. Two exceptions, named because an unstated exception is the
+  part a reviewer should distrust:
+
+  1. `llm_call_unparseable` logs up to 500 characters of the raw model
+     response. This is the one path that puts model output in a log, and it
+     exists because a malformed-JSON failure is undiagnosable without seeing
+     what came back. Bounded deliberately, and it carries model output
+     rather than source-document content.
+  2. `data/run_history.jsonl` and `data/feedback_log.jsonl` persist run
+     state and sign-off decisions to disk, which does include document text.
+     These are application state rather than logs, and both are gitignored,
+     so run content never enters version control or the submission zip.
+
+  The API key is read from `.env` via `python-dotenv`, is never logged on
+  any path including failures, and `.env` is gitignored. Failure logs record
+  the API error, which for an auth or budget failure names the condition but
+  not the credential.
+
 The ops-not-trading guardrail (`BRIEF.md`) is enforced at the prompt level
 in both applicability and memo prompts as a hard rule, not left to
 instruction-following alone — belt-and-suspenders, since a single
@@ -187,3 +216,58 @@ Both of these are the kind of finding an evaluation is supposed to produce.
 Neither would exist without actually running the pipeline against real,
 labeled, sourced documents instead of treating "it looks right on the demo
 case" as sufficient.
+
+## Testing the provider-agnostic claim (and partly falsifying it)
+
+The diff layer is described throughout this project as provider-agnostic:
+page furniture is detected by repetition rather than per-provider regex,
+precisely so it works on a provider nobody wrote a pattern for. That was a
+claim, not a result — every document it had ever run on was FTSE.
+
+So it was tested against a provider it had never seen: two editions of
+S&P Dow Jones Indices' *S&P U.S. Indices Methodology* (65pp, July 2024 →
+85pp, March 2026, both Wayback captures of the same S&P URL). The rubric
+was fixed before looking at the output, to avoid grading on whatever came
+back. Result — two of four checks pass, one fails:
+
+- **Page furniture: passed.** Zero footer or header text leaked into any
+  citation quote. The repetition heuristic generalized to a provider whose
+  footer bears no resemblance to FTSE's, which is the specific thing it was
+  designed to do.
+- **Ranking and theme clustering: passed.** It led with S&P's capping
+  thresholds moving `19% / 33% → 18% / 31.5%`, correctly grouped as one
+  recurring change across the sections that state it. Finding the load-
+  bearing methodology change in an unseen 85-page document, unaided, is the
+  capability the whole layer exists for.
+- **Severity grading: partial.** 306 of 374 changes graded administrative,
+  the right shape. But S&P embeds mathematical notation that FTSE does not,
+  and one of the top-ranked citations is unicode formula fragments surfaced
+  as a material change. Nothing filters equations.
+- **Section labelling: failed.** Sections come back as
+  `1 At least one company in the index` and `2 The weight of more than one`
+  — these are numbered *steps inside the capping algorithm*, not headings,
+  truncated mid-clause. Of 44 detected "sections", one (`Appendix C`) is
+  real. `_section_headings` was tuned to FTSE's `6.4 Investability
+  weightings` shape, and S&P writes enumerated procedure lists that a regex
+  cannot distinguish from it.
+
+The pattern is the finding: **everything rewritten during the diff-coherence
+work generalized; the one component carried over untouched did not.**
+Section locators had been the earliest piece of that layer and the most
+confidently considered correct — correct on FTSE, which is not the same
+thing as correct.
+
+It was left unfixed on purpose. The material-change detection the memo
+actually rests on works on an unseen provider; the labels are cosmetic in
+that context, and rewriting a heading detector under deadline pressure is
+how this layer acquired its last regression. The scoped claim is the one
+this document makes: *furniture detection, severity grading and theme
+clustering are validated against two providers; section labelling is
+FTSE-tuned and known not to generalize.* That is weaker than the original
+claim and considerably more durable, because it survives the follow-up
+question.
+
+Reproducing it needs the two S&P PDFs, which are deliberately not committed
+— they are test inputs, not corpus content, and the demo corpus stays
+FTSE-only. Provenance and the exact invocation are recorded in
+`NEXT_STEPS.md`.

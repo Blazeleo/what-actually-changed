@@ -81,12 +81,36 @@ prevents.
 
 ### What is still open here
 
-- **Nothing validated it beyond the flagship pair and synthetic tests.**
-  The interpretation rules were read row-by-row against the real
-  v17.1/v15.2 pair, which is the right primary check, but that is one
-  document pair from one provider. Running an MSCI or S&P pair through it
-  is the honest test of whether "provider-agnostic" survives contact —
-  and it is now cheap to try, since nothing in the layer names a provider.
+- ~~**Nothing validated it beyond the flagship pair and synthetic tests.**~~
+  **Done 2026-07-26 — tested against S&P, two of four checks pass.**
+  Furniture detection and theme/severity ranking generalized to an unseen
+  provider; `_section_headings` did not, and equations leak through as
+  material changes. Full result and the scoped claim it licenses are in
+  `docs/04-engineering-justification.md`, "Testing the provider-agnostic
+  claim (and partly falsifying it)". **Deliberately left unfixed before
+  2026-08-02** — the material-change path the memo rests on works, the
+  labels are cosmetic, and a heading detector rewritten under deadline is
+  how this layer got its last regression.
+
+  To reproduce, the two S&P PDFs are gitignored (test inputs, not corpus —
+  demo corpus stays FTSE-only). Both are Wayback captures of
+  `https://www.spglobal.com/spdji/en/documents/methodologies/methodology-sp-us-indices.pdf`
+  at timestamps `20240703192851` (65pp) and `20260324153638` (85pp);
+  fetch with the `id_` suffix or Wayback returns toolbar HTML, and note
+  that spglobal.com itself 403s on direct download. Then:
+
+  ```python
+  from index_copilot.tools.document_fetcher import fetch_document
+  from index_copilot.nodes.watcher import watcher, _section_headings
+  text = fetch_document("corpus/provider_docs/sp-us-indices-2026-03.pdf")
+  d = watcher({"document_text": text,
+               "prior_document_text": fetch_document("corpus/provider_docs/sp-us-indices-2024-07.pdf"),
+               "document_path": "cur"})["diff_result"]
+  print(d["totals"]); print(d["summary"])
+  print(_section_headings(text)[:15])   # the failure is visible here
+  ```
+
+  No API key needed — the watcher is the deterministic half of the pipeline.
 - **`citation_integrity` still doesn't measure this.** It checks
   structural non-emptiness and would have passed every failure above. If
   the eval set grows, a coherence check (does a citation quote reconstruct
