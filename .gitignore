@@ -9,7 +9,30 @@ data/feedback_log.jsonl
 data/run_history.jsonl
 frontend/node_modules/
 frontend/dist/
+
+# Eval runs are noise by default -- ~21 local runs, most superseded.
+# The exceptions below are the runs docs/03-evaluation-report.md cites as
+# before/after proof; the rubric asks for that evidence, so those specific
+# runs travel with the repo and the submission zip. Add an exception here
+# when a new run gets cited, rather than committing the whole directory.
 evals/results/*.json
+# baseline, pre applicability-prompt fix
+!evals/results/eval_run_1784553525.json
+# latest full run
+!evals/results/eval_run_1784911346.json
+# deadline phrasing: before / after
+!evals/results/eval_run_1784768112.json
+!evals/results/eval_run_1784768713.json
+# relevance gate, three confirmation runs
+!evals/results/eval_run_1784902971.json
+!evals/results/eval_run_1784903545.json
+!evals/results/eval_run_1784904088.json
+
 .DS_Store
 .codemeter/
 .claude/
+
+# S&P methodology PDFs: test inputs for the provider-agnosticism check
+# (docs/04), not corpus content. Demo corpus stays FTSE-only per BRIEF.md.
+# Provenance and how to re-fetch them are in NEXT_STEPS.md.
+corpus/provider_docs/sp-us-indices-*.pdf

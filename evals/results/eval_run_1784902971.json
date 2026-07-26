@@ -1,0 +1,2512 @@
+[
+  {
+    "case_id": "free_float_alignment_diff",
+    "applicability_variant": "v1_direct",
+    "memo_variant": "v2_structured",
+    "status": "PASS",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": true,
+      "sop_correct": true,
+      "sop_locator_correct": true,
+      "deadline_correct": true,
+      "citation_integrity": true
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "6 substantive change block(s) found after normalizing page headers/footers (see citations for the actual before/after text).",
+        "citations": [
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 4388",
+            "quote": "...UK Index Series with a free float below [was: the above parameters] [now: 10%] (provided it is above 5%*) where the free..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 1935",
+            "quote": "...Stock Exchange with a Sterling denominated price on [was: SETS] [now: SETS, and have a minimum free float of 10%,] are eligible for inclusion in the FTSE UK..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "removed text near prior-version word 2785",
+            "quote": "...the UK Takeover Code as far as practicable. [removed: \u2022 The company must have a minimum free float of 25%5.] 5.1.4 In circumstances other than those of rule..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "new text near word 10494",
+            "quote": "...3. Timings are London hours (GMT or BST). [added: 7 Midday indices are available in gross, net and ex-investment trust versions 8 A 5% capped version is also available] FTSE Russell 31 of 36 Appendix B Status..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 2978",
+            "quote": "...UK incorporated, FTSE will allocate the company UK [was: nationality provided: \u2022 The company has its sole listing in the UK. \u2022 The company has a minimum free float of 10%5] [now: nationality.] 5.1.3 If a company is not incorporated in..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 4367",
+            "quote": "...security must have a minimum free float of [was: 10% if the issuing company is UK incorporated and a minimum free float of 25% if it is non-UK incorporated. However, a] [now: 10%. Please note: A] new security may be initially included in the..."
+          }
+        ]
+      },
+      "applicability_result": {
+        "applies": true,
+        "confidence": "high",
+        "reasoning": "The document outlines the Ground Rules for the FTSE UK Index Series, which includes the FTSE 100, FTSE 250, and FTSE All-Share indices. Since all three funds in the register track indices within this series, the document applies to them.",
+        "matched_funds": [
+          "Fenwick FTSE 100 UCITS ETF",
+          "Fenwick FTSE 250 UCITS ETF",
+          "Fenwick FTSE All-Share UCITS ETF"
+        ],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "quote": "Index Operations confirms each constituent's calculated free float meets\nthe minimum required by the current FTSE UK Index Series Ground Rules,\nSection 6.4.A, **before** the constituent is added to any Fenwick Street\nfund's tracking basket. As of the last SOP review (2025-11-03), the\nin-force requirement was: **10% minimum free float for UK-incorporated\ncompanies, 25% minimum free float for non-UK"
+          }
+        ],
+        "gap_found": false,
+        "glossary_context": [],
+        "screened_out": [
+          {
+            "document": "Index Register \u2014 Fenwick Street Fund Management (fictional)",
+            "locator": "Notes for the applicability screen",
+            "verdict": "unrelated",
+            "reason": "This section discusses the applicability of ground rules changes to the funds but does not cover the specific procedural changes regarding free float requirements."
+          },
+          {
+            "document": "SOP-002",
+            "locator": "intro",
+            "verdict": "unrelated",
+            "reason": "This section serves as an introduction and does not provide specific procedural details related to the changes in free float requirements."
+          }
+        ],
+        "error": null
+      },
+      "memo": {
+        "summary": "What changed: The FTSE UK Index Series Ground Rules have been updated to modify the minimum free float requirements for inclusion in the indices, changing from 25% to 10% for non-UK incorporated companies and clarifying other eligibility criteria. Why it matters operationally: These changes will affect how Index Operations verifies the free float of constituents before they are added to the tracking baskets of the Fenwick funds, ensuring compliance with the updated rules. What's affected: The Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF are all impacted as they track indices within the FTSE UK Index Series.",
+        "deadline": "For the avoidance of doubt, free float and shares in issue updates which are due to be implemented on the review effective date will not be included within the calculation.",
+        "citations": [
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 4388",
+            "quote": "...UK Index Series with a free float below [was: the above parameters] [now: 10%] (provided it is above 5%*) where the free..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 1935",
+            "quote": "...Stock Exchange with a Sterling denominated price on [was: SETS] [now: SETS, and have a minimum free float of 10%,] are eligible for inclusion in the FTSE UK..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "removed text near prior-version word 2785",
+            "quote": "...the UK Takeover Code as far as practicable. [removed: \u2022 The company must have a minimum free float of 25%5.] 5.1.4 In circumstances other than those of rule..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 4367",
+            "quote": "...security must have a minimum free float of [was: 10% if the issuing company is UK incorporated and a minimum free float of 25% if it is non-UK incorporated. However, a] [now: 10%. Please note: A] new security may be initially included in the..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 2978",
+            "quote": "...UK incorporated, FTSE will allocate the company UK [was: nationality provided: \u2022 The company has its sole listing in the UK. \u2022 The company has a minimum free float of 10%5] [now: nationality.] 5.1.3 If a company is not incorporated in..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "new text near word 10494",
+            "quote": "...3. Timings are London hours (GMT or BST). [added: 7 Midday indices are available in gross, net and ex-investment trust versions 8 A 5% capped version is also available] FTSE Russell 31 of 36 Appendix B Status..."
+          },
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "quote": "Index Operations confirms each constituent's calculated free float meets\nthe minimum required by the current FTSE UK Index Series Ground Rules,\nSection 6.4.A, **before** the constituent is added to any Fenwick Street\nfund's tracking basket. As of the last SOP review (2025-11-03), the\nin-force requirement was: **10% minimum free float for UK-incorporated\ncompanies, 25% minimum free float for non-UK"
+          }
+        ],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 23448
+    }
+  },
+  {
+    "case_id": "free_float_market_consultation_notice",
+    "applicability_variant": "v1_direct",
+    "memo_variant": "v2_structured",
+    "status": "PASS",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": true,
+      "sop_correct": true,
+      "sop_locator_correct": true,
+      "deadline_correct": true,
+      "citation_integrity": true
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "No prior version supplied; treating full document as new content rather than diffing.",
+        "citations": []
+      },
+      "applicability_result": {
+        "applies": true,
+        "confidence": "high",
+        "reasoning": "The document changes the eligibility criteria for companies in the FTSE UK Index Series, which directly affects all funds tracked in the register, including the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF.",
+        "matched_funds": [
+          "Fenwick FTSE 100 UCITS ETF",
+          "Fenwick FTSE 250 UCITS ETF",
+          "Fenwick FTSE All-Share UCITS ETF"
+        ],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "quote": "Index Operations confirms each constituent's calculated free float meets\nthe minimum required by the current FTSE UK Index Series Ground Rules,\nSection 6.4.A, **before** the constituent is added to any Fenwick Street\nfund's tracking basket. As of the last SOP review (2025-11-03), the\nin-force requirement was: **10% minimum free float for UK-incorporated\ncompanies, 25% minimum free float for non-UK"
+          },
+          {
+            "document": "SOP-001",
+            "locator": "1. Purpose",
+            "quote": "Defines how Index Operations verifies, ahead of each quarterly and annual\nreview, that constituents proposed for inclusion in a tracked index meet\nFTSE Russell's published eligibility screens, and how a mid-cycle change to\nthose screens is actioned."
+          }
+        ],
+        "gap_found": false,
+        "glossary_context": [],
+        "screened_out": [
+          {
+            "document": "Index Register \u2014 Fenwick Street Fund Management (fictional)",
+            "locator": "Notes for the applicability screen",
+            "verdict": "unrelated",
+            "reason": "This section discusses the applicability of ground rules changes to the funds but does not cover the specific eligibility criteria change regarding free float requirements."
+          }
+        ],
+        "error": null
+      },
+      "memo": {
+        "summary": "What changed: The eligibility criteria for companies in the FTSE UK Index Series have been updated to include UK and non-UK companies with at least 10% free float starting from the June 2026 index review. Why it matters operationally: This change directly impacts the verification process for constituents proposed for inclusion in the tracked funds, as Index Operations must ensure compliance with the new eligibility screens. What's affected: The Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF will all be affected by this change in eligibility criteria.",
+        "deadline": "Starting from the June 2026 index review, all UK and non-UK companies with at least 10% free float and FTSE UK Monitored List as of 02 June 2026, will be eligible for inclusion in the FTSE UK Index Series.",
+        "citations": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1",
+            "quote": "Index Operations confirms each constituent's calculated free float meets the minimum required by the current FTSE UK Index Series Ground Rules, Section 6.4.A, **before** the constituent is added to any Fenwick Street fund's tracking basket."
+          },
+          {
+            "document": "SOP-001",
+            "locator": "1",
+            "quote": "Defines how Index Operations verifies, ahead of each quarterly and annual review, that constituents proposed for inclusion in a tracked index meet FTSE Russell's published eligibility screens, and how a mid-cycle change to those screens is actioned."
+          },
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "quote": "Index Operations confirms each constituent's calculated free float meets\nthe minimum required by the current FTSE UK Index Series Ground Rules,\nSection 6.4.A, **before** the constituent is added to any Fenwick Street\nfund's tracking basket. As of the last SOP review (2025-11-03), the\nin-force requirement was: **10% minimum free float for UK-incorporated\ncompanies, 25% minimum free float for non-UK"
+          },
+          {
+            "document": "SOP-001",
+            "locator": "1. Purpose",
+            "quote": "Defines how Index Operations verifies, ahead of each quarterly and annual\nreview, that constituents proposed for inclusion in a tracked index meet\nFTSE Russell's published eligibility screens, and how a mid-cycle change to\nthose screens is actioned."
+          }
+        ],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 16568
+    }
+  },
+  {
+    "case_id": "fast_entry_trading_currency_2025",
+    "applicability_variant": "v1_direct",
+    "memo_variant": "v2_structured",
+    "status": "FAIL",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": false,
+      "sop_correct": false,
+      "sop_locator_correct": null,
+      "deadline_correct": true,
+      "citation_integrity": true
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "No prior version supplied; treating full document as new content rather than diffing.",
+        "citations": []
+      },
+      "applicability_result": {
+        "applies": true,
+        "confidence": "high",
+        "reasoning": "The document outlines changes to the eligibility criteria for the FTSE UK Index Series, which directly affects the tracked indices of all three funds in the register. The updates to currency requirements and fast entry thresholds apply to the FTSE 100 and FTSE 250 indices, which are relevant to the Fenwick FTSE 100 UCITS ETF and Fenwick FTSE 250 UCITS ETF, respectively.",
+        "matched_funds": [
+          "Fenwick FTSE 100 UCITS ETF",
+          "Fenwick FTSE 250 UCITS ETF",
+          "Fenwick FTSE All-Share UCITS ETF"
+        ],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [
+          {
+            "document": "SOP-001",
+            "locator": "1. Purpose",
+            "quote": "Defines how Index Operations verifies, ahead of each quarterly and annual\nreview, that constituents proposed for inclusion in a tracked index meet\nFTSE Russell's published eligibility screens, and how a mid-cycle change to\nthose screens is actioned."
+          }
+        ],
+        "gap_found": false,
+        "glossary_context": [],
+        "screened_out": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "verdict": "unrelated",
+            "reason": "This section discusses the free float requirements for constituents, which is not related to the changes in currency requirements or fast entry thresholds."
+          },
+          {
+            "document": "Index Register \u2014 Fenwick Street Fund Management (fictional)",
+            "locator": "Notes for the applicability screen",
+            "verdict": "unrelated",
+            "reason": "This section provides context about the applicability of ground rules changes but does not govern the specific changes to currency requirements or fast entry thresholds."
+          }
+        ],
+        "error": null
+      },
+      "memo": {
+        "summary": "What changed: The eligibility criteria for the FTSE UK Index Series have been updated, specifically regarding currency requirements and fast entry thresholds for the FTSE 100 and FTSE 250 indices. Why it matters operationally: These changes will impact the verification process for constituents proposed for inclusion in the tracked indices of the Fenwick FTSE 100 UCITS ETF and Fenwick FTSE 250 UCITS ETF. What's affected: The updates directly affect the tracked indices of all three funds in the register, including the Fenwick FTSE All-Share UCITS ETF.",
+        "deadline": "March 2025: Fast Entry and Trading Currency (effective from the September 2025 Index Review) FTSE Russell announced the following.",
+        "citations": [
+          {
+            "document": "SOP-001",
+            "locator": "1. Purpose",
+            "quote": "Defines how Index Operations verifies, ahead of each quarterly and annual\nreview, that constituents proposed for inclusion in a tracked index meet\nFTSE Russell's published eligibility screens, and how a mid-cycle change to\nthose screens is actioned."
+          }
+        ],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 21836
+    }
+  },
+  {
+    "case_id": "nationality_update_2025",
+    "applicability_variant": "v1_direct",
+    "memo_variant": "v2_structured",
+    "status": "PASS",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": true,
+      "sop_correct": true,
+      "sop_locator_correct": true,
+      "deadline_correct": true,
+      "citation_integrity": true
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "No prior version supplied; treating full document as new content rather than diffing.",
+        "citations": []
+      },
+      "applicability_result": {
+        "applies": true,
+        "confidence": "medium",
+        "reasoning": "The document clarifies rules regarding nationality for companies in the FTSE UK Index Series, which directly impacts the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF. Since it affects how nationality is determined for constituents in the tracked indices, it applies to all funds in the register.",
+        "matched_funds": [
+          "Fenwick FTSE 100 UCITS ETF",
+          "Fenwick FTSE 250 UCITS ETF",
+          "Fenwick FTSE All-Share UCITS ETF"
+        ],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [
+          {
+            "document": "SOP-001",
+            "locator": "2.2 Nationality",
+            "quote": "Nationality is taken as assigned by FTSE Russell per Ground Rules Section\n5; Index Operations does not re-derive nationality independently. A\nnationality re-assignment by the provider triggers the same basket-update\nprocess as 2.1 above."
+          }
+        ],
+        "gap_found": false,
+        "glossary_context": [],
+        "screened_out": [
+          {
+            "document": "Index Register \u2014 Fenwick Street Fund Management (fictional)",
+            "locator": "Notes for the applicability screen",
+            "verdict": "unrelated",
+            "reason": "This section discusses the applicability of changes to the FTSE UK Index Series but does not specifically address the nationality determination change, making it unrelated to the specific update."
+          },
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "verdict": "unrelated",
+            "reason": "This section focuses on free float requirements and does not pertain to nationality determination, thus it does not govern the change described."
+          }
+        ],
+        "error": null
+      },
+      "memo": {
+        "summary": "What changed: The document clarifies rules regarding nationality for companies in the FTSE UK Index Series. Why it matters operationally: This change affects how nationality is determined for constituents in the tracked indices, impacting the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF. What's affected: All funds in the register are impacted by this clarification on nationality determination.",
+        "deadline": null,
+        "citations": [
+          {
+            "document": "SOP-001",
+            "locator": "2.2 Nationality",
+            "quote": "Nationality is taken as assigned by FTSE Russell per Ground Rules Section\n5; Index Operations does not re-derive nationality independently. A\nnationality re-assignment by the provider triggers the same basket-update\nprocess as 2.1 above."
+          }
+        ],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 17191
+    }
+  },
+  {
+    "case_id": "free_float_test_clarification_2025",
+    "applicability_variant": "v1_direct",
+    "memo_variant": "v2_structured",
+    "status": "PASS",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": true,
+      "sop_correct": true,
+      "sop_locator_correct": true,
+      "deadline_correct": true,
+      "citation_integrity": true
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "No prior version supplied; treating full document as new content rather than diffing.",
+        "citations": []
+      },
+      "applicability_result": {
+        "applies": true,
+        "confidence": "high",
+        "reasoning": "The document clarifies rules related to the free float test and corporate actions, which are relevant to the FTSE UK Index Series. Since all tracked funds fall under this series, the changes apply to them.",
+        "matched_funds": [
+          "Fenwick FTSE 100 UCITS ETF",
+          "Fenwick FTSE 250 UCITS ETF",
+          "Fenwick FTSE All-Share UCITS ETF"
+        ],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "quote": "Index Operations confirms each constituent's calculated free float meets\nthe minimum required by the current FTSE UK Index Series Ground Rules,\nSection 6.4.A, **before** the constituent is added to any Fenwick Street\nfund's tracking basket. As of the last SOP review (2025-11-03), the\nin-force requirement was: **10% minimum free float for UK-incorporated\ncompanies, 25% minimum free float for non-UK"
+          }
+        ],
+        "gap_found": false,
+        "glossary_context": [],
+        "screened_out": [
+          {
+            "document": "Index Register \u2014 Fenwick Street Fund Management (fictional)",
+            "locator": "Notes for the applicability screen",
+            "verdict": "unrelated",
+            "reason": "This section discusses the applicability of ground rules changes to funds but does not cover the specific rules regarding the free float test or corporate actions."
+          },
+          {
+            "document": "SOP-002",
+            "locator": "1. Purpose",
+            "verdict": "unrelated",
+            "reason": "This section defines operational steps for quarterly reviews but does not address the specific changes related to the free float test or corporate actions."
+          }
+        ],
+        "error": null
+      },
+      "memo": {
+        "summary": "What changed: The document clarifies rules related to the free float test and corporate actions for the FTSE UK Index Series. Why it matters operationally: These changes are relevant to all tracked funds under the FTSE UK Index Series, impacting how constituents are evaluated for inclusion in tracking baskets. What's affected: The Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF are all affected by these changes.",
+        "deadline": null,
+        "citations": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "quote": "Index Operations confirms each constituent's calculated free float meets\nthe minimum required by the current FTSE UK Index Series Ground Rules,\nSection 6.4.A, **before** the constituent is added to any Fenwick Street\nfund's tracking basket. As of the last SOP review (2025-11-03), the\nin-force requirement was: **10% minimum free float for UK-incorporated\ncompanies, 25% minimum free float for non-UK"
+          }
+        ],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 18101
+    }
+  },
+  {
+    "case_id": "quarterly_review_march_2026",
+    "applicability_variant": "v1_direct",
+    "memo_variant": "v2_structured",
+    "status": "FAIL",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": false,
+      "sop_correct": true,
+      "sop_locator_correct": null,
+      "deadline_correct": true,
+      "citation_integrity": true
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "No prior version supplied; treating full document as new content rather than diffing.",
+        "citations": []
+      },
+      "applicability_result": {
+        "applies": true,
+        "confidence": "high",
+        "reasoning": "The document discusses changes to the FTSE 100 and FTSE 250 indices, which are both tracked in the index register. Therefore, it applies to the funds associated with these indices.",
+        "matched_funds": [
+          "Fenwick FTSE 100 UCITS ETF",
+          "Fenwick FTSE 250 UCITS ETF",
+          "Fenwick FTSE All-Share UCITS ETF"
+        ],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [
+          {
+            "document": "SOP-002",
+            "locator": "1. Purpose",
+            "quote": "Defines the operational steps Fenwick Street takes when FTSE Russell\npublishes quarterly (March, June, September, December) review results for\nthe FTSE UK Index Series. This SOP is procedural only: it does not cover\ntrade execution strategy or sizing, which sit with the trading desk under a\nseparate mandate outside Index Operations' scope."
+          }
+        ],
+        "gap_found": false,
+        "glossary_context": [],
+        "screened_out": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "verdict": "unrelated",
+            "reason": "This section discusses the free float requirements for constituents and does not address changes to index membership or the specific additions and removals of companies from the FTSE 100 and FTSE 250 indices."
+          },
+          {
+            "document": "Index Register \u2014 Fenwick Street Fund Management (fictional)",
+            "locator": "Notes for the applicability screen",
+            "verdict": "unrelated",
+            "reason": "This section outlines the applicability of ground rules changes to funds but does not specifically cover the changes in index membership or the specific companies being added or removed."
+          }
+        ],
+        "error": null
+      },
+      "memo": {
+        "summary": "What changed: Changes were made to the FTSE 100 and FTSE 250 indices, which are now reflected in the index register. Why it matters operationally: These changes impact the funds associated with the indices, specifically the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF. What's affected: The operational steps defined in SOP-002 will guide the implementation of these changes, which took effect from the start of trading on Monday, 23 March 2026.",
+        "deadline": "All changes from this review were implemented at the close of business on Friday, 20 March 2026 and took effect from the start of trading on Monday, 23 March 2026.",
+        "citations": [
+          {
+            "document": "SOP-002",
+            "locator": "1. Purpose",
+            "quote": "Defines the operational steps Fenwick Street takes when FTSE Russell publishes quarterly (March, June, September, December) review results for the FTSE UK Index Series."
+          },
+          {
+            "document": "SOP-002",
+            "locator": "1. Purpose",
+            "quote": "Defines the operational steps Fenwick Street takes when FTSE Russell\npublishes quarterly (March, June, September, December) review results for\nthe FTSE UK Index Series. This SOP is procedural only: it does not cover\ntrade execution strategy or sizing, which sit with the trading desk under a\nseparate mandate outside Index Operations' scope."
+          }
+        ],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 25940
+    }
+  },
+  {
+    "case_id": "foreign_ownership_headroom_2024",
+    "applicability_variant": "v1_direct",
+    "memo_variant": "v2_structured",
+    "status": "PASS",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": true,
+      "sop_correct": true,
+      "sop_locator_correct": null,
+      "deadline_correct": true,
+      "citation_integrity": true
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "No prior version supplied; treating full document as new content rather than diffing.",
+        "citations": []
+      },
+      "applicability_result": {
+        "applies": true,
+        "confidence": "high",
+        "reasoning": "The document updates rules related to foreign ownership restrictions and headroom requirements, which are relevant to the FTSE UK Index Series. Since all tracked funds fall under this series, the changes apply to them.",
+        "matched_funds": [
+          "Fenwick FTSE 100 UCITS ETF",
+          "Fenwick FTSE 250 UCITS ETF",
+          "Fenwick FTSE All-Share UCITS ETF"
+        ],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [],
+        "gap_found": true,
+        "glossary_context": [],
+        "screened_out": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "verdict": "unrelated",
+            "reason": "The section discusses free float requirements, which are not directly related to the changes in foreign ownership restrictions and headroom adjustments."
+          },
+          {
+            "document": "SOP-001",
+            "locator": "intro",
+            "verdict": "unrelated",
+            "reason": "This section is an introductory statement about the SOP and does not cover any specific procedures related to the changes."
+          },
+          {
+            "document": "SOP-002",
+            "locator": "intro",
+            "verdict": "unrelated",
+            "reason": "This section is also an introductory statement about a different SOP and does not address the specific changes in foreign ownership restrictions and headroom requirements."
+          }
+        ],
+        "error": null
+      },
+      "memo": {
+        "summary": "What changed: The document updates rules related to foreign ownership restrictions and headroom requirements for the FTSE UK Index Series. Why it matters operationally: Since all tracked funds fall under this series, these changes will impact compliance and operational processes for managing these funds. What's affected: The changes apply to the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF.",
+        "deadline": null,
+        "citations": [
+          {
+            "document": "notice:foreign_ownership_headroom_2024",
+            "locator": "provider document (no prior version supplied to diff)",
+            "quote": "January 2024: Foreign Ownership Restrictions and Foreign Headroom Requirement FTSE Russell updated the rules - summary shown below. 1. Previously, the first headroom adjustment was 10% and subsequent "
+          }
+        ],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 17780
+    }
+  },
+  {
+    "case_id": "china_a50_out_of_scope",
+    "applicability_variant": "v1_direct",
+    "memo_variant": "v2_structured",
+    "status": "PASS",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": null,
+      "sop_correct": null,
+      "sop_locator_correct": null,
+      "deadline_correct": true,
+      "citation_integrity": null
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "No prior version supplied; treating full document as new content rather than diffing.",
+        "citations": []
+      },
+      "applicability_result": {
+        "applies": false,
+        "confidence": "high",
+        "reasoning": "The document pertains specifically to the FTSE China A50 Index, which is not tracked by Fenwick Street Fund Management. Therefore, it is out of scope for the index register.",
+        "matched_funds": [],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [],
+        "gap_found": false,
+        "glossary_context": [],
+        "screened_out": [],
+        "error": null
+      },
+      "memo": {
+        "summary": "Document reviewed: does not apply to any tracked index. No action needed.",
+        "deadline": null,
+        "citations": [],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 4807
+    }
+  },
+  {
+    "case_id": "free_float_alignment_diff",
+    "applicability_variant": "v2_reasoned",
+    "memo_variant": "v2_structured",
+    "status": "PASS",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": true,
+      "sop_correct": true,
+      "sop_locator_correct": true,
+      "deadline_correct": true,
+      "citation_integrity": true
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "6 substantive change block(s) found after normalizing page headers/footers (see citations for the actual before/after text).",
+        "citations": [
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 4388",
+            "quote": "...UK Index Series with a free float below [was: the above parameters] [now: 10%] (provided it is above 5%*) where the free..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 1935",
+            "quote": "...Stock Exchange with a Sterling denominated price on [was: SETS] [now: SETS, and have a minimum free float of 10%,] are eligible for inclusion in the FTSE UK..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "removed text near prior-version word 2785",
+            "quote": "...the UK Takeover Code as far as practicable. [removed: \u2022 The company must have a minimum free float of 25%5.] 5.1.4 In circumstances other than those of rule..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "new text near word 10494",
+            "quote": "...3. Timings are London hours (GMT or BST). [added: 7 Midday indices are available in gross, net and ex-investment trust versions 8 A 5% capped version is also available] FTSE Russell 31 of 36 Appendix B Status..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 2978",
+            "quote": "...UK incorporated, FTSE will allocate the company UK [was: nationality provided: \u2022 The company has its sole listing in the UK. \u2022 The company has a minimum free float of 10%5] [now: nationality.] 5.1.3 If a company is not incorporated in..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 4367",
+            "quote": "...security must have a minimum free float of [was: 10% if the issuing company is UK incorporated and a minimum free float of 25% if it is non-UK incorporated. However, a] [now: 10%. Please note: A] new security may be initially included in the..."
+          }
+        ]
+      },
+      "applicability_result": {
+        "applies": true,
+        "confidence": "high",
+        "reasoning": "The document is scoped to the FTSE UK Index Series, which includes the FTSE 100, FTSE 250, and FTSE All-Share indices that are tracked in the register. Therefore, any changes to the rules or methodologies that affect these indices apply to the corresponding funds. The specific mention of the FTSE UK Index Series in the introduction confirms its relevance to the funds listed in the register.",
+        "matched_funds": [
+          "Fenwick FTSE 100 UCITS ETF",
+          "Fenwick FTSE 250 UCITS ETF",
+          "Fenwick FTSE All-Share UCITS ETF"
+        ],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "quote": "Index Operations confirms each constituent's calculated free float meets\nthe minimum required by the current FTSE UK Index Series Ground Rules,\nSection 6.4.A, **before** the constituent is added to any Fenwick Street\nfund's tracking basket. As of the last SOP review (2025-11-03), the\nin-force requirement was: **10% minimum free float for UK-incorporated\ncompanies, 25% minimum free float for non-UK"
+          }
+        ],
+        "gap_found": false,
+        "glossary_context": [],
+        "screened_out": [
+          {
+            "document": "Index Register \u2014 Fenwick Street Fund Management (fictional)",
+            "locator": "Notes for the applicability screen",
+            "verdict": "unrelated",
+            "reason": "This section discusses the applicability of changes to the FTSE UK Index Series but does not cover the specific procedural changes regarding the free float requirements."
+          },
+          {
+            "document": "SOP-002",
+            "locator": "intro",
+            "verdict": "unrelated",
+            "reason": "This section serves as an introduction and does not provide specific procedural details or requirements related to the changes in free float thresholds."
+          }
+        ],
+        "error": null
+      },
+      "memo": {
+        "summary": "What changed: The FTSE UK Index Series Ground Rules have been updated to modify the minimum free float requirements for inclusion in the indices, changing from 25% to 10% for non-UK incorporated companies and clarifying other eligibility criteria. Why it matters operationally: These changes directly impact the eligibility of securities for the Fenwick funds, necessitating a review of constituents to ensure compliance with the updated free float requirements. What's affected: The Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF are all affected by these changes to the FTSE UK Index Series rules.",
+        "deadline": "For the avoidance of doubt, free float and shares in issue updates which are due to be implemented on the review effective date will not be included within the calculation.",
+        "citations": [
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 4388",
+            "quote": "...UK Index Series with a free float below [was: the above parameters] [now: 10%] (provided it is above 5%*) where the free..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 1935",
+            "quote": "...Stock Exchange with a Sterling denominated price on [was: SETS] [now: SETS, and have a minimum free float of 10%,] are eligible for inclusion in the FTSE UK..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "removed text near prior-version word 2785",
+            "quote": "...the UK Takeover Code as far as practicable. [removed: \u2022 The company must have a minimum free float of 25%5.] 5.1.4 In circumstances other than those of rule..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 4367",
+            "quote": "...security must have a minimum free float of [was: 10% if the issuing company is UK incorporated and a minimum free float of 25% if it is non-UK incorporated. However, a] [now: 10%. Please note: A] new security may be initially included in the..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 2978",
+            "quote": "...UK incorporated, FTSE will allocate the company UK [was: nationality provided: \u2022 The company has its sole listing in the UK. \u2022 The company has a minimum free float of 10%5] [now: nationality.] 5.1.3 If a company is not incorporated in..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "new text near word 10494",
+            "quote": "...3. Timings are London hours (GMT or BST). [added: 7 Midday indices are available in gross, net and ex-investment trust versions 8 A 5% capped version is also available] FTSE Russell 31 of 36 Appendix B Status..."
+          },
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "quote": "Index Operations confirms each constituent's calculated free float meets\nthe minimum required by the current FTSE UK Index Series Ground Rules,\nSection 6.4.A, **before** the constituent is added to any Fenwick Street\nfund's tracking basket. As of the last SOP review (2025-11-03), the\nin-force requirement was: **10% minimum free float for UK-incorporated\ncompanies, 25% minimum free float for non-UK"
+          }
+        ],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 26029
+    }
+  },
+  {
+    "case_id": "free_float_market_consultation_notice",
+    "applicability_variant": "v2_reasoned",
+    "memo_variant": "v2_structured",
+    "status": "PASS",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": true,
+      "sop_correct": true,
+      "sop_locator_correct": true,
+      "deadline_correct": true,
+      "citation_integrity": true
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "No prior version supplied; treating full document as new content rather than diffing.",
+        "citations": []
+      },
+      "applicability_result": {
+        "applies": true,
+        "confidence": "high",
+        "reasoning": "The document's scope is explicitly stated as the 'FTSE UK Index Series', which includes all three funds in the register. The change regarding the minimum free float requirement for non-UK incorporated companies directly impacts the eligibility criteria for the FTSE UK Index Series, thus applying to the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF.",
+        "matched_funds": [
+          "Fenwick FTSE 100 UCITS ETF",
+          "Fenwick FTSE 250 UCITS ETF",
+          "Fenwick FTSE All-Share UCITS ETF"
+        ],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "quote": "Index Operations confirms each constituent's calculated free float meets\nthe minimum required by the current FTSE UK Index Series Ground Rules,\nSection 6.4.A, **before** the constituent is added to any Fenwick Street\nfund's tracking basket. As of the last SOP review (2025-11-03), the\nin-force requirement was: **10% minimum free float for UK-incorporated\ncompanies, 25% minimum free float for non-UK"
+          },
+          {
+            "document": "SOP-001",
+            "locator": "1. Purpose",
+            "quote": "Defines how Index Operations verifies, ahead of each quarterly and annual\nreview, that constituents proposed for inclusion in a tracked index meet\nFTSE Russell's published eligibility screens, and how a mid-cycle change to\nthose screens is actioned."
+          }
+        ],
+        "gap_found": false,
+        "glossary_context": [],
+        "screened_out": [
+          {
+            "document": "Index Register \u2014 Fenwick Street Fund Management (fictional)",
+            "locator": "Notes for the applicability screen",
+            "verdict": "unrelated",
+            "reason": "This section discusses the applicability of ground rules changes to the funds but does not specifically cover the change in free float requirements or eligibility criteria."
+          }
+        ],
+        "error": null
+      },
+      "memo": {
+        "summary": "What changed: The minimum free float requirement for non-UK incorporated companies has been updated, affecting the eligibility criteria for the FTSE UK Index Series. Why it matters operationally: This change directly impacts the verification process for constituents proposed for inclusion in the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF. What's affected: Starting from the June 2026 index review, all UK and non-UK companies with at least 10% free float will be eligible for inclusion in the FTSE UK Index Series.",
+        "deadline": "Starting from the June 2026 index review, all UK and non-UK companies with at least 10% free float and FTSE UK Monitored List as of 02 June 2026, will be eligible for inclusion in the FTSE UK Index Series.",
+        "citations": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1",
+            "quote": "Index Operations confirms each constituent's calculated free float meets the minimum required by the current FTSE UK Index Series Ground Rules, Section 6.4.A, **before** the constituent is added to any Fenwick Street fund's tracking basket."
+          },
+          {
+            "document": "SOP-001",
+            "locator": "1",
+            "quote": "Defines how Index Operations verifies, ahead of each quarterly and annual review, that constituents proposed for inclusion in a tracked index meet FTSE Russell's published eligibility screens, and how a mid-cycle change to those screens is actioned."
+          },
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "quote": "Index Operations confirms each constituent's calculated free float meets\nthe minimum required by the current FTSE UK Index Series Ground Rules,\nSection 6.4.A, **before** the constituent is added to any Fenwick Street\nfund's tracking basket. As of the last SOP review (2025-11-03), the\nin-force requirement was: **10% minimum free float for UK-incorporated\ncompanies, 25% minimum free float for non-UK"
+          },
+          {
+            "document": "SOP-001",
+            "locator": "1. Purpose",
+            "quote": "Defines how Index Operations verifies, ahead of each quarterly and annual\nreview, that constituents proposed for inclusion in a tracked index meet\nFTSE Russell's published eligibility screens, and how a mid-cycle change to\nthose screens is actioned."
+          }
+        ],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 19801
+    }
+  },
+  {
+    "case_id": "fast_entry_trading_currency_2025",
+    "applicability_variant": "v2_reasoned",
+    "memo_variant": "v2_structured",
+    "status": "FAIL",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": false,
+      "sop_correct": false,
+      "sop_locator_correct": null,
+      "deadline_correct": true,
+      "citation_integrity": true
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "No prior version supplied; treating full document as new content rather than diffing.",
+        "citations": []
+      },
+      "applicability_result": {
+        "applies": true,
+        "confidence": "high",
+        "reasoning": "The document's scope includes the FTSE UK Index Series, which encompasses the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF. The changes regarding currency requirements and fast entry thresholds directly affect the eligibility criteria for these funds. Specifically, the document states, 'securities otherwise eligible for inclusion to the FTSE UK Index Series' and 'Fast Entry thresholds will be updated,' which applies to all funds tracked in the register.",
+        "matched_funds": [
+          "Fenwick FTSE 100 UCITS ETF",
+          "Fenwick FTSE 250 UCITS ETF",
+          "Fenwick FTSE All-Share UCITS ETF"
+        ],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [
+          {
+            "document": "SOP-001",
+            "locator": "1. Purpose",
+            "quote": "Defines how Index Operations verifies, ahead of each quarterly and annual\nreview, that constituents proposed for inclusion in a tracked index meet\nFTSE Russell's published eligibility screens, and how a mid-cycle change to\nthose screens is actioned."
+          }
+        ],
+        "gap_found": false,
+        "glossary_context": [],
+        "screened_out": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "verdict": "unrelated",
+            "reason": "This section discusses the free float requirements for constituents, which is not related to the changes in currency requirements or fast entry thresholds."
+          },
+          {
+            "document": "Index Register \u2014 Fenwick Street Fund Management (fictional)",
+            "locator": "Notes for the applicability screen",
+            "verdict": "unrelated",
+            "reason": "This section provides context about the applicability of ground rules changes but does not specifically address the changes in currency requirements or fast entry thresholds."
+          }
+        ],
+        "error": null
+      },
+      "memo": {
+        "summary": "What changed: The FTSE UK Index Series has updated its eligibility criteria regarding currency requirements and fast entry thresholds, which will affect the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF. Why it matters operationally: These changes will require Index Operations to verify that constituents proposed for inclusion meet the new eligibility screens ahead of the quarterly and annual reviews. What's affected: The changes specifically impact the eligibility of securities for the funds tracked in the FTSE UK Index Series.",
+        "deadline": "March 2025: Fast Entry and Trading Currency (effective from the September 2025 Index Review) FTSE Russell announced the following.",
+        "citations": [
+          {
+            "document": "SOP-001",
+            "locator": "1. Purpose",
+            "quote": "Defines how Index Operations verifies, ahead of each quarterly and annual\nreview, that constituents proposed for inclusion in a tracked index meet\nFTSE Russell's published eligibility screens, and how a mid-cycle change to\nthose screens is actioned."
+          }
+        ],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 16893
+    }
+  },
+  {
+    "case_id": "nationality_update_2025",
+    "applicability_variant": "v2_reasoned",
+    "memo_variant": "v2_structured",
+    "status": "PASS",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": true,
+      "sop_correct": true,
+      "sop_locator_correct": true,
+      "deadline_correct": true,
+      "citation_integrity": true
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "No prior version supplied; treating full document as new content rather than diffing.",
+        "citations": []
+      },
+      "applicability_result": {
+        "applies": true,
+        "confidence": "high",
+        "reasoning": "The document clarifies rules regarding nationality for companies in the FTSE UK Index Series, which includes the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF. The changes to how nationality is determined directly impact the eligibility of constituents in the tracked indices, thus applying to all three funds.",
+        "matched_funds": [
+          "Fenwick FTSE 100 UCITS ETF",
+          "Fenwick FTSE 250 UCITS ETF",
+          "Fenwick FTSE All-Share UCITS ETF"
+        ],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [
+          {
+            "document": "SOP-001",
+            "locator": "2.2 Nationality",
+            "quote": "Nationality is taken as assigned by FTSE Russell per Ground Rules Section\n5; Index Operations does not re-derive nationality independently. A\nnationality re-assignment by the provider triggers the same basket-update\nprocess as 2.1 above."
+          }
+        ],
+        "gap_found": false,
+        "glossary_context": [],
+        "screened_out": [
+          {
+            "document": "Index Register \u2014 Fenwick Street Fund Management (fictional)",
+            "locator": "Notes for the applicability screen",
+            "verdict": "unrelated",
+            "reason": "This section discusses the applicability of ground rules changes to the FTSE UK Index Series but does not cover the specific change regarding the determination of nationality."
+          },
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "verdict": "unrelated",
+            "reason": "This section focuses on free float requirements and does not relate to the nationality determination change."
+          }
+        ],
+        "error": null
+      },
+      "memo": {
+        "summary": "What changed: The document clarifies rules regarding nationality for companies in the FTSE UK Index Series, impacting the eligibility of constituents in the tracked indices. Why it matters operationally: Changes in nationality determination directly affect the constituents of the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF, necessitating updates to the index composition. What's affected: The eligibility of companies within the FTSE UK Index Series, specifically for the mentioned Fenwick funds, is impacted by the new nationality rules.",
+        "deadline": null,
+        "citations": [
+          {
+            "document": "SOP-001",
+            "locator": "2.2 Nationality",
+            "quote": "Nationality is taken as assigned by FTSE Russell per Ground Rules Section\n5; Index Operations does not re-derive nationality independently. A\nnationality re-assignment by the provider triggers the same basket-update\nprocess as 2.1 above."
+          }
+        ],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 15742
+    }
+  },
+  {
+    "case_id": "free_float_test_clarification_2025",
+    "applicability_variant": "v2_reasoned",
+    "memo_variant": "v2_structured",
+    "status": "FAIL",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": false,
+      "sop_correct": true,
+      "sop_locator_correct": true,
+      "deadline_correct": true,
+      "citation_integrity": true
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "No prior version supplied; treating full document as new content rather than diffing.",
+        "citations": []
+      },
+      "applicability_result": {
+        "applies": true,
+        "confidence": "high",
+        "reasoning": "The document clarifies rules related to the FTSE UK Index Series, specifically mentioning the FTSE 100 and FTSE 250, which are tracked in the register. The changes to the free float test and corporate actions rules directly impact the Fenwick FTSE 100 UCITS ETF and Fenwick FTSE 250 UCITS ETF. Therefore, it applies to these funds.",
+        "matched_funds": [
+          "Fenwick FTSE 100 UCITS ETF",
+          "Fenwick FTSE 250 UCITS ETF"
+        ],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "quote": "Index Operations confirms each constituent's calculated free float meets\nthe minimum required by the current FTSE UK Index Series Ground Rules,\nSection 6.4.A, **before** the constituent is added to any Fenwick Street\nfund's tracking basket. As of the last SOP review (2025-11-03), the\nin-force requirement was: **10% minimum free float for UK-incorporated\ncompanies, 25% minimum free float for non-UK"
+          }
+        ],
+        "gap_found": false,
+        "glossary_context": [],
+        "screened_out": [
+          {
+            "document": "Index Register \u2014 Fenwick Street Fund Management (fictional)",
+            "locator": "Notes for the applicability screen",
+            "verdict": "unrelated",
+            "reason": "This section discusses the applicability of ground rules changes to the funds but does not provide specific procedural guidance related to the free float test or corporate actions rules."
+          },
+          {
+            "document": "SOP-002",
+            "locator": "1. Purpose",
+            "verdict": "unrelated",
+            "reason": "This section outlines the operational steps for quarterly reviews but does not address the specific changes to the free float test or corporate actions rules."
+          }
+        ],
+        "error": null
+      },
+      "memo": {
+        "summary": "What changed: The document clarifies rules related to the FTSE UK Index Series, specifically mentioning changes to the free float test and corporate actions rules. Why it matters operationally: These changes directly impact the Fenwick FTSE 100 UCITS ETF and Fenwick FTSE 250 UCITS ETF, requiring compliance with updated index rules. What's affected: The Fenwick FTSE 100 UCITS ETF and Fenwick FTSE 250 UCITS ETF are affected by these changes.",
+        "deadline": null,
+        "citations": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "quote": "Index Operations confirms each constituent's calculated free float meets\nthe minimum required by the current FTSE UK Index Series Ground Rules,\nSection 6.4.A, **before** the constituent is added to any Fenwick Street\nfund's tracking basket. As of the last SOP review (2025-11-03), the\nin-force requirement was: **10% minimum free float for UK-incorporated\ncompanies, 25% minimum free float for non-UK"
+          }
+        ],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 20227
+    }
+  },
+  {
+    "case_id": "quarterly_review_march_2026",
+    "applicability_variant": "v2_reasoned",
+    "memo_variant": "v2_structured",
+    "status": "FAIL",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": false,
+      "sop_correct": true,
+      "sop_locator_correct": null,
+      "deadline_correct": true,
+      "citation_integrity": true
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "No prior version supplied; treating full document as new content rather than diffing.",
+        "citations": []
+      },
+      "applicability_result": {
+        "applies": true,
+        "confidence": "high",
+        "reasoning": "The document is scoped to the FTSE UK Index Series, which includes the FTSE 100 and FTSE 250 indices. Since all three funds in the register track indices within the FTSE UK Index Series, the document applies to them. Specifically, it discusses changes to the FTSE 100 and FTSE 250 indices, which directly affect the Fenwick FTSE 100 UCITS ETF and Fenwick FTSE 250 UCITS ETF.",
+        "matched_funds": [
+          "Fenwick FTSE 100 UCITS ETF",
+          "Fenwick FTSE 250 UCITS ETF",
+          "Fenwick FTSE All-Share UCITS ETF"
+        ],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [
+          {
+            "document": "SOP-002",
+            "locator": "1. Purpose",
+            "quote": "Defines the operational steps Fenwick Street takes when FTSE Russell\npublishes quarterly (March, June, September, December) review results for\nthe FTSE UK Index Series. This SOP is procedural only: it does not cover\ntrade execution strategy or sizing, which sit with the trading desk under a\nseparate mandate outside Index Operations' scope."
+          }
+        ],
+        "gap_found": false,
+        "glossary_context": [],
+        "screened_out": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "verdict": "unrelated",
+            "reason": "This section discusses the free float requirements for constituents but does not address the specific changes to the FTSE 100 and FTSE 250 indices resulting from the quarterly review."
+          },
+          {
+            "document": "Index Register \u2014 Fenwick Street Fund Management (fictional)",
+            "locator": "Notes for the applicability screen",
+            "verdict": "unrelated",
+            "reason": "This section provides general applicability notes regarding the FTSE UK Index Series but does not govern the specific changes to the indices themselves."
+          }
+        ],
+        "error": null
+      },
+      "memo": {
+        "summary": "What changed: The document outlines changes to the FTSE 100 and FTSE 250 indices, which apply to the Fenwick FTSE 100 UCITS ETF and Fenwick FTSE 250 UCITS ETF. Why it matters operationally: These changes necessitate operational adjustments in line with the quarterly review results published by FTSE Russell, as defined in the relevant SOP. What's affected: The Fenwick FTSE 100 UCITS ETF and Fenwick FTSE 250 UCITS ETF are directly impacted by these changes, which were implemented at the close of business on Friday, 20 March 2026 and took effect from the start of trading on Monday, 23 March 2026.",
+        "deadline": "All changes from this review were implemented at the close of business on Friday, 20 March 2026 and took effect from the start of trading on Monday, 23 March 2026.",
+        "citations": [
+          {
+            "document": "SOP-002",
+            "locator": "1",
+            "quote": "Defines the operational steps Fenwick Street takes when FTSE Russell publishes quarterly (March, June, September, December) review results for the FTSE UK Index Series."
+          },
+          {
+            "document": "SOP-002",
+            "locator": "1. Purpose",
+            "quote": "Defines the operational steps Fenwick Street takes when FTSE Russell\npublishes quarterly (March, June, September, December) review results for\nthe FTSE UK Index Series. This SOP is procedural only: it does not cover\ntrade execution strategy or sizing, which sit with the trading desk under a\nseparate mandate outside Index Operations' scope."
+          }
+        ],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 16665
+    }
+  },
+  {
+    "case_id": "foreign_ownership_headroom_2024",
+    "applicability_variant": "v2_reasoned",
+    "memo_variant": "v2_structured",
+    "status": "PASS",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": true,
+      "sop_correct": true,
+      "sop_locator_correct": null,
+      "deadline_correct": true,
+      "citation_integrity": true
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "No prior version supplied; treating full document as new content rather than diffing.",
+        "citations": []
+      },
+      "applicability_result": {
+        "applies": true,
+        "confidence": "medium",
+        "reasoning": "The document updates rules regarding foreign ownership restrictions and headroom requirements, which are relevant to the FTSE UK Index Series. Since all three funds in the register track indices within this series, the changes apply to the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF.",
+        "matched_funds": [
+          "Fenwick FTSE 100 UCITS ETF",
+          "Fenwick FTSE 250 UCITS ETF",
+          "Fenwick FTSE All-Share UCITS ETF"
+        ],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [],
+        "gap_found": true,
+        "glossary_context": [],
+        "screened_out": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "verdict": "unrelated",
+            "reason": "This section discusses free float requirements, which are not directly related to the changes in foreign ownership restrictions and headroom adjustments."
+          },
+          {
+            "document": "SOP-001",
+            "locator": "intro",
+            "verdict": "unrelated",
+            "reason": "This introductory section does not provide any substantive content related to the specific changes in foreign ownership restrictions and headroom requirements."
+          },
+          {
+            "document": "SOP-002",
+            "locator": "intro",
+            "verdict": "unrelated",
+            "reason": "This introductory section also does not provide any substantive content related to the specific changes in foreign ownership restrictions and headroom requirements."
+          }
+        ],
+        "error": null
+      },
+      "memo": {
+        "summary": "What changed: The document updates rules regarding foreign ownership restrictions and headroom requirements relevant to the FTSE UK Index Series. Why it matters operationally: These changes impact the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF, which all track indices within this series. What's affected: No internal SOP was confirmed to govern this change, indicating a coverage gap in existing procedures.",
+        "deadline": null,
+        "citations": [
+          {
+            "document": "notice:foreign_ownership_headroom_2024",
+            "locator": "provider document (no prior version supplied to diff)",
+            "quote": "January 2024: Foreign Ownership Restrictions and Foreign Headroom Requirement FTSE Russell updated the rules - summary shown below. 1. Previously, the first headroom adjustment was 10% and subsequent "
+          }
+        ],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 17203
+    }
+  },
+  {
+    "case_id": "china_a50_out_of_scope",
+    "applicability_variant": "v2_reasoned",
+    "memo_variant": "v2_structured",
+    "status": "PASS",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": null,
+      "sop_correct": null,
+      "sop_locator_correct": null,
+      "deadline_correct": true,
+      "citation_integrity": null
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "No prior version supplied; treating full document as new content rather than diffing.",
+        "citations": []
+      },
+      "applicability_result": {
+        "applies": false,
+        "confidence": "high",
+        "reasoning": "The document is scoped to the FTSE China A50 Index, which is not included in the Fenwick Street Fund Management index register. Therefore, it does not apply to any of the tracked funds.",
+        "matched_funds": [],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [],
+        "gap_found": false,
+        "glossary_context": [],
+        "screened_out": [],
+        "error": null
+      },
+      "memo": {
+        "summary": "Document reviewed: does not apply to any tracked index. No action needed.",
+        "deadline": null,
+        "citations": [],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 3994
+    }
+  },
+  {
+    "case_id": "free_float_alignment_diff",
+    "applicability_variant": "v2_reasoned",
+    "memo_variant": "v1_concise",
+    "status": "PASS",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": true,
+      "sop_correct": true,
+      "sop_locator_correct": true,
+      "deadline_correct": true,
+      "citation_integrity": true
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "6 substantive change block(s) found after normalizing page headers/footers (see citations for the actual before/after text).",
+        "citations": [
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 4388",
+            "quote": "...UK Index Series with a free float below [was: the above parameters] [now: 10%] (provided it is above 5%*) where the free..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 1935",
+            "quote": "...Stock Exchange with a Sterling denominated price on [was: SETS] [now: SETS, and have a minimum free float of 10%,] are eligible for inclusion in the FTSE UK..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "removed text near prior-version word 2785",
+            "quote": "...the UK Takeover Code as far as practicable. [removed: \u2022 The company must have a minimum free float of 25%5.] 5.1.4 In circumstances other than those of rule..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "new text near word 10494",
+            "quote": "...3. Timings are London hours (GMT or BST). [added: 7 Midday indices are available in gross, net and ex-investment trust versions 8 A 5% capped version is also available] FTSE Russell 31 of 36 Appendix B Status..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 2978",
+            "quote": "...UK incorporated, FTSE will allocate the company UK [was: nationality provided: \u2022 The company has its sole listing in the UK. \u2022 The company has a minimum free float of 10%5] [now: nationality.] 5.1.3 If a company is not incorporated in..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 4367",
+            "quote": "...security must have a minimum free float of [was: 10% if the issuing company is UK incorporated and a minimum free float of 25% if it is non-UK incorporated. However, a] [now: 10%. Please note: A] new security may be initially included in the..."
+          }
+        ]
+      },
+      "applicability_result": {
+        "applies": true,
+        "confidence": "high",
+        "reasoning": "The document is scoped to the 'FTSE UK Index Series', which includes the FTSE 100, FTSE 250, and FTSE All-Share indices, all of which are tracked in the register. Therefore, any changes in the rules that affect these indices apply to the corresponding funds. The document explicitly states, 'The FTSE UK Index Series is designed to represent the performance of the major capital and industry segments of the UK market.'",
+        "matched_funds": [
+          "Fenwick FTSE 100 UCITS ETF",
+          "Fenwick FTSE 250 UCITS ETF",
+          "Fenwick FTSE All-Share UCITS ETF"
+        ],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "quote": "Index Operations confirms each constituent's calculated free float meets\nthe minimum required by the current FTSE UK Index Series Ground Rules,\nSection 6.4.A, **before** the constituent is added to any Fenwick Street\nfund's tracking basket. As of the last SOP review (2025-11-03), the\nin-force requirement was: **10% minimum free float for UK-incorporated\ncompanies, 25% minimum free float for non-UK"
+          }
+        ],
+        "gap_found": false,
+        "glossary_context": [],
+        "screened_out": [
+          {
+            "document": "Index Register \u2014 Fenwick Street Fund Management (fictional)",
+            "locator": "Notes for the applicability screen",
+            "verdict": "unrelated",
+            "reason": "This section discusses the applicability of ground rules changes to the funds but does not cover the specific procedural changes regarding free float requirements."
+          },
+          {
+            "document": "SOP-002",
+            "locator": "intro",
+            "verdict": "unrelated",
+            "reason": "This section serves as an introduction and does not provide specific procedural details related to the changes in free float requirements."
+          }
+        ],
+        "error": null
+      },
+      "memo": {
+        "summary": "The document pertains to the 'FTSE UK Index Series', which includes the FTSE 100, FTSE 250, and FTSE All-Share indices. Recent changes to the ground rules include adjustments to the minimum free float requirements for inclusion in the indices, now set at 10% for UK-incorporated companies and 25% for non-UK incorporated companies. The changes will affect the corresponding Fenwick funds, which are the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF. No specific internal SOP was identified that directly addresses these changes, and the deadline for implementation is not specified.",
+        "deadline": "For the avoidance of doubt, free float and shares in issue updates which are due to be implemented on the review effective date will not be included within the calculation.",
+        "citations": [
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 4388",
+            "quote": "...UK Index Series with a free float below [was: the above parameters] [now: 10%] (provided it is above 5%*) where the free..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 1935",
+            "quote": "...Stock Exchange with a Sterling denominated price on [was: SETS] [now: SETS, and have a minimum free float of 10%,] are eligible for inclusion in the FTSE UK..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "removed text near prior-version word 2785",
+            "quote": "...the UK Takeover Code as far as practicable. [removed: \u2022 The company must have a minimum free float of 25%5.] 5.1.4 In circumstances other than those of rule..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 4367",
+            "quote": "...security must have a minimum free float of [was: 10% if the issuing company is UK incorporated and a minimum free float of 25% if it is non-UK incorporated. However, a] [now: 10%. Please note: A] new security may be initially included in the..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 2978",
+            "quote": "...UK incorporated, FTSE will allocate the company UK [was: nationality provided: \u2022 The company has its sole listing in the UK. \u2022 The company has a minimum free float of 10%5] [now: nationality.] 5.1.3 If a company is not incorporated in..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "new text near word 10494",
+            "quote": "...3. Timings are London hours (GMT or BST). [added: 7 Midday indices are available in gross, net and ex-investment trust versions 8 A 5% capped version is also available] FTSE Russell 31 of 36 Appendix B Status..."
+          },
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "quote": "Index Operations confirms each constituent's calculated free float meets\nthe minimum required by the current FTSE UK Index Series Ground Rules,\nSection 6.4.A, **before** the constituent is added to any Fenwick Street\nfund's tracking basket. As of the last SOP review (2025-11-03), the\nin-force requirement was: **10% minimum free float for UK-incorporated\ncompanies, 25% minimum free float for non-UK"
+          }
+        ],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 27215
+    }
+  },
+  {
+    "case_id": "free_float_market_consultation_notice",
+    "applicability_variant": "v2_reasoned",
+    "memo_variant": "v1_concise",
+    "status": "PASS",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": true,
+      "sop_correct": true,
+      "sop_locator_correct": true,
+      "deadline_correct": true,
+      "citation_integrity": true
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "No prior version supplied; treating full document as new content rather than diffing.",
+        "citations": []
+      },
+      "applicability_result": {
+        "applies": true,
+        "confidence": "high",
+        "reasoning": "The document's scope is specifically about the FTSE UK Index Series, which includes the tracked indices of Fenwick Street Fund Management. The change in the minimum free float requirement for non-UK incorporated companies directly affects the eligibility criteria for all funds under the FTSE UK Index Series, including the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF.",
+        "matched_funds": [
+          "Fenwick FTSE 100 UCITS ETF",
+          "Fenwick FTSE 250 UCITS ETF",
+          "Fenwick FTSE All-Share UCITS ETF"
+        ],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "quote": "Index Operations confirms each constituent's calculated free float meets\nthe minimum required by the current FTSE UK Index Series Ground Rules,\nSection 6.4.A, **before** the constituent is added to any Fenwick Street\nfund's tracking basket. As of the last SOP review (2025-11-03), the\nin-force requirement was: **10% minimum free float for UK-incorporated\ncompanies, 25% minimum free float for non-UK"
+          },
+          {
+            "document": "SOP-001",
+            "locator": "1. Purpose",
+            "quote": "Defines how Index Operations verifies, ahead of each quarterly and annual\nreview, that constituents proposed for inclusion in a tracked index meet\nFTSE Russell's published eligibility screens, and how a mid-cycle change to\nthose screens is actioned."
+          }
+        ],
+        "gap_found": false,
+        "glossary_context": [],
+        "screened_out": [
+          {
+            "document": "Index Register \u2014 Fenwick Street Fund Management (fictional)",
+            "locator": "Notes for the applicability screen",
+            "verdict": "unrelated",
+            "reason": "This section discusses the applicability of changes to the FTSE UK Index Series but does not specifically cover the change in free float requirements."
+          }
+        ],
+        "error": null
+      },
+      "memo": {
+        "summary": "The document outlines a change in the minimum free float requirement for non-UK incorporated companies, which impacts the eligibility criteria for all funds under the FTSE UK Index Series, including the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF. Starting from the June 2026 index review, all UK and non-UK companies with at least 10% free float and FTSE UK Monitored List as of 02 June 2026, will be eligible for inclusion in the FTSE UK Index Series. Index Operations must confirm that each constituent's calculated free float meets the new minimum requirements before they are added to any Fenwick Street fund's tracking basket.",
+        "deadline": "Starting from the June 2026 index review, all UK and non-UK companies with at least 10% free float and FTSE UK Monitored List as of 02 June 2026, will be eligible for inclusion in the FTSE UK Index Series.",
+        "citations": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1",
+            "quote": "Index Operations confirms each constituent's calculated free float meets the minimum required by the current FTSE UK Index Series Ground Rules, Section 6.4.A, **before** the constituent is added to any Fenwick Street fund's tracking basket."
+          },
+          {
+            "document": "SOP-001",
+            "locator": "1",
+            "quote": "Defines how Index Operations verifies, ahead of each quarterly and annual review, that constituents proposed for inclusion in a tracked index meet FTSE Russell's published eligibility screens, and how a mid-cycle change to those screens is actioned."
+          },
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "quote": "Index Operations confirms each constituent's calculated free float meets\nthe minimum required by the current FTSE UK Index Series Ground Rules,\nSection 6.4.A, **before** the constituent is added to any Fenwick Street\nfund's tracking basket. As of the last SOP review (2025-11-03), the\nin-force requirement was: **10% minimum free float for UK-incorporated\ncompanies, 25% minimum free float for non-UK"
+          },
+          {
+            "document": "SOP-001",
+            "locator": "1. Purpose",
+            "quote": "Defines how Index Operations verifies, ahead of each quarterly and annual\nreview, that constituents proposed for inclusion in a tracked index meet\nFTSE Russell's published eligibility screens, and how a mid-cycle change to\nthose screens is actioned."
+          }
+        ],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 21980
+    }
+  },
+  {
+    "case_id": "fast_entry_trading_currency_2025",
+    "applicability_variant": "v2_reasoned",
+    "memo_variant": "v1_concise",
+    "status": "FAIL",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": false,
+      "sop_correct": false,
+      "sop_locator_correct": null,
+      "deadline_correct": true,
+      "citation_integrity": true
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "No prior version supplied; treating full document as new content rather than diffing.",
+        "citations": []
+      },
+      "applicability_result": {
+        "applies": true,
+        "confidence": "high",
+        "reasoning": "The document's scope includes the FTSE UK Index Series, which encompasses the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF. The changes regarding currency requirements and fast entry thresholds directly affect the eligibility criteria for these funds. Specifically, the document states, 'securities otherwise eligible for inclusion to the FTSE UK Index Series' which applies to all tracked funds in the register.",
+        "matched_funds": [
+          "Fenwick FTSE 100 UCITS ETF",
+          "Fenwick FTSE 250 UCITS ETF",
+          "Fenwick FTSE All-Share UCITS ETF"
+        ],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [
+          {
+            "document": "SOP-001",
+            "locator": "1. Purpose",
+            "quote": "Defines how Index Operations verifies, ahead of each quarterly and annual\nreview, that constituents proposed for inclusion in a tracked index meet\nFTSE Russell's published eligibility screens, and how a mid-cycle change to\nthose screens is actioned."
+          }
+        ],
+        "gap_found": false,
+        "glossary_context": [],
+        "screened_out": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "verdict": "unrelated",
+            "reason": "This section discusses the free float requirements for constituents, which is not related to the changes in currency requirements or fast entry thresholds."
+          },
+          {
+            "document": "Index Register \u2014 Fenwick Street Fund Management (fictional)",
+            "locator": "Notes for the applicability screen",
+            "verdict": "unrelated",
+            "reason": "This section provides context about the applicability of ground rules changes but does not directly address the specific changes in currency requirements or fast entry thresholds."
+          }
+        ],
+        "error": null
+      },
+      "memo": {
+        "summary": "The document outlines changes to the eligibility criteria for the FTSE UK Index Series, which includes the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF. These changes pertain to currency requirements and fast entry thresholds, specifically stating 'securities otherwise eligible for inclusion to the FTSE UK Index Series'. The deadline for these changes is set for March 2025, with the effective date from the September 2025 Index Review.",
+        "deadline": "March 2025: Fast Entry and Trading Currency (effective from the September 2025 Index Review) FTSE Russell announced the following.",
+        "citations": [
+          {
+            "document": "SOP-001",
+            "locator": "1. Purpose",
+            "quote": "Defines how Index Operations verifies, ahead of each quarterly and annual\nreview, that constituents proposed for inclusion in a tracked index meet\nFTSE Russell's published eligibility screens, and how a mid-cycle change to\nthose screens is actioned."
+          }
+        ],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 21684
+    }
+  },
+  {
+    "case_id": "nationality_update_2025",
+    "applicability_variant": "v2_reasoned",
+    "memo_variant": "v1_concise",
+    "status": "PASS",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": true,
+      "sop_correct": true,
+      "sop_locator_correct": true,
+      "deadline_correct": true,
+      "citation_integrity": true
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "No prior version supplied; treating full document as new content rather than diffing.",
+        "citations": []
+      },
+      "applicability_result": {
+        "applies": true,
+        "confidence": "high",
+        "reasoning": "The document clarifies rules regarding nationality for companies in the FTSE UK Index Series, which includes the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF. Specifically, it states that a company assigned UK nationality under the FTSE UK Index Series will also hold UK nationality in the FTSE Global Equity Index Series, which directly impacts the eligibility of constituents in the tracked indices.",
+        "matched_funds": [
+          "Fenwick FTSE 100 UCITS ETF",
+          "Fenwick FTSE 250 UCITS ETF",
+          "Fenwick FTSE All-Share UCITS ETF"
+        ],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [
+          {
+            "document": "SOP-001",
+            "locator": "2.2 Nationality",
+            "quote": "Nationality is taken as assigned by FTSE Russell per Ground Rules Section\n5; Index Operations does not re-derive nationality independently. A\nnationality re-assignment by the provider triggers the same basket-update\nprocess as 2.1 above."
+          }
+        ],
+        "gap_found": false,
+        "glossary_context": [],
+        "screened_out": [
+          {
+            "document": "Index Register \u2014 Fenwick Street Fund Management (fictional)",
+            "locator": "Notes for the applicability screen",
+            "verdict": "unrelated",
+            "reason": "This section outlines the applicability of ground rules changes to the FTSE UK Index Series and specifies that notices related to the FTSE Global Equity Index Series are out of scope, which does not cover the specific change regarding nationality."
+          },
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "verdict": "unrelated",
+            "reason": "This section focuses on free float requirements for constituents in the FTSE UK Index Series and does not address nationality or the implications of nationality changes, making it unrelated to the specific change described."
+          }
+        ],
+        "error": null
+      },
+      "memo": {
+        "summary": "The document clarifies the rules regarding nationality for companies in the FTSE UK Index Series, confirming that a company assigned UK nationality under this series will also hold UK nationality in the FTSE Global Equity Index Series. This change directly impacts the eligibility of constituents in the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF. No internal SOP context was provided for this change, and the deadline for implementation is not specified.",
+        "deadline": null,
+        "citations": [
+          {
+            "document": "SOP-001",
+            "locator": "2.2 Nationality",
+            "quote": "Nationality is taken as assigned by FTSE Russell per Ground Rules Section\n5; Index Operations does not re-derive nationality independently. A\nnationality re-assignment by the provider triggers the same basket-update\nprocess as 2.1 above."
+          }
+        ],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 22925
+    }
+  },
+  {
+    "case_id": "free_float_test_clarification_2025",
+    "applicability_variant": "v2_reasoned",
+    "memo_variant": "v1_concise",
+    "status": "FAIL",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": false,
+      "sop_correct": true,
+      "sop_locator_correct": true,
+      "deadline_correct": true,
+      "citation_integrity": true
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "No prior version supplied; treating full document as new content rather than diffing.",
+        "citations": []
+      },
+      "applicability_result": {
+        "applies": true,
+        "confidence": "high",
+        "reasoning": "The document clarifies rules related to the FTSE UK Index Series, specifically mentioning the FTSE 100 and FTSE 250, which are tracked in the register. The changes to the free float test and corporate actions rules directly impact the Fenwick FTSE 100 UCITS ETF and Fenwick FTSE 250 UCITS ETF. Therefore, it applies to these funds.",
+        "matched_funds": [
+          "Fenwick FTSE 100 UCITS ETF",
+          "Fenwick FTSE 250 UCITS ETF"
+        ],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "quote": "Index Operations confirms each constituent's calculated free float meets\nthe minimum required by the current FTSE UK Index Series Ground Rules,\nSection 6.4.A, **before** the constituent is added to any Fenwick Street\nfund's tracking basket. As of the last SOP review (2025-11-03), the\nin-force requirement was: **10% minimum free float for UK-incorporated\ncompanies, 25% minimum free float for non-UK"
+          }
+        ],
+        "gap_found": false,
+        "glossary_context": [],
+        "screened_out": [
+          {
+            "document": "Index Register \u2014 Fenwick Street Fund Management (fictional)",
+            "locator": "Notes for the applicability screen",
+            "verdict": "unrelated",
+            "reason": "This section discusses the applicability of ground rules changes to the funds but does not cover the specific changes to the free float test or corporate actions rules."
+          },
+          {
+            "document": "SOP-002",
+            "locator": "1. Purpose",
+            "verdict": "unrelated",
+            "reason": "This section defines operational steps for quarterly reviews but does not address the specific changes to the free float test or corporate actions rules."
+          }
+        ],
+        "error": null
+      },
+      "memo": {
+        "summary": "The document outlines changes to the FTSE UK Index Series rules, specifically affecting the FTSE 100 and FTSE 250, which are relevant to the Fenwick FTSE 100 UCITS ETF and Fenwick FTSE 250 UCITS ETF. The changes include updates to the free float test and corporate actions rules. Impact mapping found no matching SOP for these specific changes. The deadline for implementation is 'none found'.",
+        "deadline": null,
+        "citations": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1",
+            "quote": "Index Operations confirms each constituent's calculated free float meets the minimum required by the current FTSE UK Index Series Ground Rules, Section 6.4.A, before the constituent is added to any Fenwick Street fund's tracking basket."
+          },
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "quote": "Index Operations confirms each constituent's calculated free float meets\nthe minimum required by the current FTSE UK Index Series Ground Rules,\nSection 6.4.A, **before** the constituent is added to any Fenwick Street\nfund's tracking basket. As of the last SOP review (2025-11-03), the\nin-force requirement was: **10% minimum free float for UK-incorporated\ncompanies, 25% minimum free float for non-UK"
+          }
+        ],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 20665
+    }
+  },
+  {
+    "case_id": "quarterly_review_march_2026",
+    "applicability_variant": "v2_reasoned",
+    "memo_variant": "v1_concise",
+    "status": "FAIL",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": false,
+      "sop_correct": true,
+      "sop_locator_correct": null,
+      "deadline_correct": true,
+      "citation_integrity": true
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "No prior version supplied; treating full document as new content rather than diffing.",
+        "citations": []
+      },
+      "applicability_result": {
+        "applies": true,
+        "confidence": "high",
+        "reasoning": "The document is scoped to the FTSE UK Index Series, which includes the FTSE 100 and FTSE 250 indices. Since all three funds in the register track indices within the FTSE UK Index Series, the document applies to them. Specifically, it discusses changes in index membership that will affect the Fenwick FTSE 100 UCITS ETF and indirectly the other funds as well.",
+        "matched_funds": [
+          "Fenwick FTSE 100 UCITS ETF",
+          "Fenwick FTSE 250 UCITS ETF",
+          "Fenwick FTSE All-Share UCITS ETF"
+        ],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [
+          {
+            "document": "SOP-002",
+            "locator": "1. Purpose",
+            "quote": "Defines the operational steps Fenwick Street takes when FTSE Russell\npublishes quarterly (March, June, September, December) review results for\nthe FTSE UK Index Series. This SOP is procedural only: it does not cover\ntrade execution strategy or sizing, which sit with the trading desk under a\nseparate mandate outside Index Operations' scope."
+          }
+        ],
+        "gap_found": false,
+        "glossary_context": [],
+        "screened_out": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "verdict": "unrelated",
+            "reason": "This section discusses the free float requirements for constituents but does not address changes in index membership, which is the specific change described."
+          },
+          {
+            "document": "Index Register \u2014 Fenwick Street Fund Management (fictional)",
+            "locator": "Notes for the applicability screen",
+            "verdict": "unrelated",
+            "reason": "This section outlines the applicability of ground rules changes but does not govern the specific changes in index membership for the FTSE 100 and FTSE 250 indices."
+          }
+        ],
+        "error": null
+      },
+      "memo": {
+        "summary": "The document pertains to the FTSE UK Index Series, specifically affecting the Fenwick FTSE 100 UCITS ETF and indirectly the Fenwick FTSE 250 UCITS ETF and Fenwick FTSE All-Share UCITS ETF due to changes in index membership. The operational steps for these changes are defined in SOP-002, which outlines the quarterly review process by FTSE Russell. All changes from this review were implemented at the close of business on Friday, 20 March 2026, and took effect from the start of trading on Monday, 23 March 2026.",
+        "deadline": "All changes from this review were implemented at the close of business on Friday, 20 March 2026 and took effect from the start of trading on Monday, 23 March 2026.",
+        "citations": [
+          {
+            "document": "SOP-002",
+            "locator": "1",
+            "quote": "Defines the operational steps Fenwick Street takes when FTSE Russell publishes quarterly (March, June, September, December) review results for the FTSE UK Index Series."
+          },
+          {
+            "document": "SOP-002",
+            "locator": "1. Purpose",
+            "quote": "Defines the operational steps Fenwick Street takes when FTSE Russell\npublishes quarterly (March, June, September, December) review results for\nthe FTSE UK Index Series. This SOP is procedural only: it does not cover\ntrade execution strategy or sizing, which sit with the trading desk under a\nseparate mandate outside Index Operations' scope."
+          }
+        ],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 18037
+    }
+  },
+  {
+    "case_id": "foreign_ownership_headroom_2024",
+    "applicability_variant": "v2_reasoned",
+    "memo_variant": "v1_concise",
+    "status": "PASS",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": true,
+      "sop_correct": true,
+      "sop_locator_correct": null,
+      "deadline_correct": true,
+      "citation_integrity": true
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "No prior version supplied; treating full document as new content rather than diffing.",
+        "citations": []
+      },
+      "applicability_result": {
+        "applies": true,
+        "confidence": "high",
+        "reasoning": "The document updates rules related to foreign ownership restrictions and headroom requirements, which are relevant to the FTSE UK Index Series. Since all three funds in the register track indices within this series, the changes apply to the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF.",
+        "matched_funds": [
+          "Fenwick FTSE 100 UCITS ETF",
+          "Fenwick FTSE 250 UCITS ETF",
+          "Fenwick FTSE All-Share UCITS ETF"
+        ],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [],
+        "gap_found": true,
+        "glossary_context": [],
+        "screened_out": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "verdict": "unrelated",
+            "reason": "This section discusses free float requirements, which are not directly related to the changes in foreign ownership restrictions and headroom adjustments."
+          },
+          {
+            "document": "SOP-001",
+            "locator": "intro",
+            "verdict": "unrelated",
+            "reason": "This introductory section does not provide any substantive content related to the specific changes in foreign ownership restrictions or headroom requirements."
+          },
+          {
+            "document": "SOP-002",
+            "locator": "intro",
+            "verdict": "unrelated",
+            "reason": "This introductory section also does not provide any substantive content related to the specific changes in foreign ownership restrictions or headroom requirements."
+          }
+        ],
+        "error": null
+      },
+      "memo": {
+        "summary": "The document updates rules related to foreign ownership restrictions and headroom requirements applicable to the FTSE UK Index Series. These changes affect the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF. No internal SOP was confirmed to govern this change, indicating a coverage gap in existing procedures.",
+        "deadline": null,
+        "citations": [
+          {
+            "document": "notice:foreign_ownership_headroom_2024",
+            "locator": "provider document (no prior version supplied to diff)",
+            "quote": "January 2024: Foreign Ownership Restrictions and Foreign Headroom Requirement FTSE Russell updated the rules - summary shown below. 1. Previously, the first headroom adjustment was 10% and subsequent "
+          }
+        ],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 21189
+    }
+  },
+  {
+    "case_id": "china_a50_out_of_scope",
+    "applicability_variant": "v2_reasoned",
+    "memo_variant": "v1_concise",
+    "status": "PASS",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": null,
+      "sop_correct": null,
+      "sop_locator_correct": null,
+      "deadline_correct": true,
+      "citation_integrity": null
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "No prior version supplied; treating full document as new content rather than diffing.",
+        "citations": []
+      },
+      "applicability_result": {
+        "applies": false,
+        "confidence": "high",
+        "reasoning": "The document is scoped to the FTSE China A50 Index, which is not included in the Fenwick Street Fund Management index register. Since none of the funds track this index, the document does not apply to any of the funds.",
+        "matched_funds": [],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [],
+        "gap_found": false,
+        "glossary_context": [],
+        "screened_out": [],
+        "error": null
+      },
+      "memo": {
+        "summary": "Document reviewed: does not apply to any tracked index. No action needed.",
+        "deadline": null,
+        "citations": [],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 3793
+    }
+  },
+  {
+    "case_id": "free_float_alignment_diff",
+    "applicability_variant": "v2_reasoned",
+    "memo_variant": "v3_skeptical",
+    "status": "PASS",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": true,
+      "sop_correct": true,
+      "sop_locator_correct": true,
+      "deadline_correct": true,
+      "citation_integrity": true
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "6 substantive change block(s) found after normalizing page headers/footers (see citations for the actual before/after text).",
+        "citations": [
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 4388",
+            "quote": "...UK Index Series with a free float below [was: the above parameters] [now: 10%] (provided it is above 5%*) where the free..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 1935",
+            "quote": "...Stock Exchange with a Sterling denominated price on [was: SETS] [now: SETS, and have a minimum free float of 10%,] are eligible for inclusion in the FTSE UK..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "removed text near prior-version word 2785",
+            "quote": "...the UK Takeover Code as far as practicable. [removed: \u2022 The company must have a minimum free float of 25%5.] 5.1.4 In circumstances other than those of rule..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "new text near word 10494",
+            "quote": "...3. Timings are London hours (GMT or BST). [added: 7 Midday indices are available in gross, net and ex-investment trust versions 8 A 5% capped version is also available] FTSE Russell 31 of 36 Appendix B Status..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 2978",
+            "quote": "...UK incorporated, FTSE will allocate the company UK [was: nationality provided: \u2022 The company has its sole listing in the UK. \u2022 The company has a minimum free float of 10%5] [now: nationality.] 5.1.3 If a company is not incorporated in..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 4367",
+            "quote": "...security must have a minimum free float of [was: 10% if the issuing company is UK incorporated and a minimum free float of 25% if it is non-UK incorporated. However, a] [now: 10%. Please note: A] new security may be initially included in the..."
+          }
+        ]
+      },
+      "applicability_result": {
+        "applies": true,
+        "confidence": "high",
+        "reasoning": "The document is scoped to the 'FTSE UK Index Series', which includes the FTSE 100, FTSE 250, and FTSE All-Share indices, all of which are tracked in the register. Therefore, the rules and changes outlined in this document apply to all three funds listed in the index register.",
+        "matched_funds": [
+          "Fenwick FTSE 100 UCITS ETF",
+          "Fenwick FTSE 250 UCITS ETF",
+          "Fenwick FTSE All-Share UCITS ETF"
+        ],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "quote": "Index Operations confirms each constituent's calculated free float meets\nthe minimum required by the current FTSE UK Index Series Ground Rules,\nSection 6.4.A, **before** the constituent is added to any Fenwick Street\nfund's tracking basket. As of the last SOP review (2025-11-03), the\nin-force requirement was: **10% minimum free float for UK-incorporated\ncompanies, 25% minimum free float for non-UK"
+          }
+        ],
+        "gap_found": false,
+        "glossary_context": [],
+        "screened_out": [
+          {
+            "document": "Index Register \u2014 Fenwick Street Fund Management (fictional)",
+            "locator": "Notes for the applicability screen",
+            "verdict": "unrelated",
+            "reason": "This section discusses the applicability of ground rules changes to the funds but does not cover specific procedural changes or requirements related to the free float thresholds."
+          },
+          {
+            "document": "SOP-002",
+            "locator": "intro",
+            "verdict": "unrelated",
+            "reason": "This section serves as an introduction and does not provide specific procedural details or requirements that govern the changes related to free float."
+          }
+        ],
+        "error": null
+      },
+      "memo": {
+        "summary": "The changes to the FTSE UK Index Series Ground Rules include modifications to the minimum free float requirements for inclusion in the indices. Specifically, the minimum free float for UK-incorporated companies has been set to 10%, while the previous requirement was 25% for non-UK incorporated companies. The document is applicable to the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF. However, the internal SOP context indicates that the last review specified a 10% minimum free float for UK-incorporated companies and 25% for non-UK incorporated companies, which may not fully align with the recent changes. Therefore, further analysis is needed to determine the exact implications of these changes on the operational processes. Additionally, no specific deadline for implementation was found.",
+        "deadline": "For the avoidance of doubt, free float and shares in issue updates which are due to be implemented on the review effective date will not be included within the calculation.",
+        "citations": [
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 4388",
+            "quote": "...UK Index Series with a free float below [was: the above parameters] [now: 10%] (provided it is above 5%*) where the free..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 1935",
+            "quote": "...Stock Exchange with a Sterling denominated price on [was: SETS] [now: SETS, and have a minimum free float of 10%,] are eligible for inclusion in the FTSE UK..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "removed text near prior-version word 2785",
+            "quote": "...the UK Takeover Code as far as practicable. [removed: \u2022 The company must have a minimum free float of 25%5.] 5.1.4 In circumstances other than those of rule..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 4367",
+            "quote": "...security must have a minimum free float of [was: 10% if the issuing company is UK incorporated and a minimum free float of 25% if it is non-UK incorporated. However, a] [now: 10%. Please note: A] new security may be initially included in the..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "changed text near word 2978",
+            "quote": "...UK incorporated, FTSE will allocate the company UK [was: nationality provided: \u2022 The company has its sole listing in the UK. \u2022 The company has a minimum free float of 10%5] [now: nationality.] 5.1.3 If a company is not incorporated in..."
+          },
+          {
+            "document": "corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf",
+            "locator": "new text near word 10494",
+            "quote": "...3. Timings are London hours (GMT or BST). [added: 7 Midday indices are available in gross, net and ex-investment trust versions 8 A 5% capped version is also available] FTSE Russell 31 of 36 Appendix B Status..."
+          },
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "quote": "Index Operations confirms each constituent's calculated free float meets\nthe minimum required by the current FTSE UK Index Series Ground Rules,\nSection 6.4.A, **before** the constituent is added to any Fenwick Street\nfund's tracking basket. As of the last SOP review (2025-11-03), the\nin-force requirement was: **10% minimum free float for UK-incorporated\ncompanies, 25% minimum free float for non-UK"
+          }
+        ],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 22342
+    }
+  },
+  {
+    "case_id": "free_float_market_consultation_notice",
+    "applicability_variant": "v2_reasoned",
+    "memo_variant": "v3_skeptical",
+    "status": "PASS",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": true,
+      "sop_correct": true,
+      "sop_locator_correct": true,
+      "deadline_correct": true,
+      "citation_integrity": true
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "No prior version supplied; treating full document as new content rather than diffing.",
+        "citations": []
+      },
+      "applicability_result": {
+        "applies": true,
+        "confidence": "high",
+        "reasoning": "The document's scope is explicitly stated as 'FTSE UK Index Series', which includes all three funds in the register. The change regarding the minimum free float requirement for non-UK incorporated companies directly affects the eligibility criteria for the FTSE UK Index Series, thus applying to the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF.",
+        "matched_funds": [
+          "Fenwick FTSE 100 UCITS ETF",
+          "Fenwick FTSE 250 UCITS ETF",
+          "Fenwick FTSE All-Share UCITS ETF"
+        ],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "quote": "Index Operations confirms each constituent's calculated free float meets\nthe minimum required by the current FTSE UK Index Series Ground Rules,\nSection 6.4.A, **before** the constituent is added to any Fenwick Street\nfund's tracking basket. As of the last SOP review (2025-11-03), the\nin-force requirement was: **10% minimum free float for UK-incorporated\ncompanies, 25% minimum free float for non-UK"
+          },
+          {
+            "document": "SOP-001",
+            "locator": "1. Purpose",
+            "quote": "Defines how Index Operations verifies, ahead of each quarterly and annual\nreview, that constituents proposed for inclusion in a tracked index meet\nFTSE Russell's published eligibility screens, and how a mid-cycle change to\nthose screens is actioned."
+          }
+        ],
+        "gap_found": false,
+        "glossary_context": [],
+        "screened_out": [
+          {
+            "document": "Index Register \u2014 Fenwick Street Fund Management (fictional)",
+            "locator": "Notes for the applicability screen",
+            "verdict": "unrelated",
+            "reason": "This section discusses the applicability of ground rules changes to the funds but does not specifically cover the change in the minimum free float requirement itself."
+          }
+        ],
+        "error": null
+      },
+      "memo": {
+        "summary": "The change regarding the minimum free float requirement for non-UK incorporated companies affects the eligibility criteria for the FTSE UK Index Series, which includes the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF. The new requirement states that starting from the June 2026 index review, all UK and non-UK companies with at least 10% free float and on the FTSE UK Monitored List as of 02 June 2026 will be eligible for inclusion. However, the internal SOP context does not clearly cover how this specific change will be actioned, and thus, it needs analyst judgment to determine the appropriate operational response.",
+        "deadline": "Starting from the June 2026 index review, all UK and non-UK companies with at least 10% free float and FTSE UK Monitored List as of 02 June 2026, will be eligible for inclusion in the FTSE UK Index Series.",
+        "citations": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "quote": "Index Operations confirms each constituent's calculated free float meets\nthe minimum required by the current FTSE UK Index Series Ground Rules,\nSection 6.4.A, **before** the constituent is added to any Fenwick Street\nfund's tracking basket. As of the last SOP review (2025-11-03), the\nin-force requirement was: **10% minimum free float for UK-incorporated\ncompanies, 25% minimum free float for non-UK"
+          },
+          {
+            "document": "SOP-001",
+            "locator": "1. Purpose",
+            "quote": "Defines how Index Operations verifies, ahead of each quarterly and annual\nreview, that constituents proposed for inclusion in a tracked index meet\nFTSE Russell's published eligibility screens, and how a mid-cycle change to\nthose screens is actioned."
+          }
+        ],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 18023
+    }
+  },
+  {
+    "case_id": "fast_entry_trading_currency_2025",
+    "applicability_variant": "v2_reasoned",
+    "memo_variant": "v3_skeptical",
+    "status": "FAIL",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": false,
+      "sop_correct": false,
+      "sop_locator_correct": null,
+      "deadline_correct": true,
+      "citation_integrity": true
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "No prior version supplied; treating full document as new content rather than diffing.",
+        "citations": []
+      },
+      "applicability_result": {
+        "applies": true,
+        "confidence": "high",
+        "reasoning": "The document's scope includes the FTSE UK Index Series, which encompasses the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF. The changes regarding currency requirements and fast entry thresholds directly affect the eligibility criteria for these funds. Therefore, it applies to all three funds tracked in the register.",
+        "matched_funds": [
+          "Fenwick FTSE 100 UCITS ETF",
+          "Fenwick FTSE 250 UCITS ETF",
+          "Fenwick FTSE All-Share UCITS ETF"
+        ],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [
+          {
+            "document": "SOP-001",
+            "locator": "1. Purpose",
+            "quote": "Defines how Index Operations verifies, ahead of each quarterly and annual\nreview, that constituents proposed for inclusion in a tracked index meet\nFTSE Russell's published eligibility screens, and how a mid-cycle change to\nthose screens is actioned."
+          }
+        ],
+        "gap_found": false,
+        "glossary_context": [],
+        "screened_out": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "verdict": "unrelated",
+            "reason": "This section discusses the free float requirements for constituents, which is not related to the changes in currency requirements or fast entry thresholds."
+          },
+          {
+            "document": "Index Register \u2014 Fenwick Street Fund Management (fictional)",
+            "locator": "Notes for the applicability screen",
+            "verdict": "unrelated",
+            "reason": "This section provides context about the applicability of ground rules changes but does not directly address the specific changes in currency requirements or fast entry thresholds."
+          }
+        ],
+        "error": null
+      },
+      "memo": {
+        "summary": "The changes regarding currency requirements and fast entry thresholds affect the eligibility criteria for the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF, as these funds are included in the FTSE UK Index Series. However, the internal SOP context reviewed does not clearly cover these specific changes, and thus the applicability of the existing SOP to this situation remains uncertain. The deadline for these changes is set for March 2025, effective from the September 2025 Index Review.",
+        "deadline": "March 2025: Fast Entry and Trading Currency (effective from the September 2025 Index Review) FTSE Russell announced the following.",
+        "citations": [
+          {
+            "document": "SOP-001",
+            "locator": "1. Purpose",
+            "quote": "Defines how Index Operations verifies, ahead of each quarterly and annual\nreview, that constituents proposed for inclusion in a tracked index meet\nFTSE Russell's published eligibility screens, and how a mid-cycle change to\nthose screens is actioned."
+          }
+        ],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 18761
+    }
+  },
+  {
+    "case_id": "nationality_update_2025",
+    "applicability_variant": "v2_reasoned",
+    "memo_variant": "v3_skeptical",
+    "status": "PASS",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": true,
+      "sop_correct": true,
+      "sop_locator_correct": true,
+      "deadline_correct": true,
+      "citation_integrity": true
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "No prior version supplied; treating full document as new content rather than diffing.",
+        "citations": []
+      },
+      "applicability_result": {
+        "applies": true,
+        "confidence": "high",
+        "reasoning": "The document clarifies rules regarding nationality for companies in the FTSE UK Index Series, which includes the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF. The changes to how nationality is determined directly impact the eligibility of constituents in the tracked indices, thus applying to all funds in the register.",
+        "matched_funds": [
+          "Fenwick FTSE 100 UCITS ETF",
+          "Fenwick FTSE 250 UCITS ETF",
+          "Fenwick FTSE All-Share UCITS ETF"
+        ],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [
+          {
+            "document": "SOP-001",
+            "locator": "2.2 Nationality",
+            "quote": "Nationality is taken as assigned by FTSE Russell per Ground Rules Section\n5; Index Operations does not re-derive nationality independently. A\nnationality re-assignment by the provider triggers the same basket-update\nprocess as 2.1 above."
+          },
+          {
+            "document": "Index Register \u2014 Fenwick Street Fund Management (fictional)",
+            "locator": "Notes for the applicability screen",
+            "quote": "- All three funds fall under the **FTSE UK Index Series** as defined in the\n  provider's ground rules document (`corpus/provider_docs/`). A ground\n  rules change to the FTSE UK Index Series as a whole (e.g. the free-float\n  screen in Section 6) applies to all three funds, not just one.\n- A notice scoped to a single index (e.g. \"FTSE 100 only\") applies to the\n  Fenwick FTSE 100 UCITS ETF and, indir"
+          }
+        ],
+        "gap_found": false,
+        "glossary_context": [],
+        "screened_out": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "verdict": "unrelated",
+            "reason": "This section focuses on free float requirements and does not address nationality or the specific changes related to determining nationality."
+          }
+        ],
+        "error": null
+      },
+      "memo": {
+        "summary": "The document clarifies rules regarding nationality for companies in the FTSE UK Index Series, which includes the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF. The changes to how nationality is determined directly impact the eligibility of constituents in the tracked indices, thus applying to all funds in the register. However, impact mapping found no matching SOP that clearly covers the change, and the applicability reasoning may require further analyst judgment.",
+        "deadline": null,
+        "citations": [
+          {
+            "document": "SOP-001",
+            "locator": "2.2 Nationality",
+            "quote": "Nationality is taken as assigned by FTSE Russell per Ground Rules Section\n5; Index Operations does not re-derive nationality independently. A\nnationality re-assignment by the provider triggers the same basket-update\nprocess as 2.1 above."
+          },
+          {
+            "document": "Index Register \u2014 Fenwick Street Fund Management (fictional)",
+            "locator": "Notes for the applicability screen",
+            "quote": "- All three funds fall under the **FTSE UK Index Series** as defined in the\n  provider's ground rules document (`corpus/provider_docs/`). A ground\n  rules change to the FTSE UK Index Series as a whole (e.g. the free-float\n  screen in Section 6) applies to all three funds, not just one.\n- A notice scoped to a single index (e.g. \"FTSE 100 only\") applies to the\n  Fenwick FTSE 100 UCITS ETF and, indir"
+          }
+        ],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 17082
+    }
+  },
+  {
+    "case_id": "free_float_test_clarification_2025",
+    "applicability_variant": "v2_reasoned",
+    "memo_variant": "v3_skeptical",
+    "status": "PASS",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": true,
+      "sop_correct": true,
+      "sop_locator_correct": true,
+      "deadline_correct": true,
+      "citation_integrity": true
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "No prior version supplied; treating full document as new content rather than diffing.",
+        "citations": []
+      },
+      "applicability_result": {
+        "applies": true,
+        "confidence": "high",
+        "reasoning": "The document clarifies rules related to the FTSE UK Index Series, specifically mentioning the FTSE 100 and FTSE 250. Since all three funds in the register track indices within the FTSE UK Index Series, the changes apply to the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF.",
+        "matched_funds": [
+          "Fenwick FTSE 100 UCITS ETF",
+          "Fenwick FTSE 250 UCITS ETF",
+          "Fenwick FTSE All-Share UCITS ETF"
+        ],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "quote": "Index Operations confirms each constituent's calculated free float meets\nthe minimum required by the current FTSE UK Index Series Ground Rules,\nSection 6.4.A, **before** the constituent is added to any Fenwick Street\nfund's tracking basket. As of the last SOP review (2025-11-03), the\nin-force requirement was: **10% minimum free float for UK-incorporated\ncompanies, 25% minimum free float for non-UK"
+          }
+        ],
+        "gap_found": false,
+        "glossary_context": [],
+        "screened_out": [
+          {
+            "document": "Index Register \u2014 Fenwick Street Fund Management (fictional)",
+            "locator": "Notes for the applicability screen",
+            "verdict": "unrelated",
+            "reason": "This section discusses the applicability of ground rules changes but does not specifically cover the free float test or corporate actions rules."
+          },
+          {
+            "document": "SOP-002",
+            "locator": "1. Purpose",
+            "verdict": "unrelated",
+            "reason": "This section outlines operational steps for quarterly reviews but does not address the specific changes regarding the free float test or corporate actions."
+          }
+        ],
+        "error": null
+      },
+      "memo": {
+        "summary": "The document clarifies rules related to the FTSE UK Index Series, specifically mentioning the FTSE 100 and FTSE 250. Since all three funds in the register track indices within the FTSE UK Index Series, the changes apply to the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF. However, impact mapping found no matching SOP that clearly covers the changes regarding the free float test or corporate actions rules. The existing SOP-001 outlines the free float requirements but does not specify how the new rules will affect operations. Therefore, this requires analyst judgment to determine the implications of the changes. The deadline for any actions related to this memo is 'none found'.",
+        "deadline": null,
+        "citations": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1",
+            "quote": "Index Operations confirms each constituent's calculated free float meets the minimum required by the current FTSE UK Index Series Ground Rules, Section 6.4.A, **before** the constituent is added to any Fenwick Street fund's tracking basket."
+          },
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "quote": "Index Operations confirms each constituent's calculated free float meets\nthe minimum required by the current FTSE UK Index Series Ground Rules,\nSection 6.4.A, **before** the constituent is added to any Fenwick Street\nfund's tracking basket. As of the last SOP review (2025-11-03), the\nin-force requirement was: **10% minimum free float for UK-incorporated\ncompanies, 25% minimum free float for non-UK"
+          }
+        ],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 19866
+    }
+  },
+  {
+    "case_id": "quarterly_review_march_2026",
+    "applicability_variant": "v2_reasoned",
+    "memo_variant": "v3_skeptical",
+    "status": "FAIL",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": false,
+      "sop_correct": true,
+      "sop_locator_correct": null,
+      "deadline_correct": true,
+      "citation_integrity": true
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "No prior version supplied; treating full document as new content rather than diffing.",
+        "citations": []
+      },
+      "applicability_result": {
+        "applies": true,
+        "confidence": "high",
+        "reasoning": "The document is scoped to the FTSE UK Index Series, which includes the FTSE 100 and FTSE 250 indices. Since all three funds in the register track indices within the FTSE UK Index Series, the document applies to them. Specifically, it discusses changes to the FTSE 100 and FTSE 250 indices, which directly impacts the Fenwick FTSE 100 UCITS ETF and Fenwick FTSE 250 UCITS ETF.",
+        "matched_funds": [
+          "Fenwick FTSE 100 UCITS ETF",
+          "Fenwick FTSE 250 UCITS ETF",
+          "Fenwick FTSE All-Share UCITS ETF"
+        ],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [
+          {
+            "document": "SOP-002",
+            "locator": "1. Purpose",
+            "quote": "Defines the operational steps Fenwick Street takes when FTSE Russell\npublishes quarterly (March, June, September, December) review results for\nthe FTSE UK Index Series. This SOP is procedural only: it does not cover\ntrade execution strategy or sizing, which sit with the trading desk under a\nseparate mandate outside Index Operations' scope."
+          }
+        ],
+        "gap_found": false,
+        "glossary_context": [],
+        "screened_out": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "verdict": "unrelated",
+            "reason": "This section discusses the free float requirements for constituents but does not address the specific changes to the FTSE 100 and FTSE 250 indices resulting from the quarterly review."
+          },
+          {
+            "document": "Index Register \u2014 Fenwick Street Fund Management (fictional)",
+            "locator": "Notes for the applicability screen",
+            "verdict": "unrelated",
+            "reason": "This section outlines the applicability of ground rules changes but does not govern the specific changes to the indices themselves."
+          }
+        ],
+        "error": null
+      },
+      "memo": {
+        "summary": "The document applies to the Fenwick FTSE 100 UCITS ETF and Fenwick FTSE 250 UCITS ETF as it discusses changes to the FTSE 100 and FTSE 250 indices, which are part of the FTSE UK Index Series. The operational steps for implementing these changes are defined in SOP-002, which outlines the procedures Fenwick Street follows when FTSE Russell publishes quarterly review results. However, the SOP does not cover trade execution strategy or sizing, which are outside the scope of Index Operations. No specific changes were detailed in the provided information, and the applicability of other SOP sections was not confirmed. The deadline for the changes is set for the close of business on Friday, 20 March 2026, with effects starting from the beginning of trading on Monday, 23 March 2026.",
+        "deadline": "All changes from this review were implemented at the close of business on Friday, 20 March 2026 and took effect from the start of trading on Monday, 23 March 2026.",
+        "citations": [
+          {
+            "document": "SOP-002",
+            "locator": "1",
+            "quote": "Defines the operational steps Fenwick Street takes when FTSE Russell publishes quarterly (March, June, September, December) review results for the FTSE UK Index Series."
+          },
+          {
+            "document": "SOP-002",
+            "locator": "1. Purpose",
+            "quote": "Defines the operational steps Fenwick Street takes when FTSE Russell\npublishes quarterly (March, June, September, December) review results for\nthe FTSE UK Index Series. This SOP is procedural only: it does not cover\ntrade execution strategy or sizing, which sit with the trading desk under a\nseparate mandate outside Index Operations' scope."
+          }
+        ],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 18436
+    }
+  },
+  {
+    "case_id": "foreign_ownership_headroom_2024",
+    "applicability_variant": "v2_reasoned",
+    "memo_variant": "v3_skeptical",
+    "status": "PASS",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": true,
+      "sop_correct": true,
+      "sop_locator_correct": null,
+      "deadline_correct": true,
+      "citation_integrity": true
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "No prior version supplied; treating full document as new content rather than diffing.",
+        "citations": []
+      },
+      "applicability_result": {
+        "applies": true,
+        "confidence": "medium",
+        "reasoning": "The document updates rules related to foreign ownership restrictions and headroom requirements, which are relevant to the FTSE UK Index Series. Since all three funds in the register track indices within this series, the changes apply to the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF.",
+        "matched_funds": [
+          "Fenwick FTSE 100 UCITS ETF",
+          "Fenwick FTSE 250 UCITS ETF",
+          "Fenwick FTSE All-Share UCITS ETF"
+        ],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [],
+        "gap_found": true,
+        "glossary_context": [],
+        "screened_out": [
+          {
+            "document": "SOP-001",
+            "locator": "2.1 Free float",
+            "verdict": "unrelated",
+            "reason": "This section discusses free float requirements, which are not directly related to the changes in foreign ownership restrictions and headroom adjustments."
+          },
+          {
+            "document": "SOP-001",
+            "locator": "intro",
+            "verdict": "unrelated",
+            "reason": "This introductory section does not provide any substantive content related to the specific changes in foreign ownership restrictions and headroom requirements."
+          },
+          {
+            "document": "SOP-002",
+            "locator": "intro",
+            "verdict": "unrelated",
+            "reason": "This introductory section also does not provide any substantive content related to the specific changes in foreign ownership restrictions and headroom requirements."
+          }
+        ],
+        "error": null
+      },
+      "memo": {
+        "summary": "The document updates rules related to foreign ownership restrictions and headroom requirements, which are relevant to the FTSE UK Index Series. Since all three funds in the register track indices within this series, the changes apply to the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF. However, impact mapping found no matching internal SOP to govern this change, indicating a coverage gap. The deadline for implementation is not specified.",
+        "deadline": null,
+        "citations": [
+          {
+            "document": "notice:foreign_ownership_headroom_2024",
+            "locator": "provider document (no prior version supplied to diff)",
+            "quote": "January 2024: Foreign Ownership Restrictions and Foreign Headroom Requirement FTSE Russell updated the rules - summary shown below. 1. Previously, the first headroom adjustment was 10% and subsequent "
+          }
+        ],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 19635
+    }
+  },
+  {
+    "case_id": "china_a50_out_of_scope",
+    "applicability_variant": "v2_reasoned",
+    "memo_variant": "v3_skeptical",
+    "status": "PASS",
+    "scores": {
+      "applicability_correct": true,
+      "funds_correct": null,
+      "sop_correct": null,
+      "sop_locator_correct": null,
+      "deadline_correct": true,
+      "citation_integrity": null
+    },
+    "result": {
+      "diff_result": {
+        "changed": true,
+        "summary": "No prior version supplied; treating full document as new content rather than diffing.",
+        "citations": []
+      },
+      "applicability_result": {
+        "applies": false,
+        "confidence": "high",
+        "reasoning": "The document is scoped to the FTSE China A50 Index, which is not included in the Fenwick Street Fund Management index register. Therefore, it does not apply to any of the tracked funds.",
+        "matched_funds": [],
+        "error": null
+      },
+      "impact_result": {
+        "affected_sops": [],
+        "gap_found": false,
+        "glossary_context": [],
+        "screened_out": [],
+        "error": null
+      },
+      "memo": {
+        "summary": "Document reviewed: does not apply to any tracked index. No action needed.",
+        "deadline": null,
+        "citations": [],
+        "requires_signoff": true,
+        "error": null
+      },
+      "latency_ms": 4025
+    }
+  }
+]
