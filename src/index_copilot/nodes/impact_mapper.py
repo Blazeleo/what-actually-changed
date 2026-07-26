@@ -54,6 +54,7 @@ principled alternative to a raw-distance heuristic."""
 from __future__ import annotations
 
 import logging
+import re
 
 from index_copilot.graph.state import (
     GraphState,
@@ -75,6 +76,41 @@ TOP_K = 3
 # free float" from "this change is about something free-float-adjacent but
 # different".
 _CANDIDATE_CHARS = 800
+
+# How much of a governing SOP section to quote back to the analyst.
+_QUOTE_CHARS = 400
+
+# The internal SOPs are authored in Markdown, so emphasis markers are literal
+# in the retrieved text. Quoting them raw put "**before**" in front of a
+# reviewer in the 2026-07-26 flagship run - a reader shouldn't have to know
+# the corpus is Markdown to read a citation.
+_EMPHASIS = re.compile(r"(\*\*|__|\*|_|`)")
+
+
+def _display_quote(text: str, limit: int = _QUOTE_CHARS) -> str:
+    """A citation quote fit to show an analyst: emphasis markers stripped,
+    whitespace collapsed, and cut at a sentence or word boundary rather than
+    mid-word.
+
+    The previous `chunk.text[:400]` ended the flagship run's SOP citation at
+    "...25% minimum free float for non-UK", which reads as though the SOP
+    itself is truncated. Ending on a real boundary and marking the cut with an
+    ellipsis makes it obvious that the quote is an excerpt of intact text.
+    """
+    cleaned = " ".join(_EMPHASIS.sub("", text or "").split())
+    if len(cleaned) <= limit:
+        return cleaned
+
+    window = cleaned[: limit + 1]
+    # Prefer ending on a completed sentence, but only if that keeps enough of
+    # the section to be informative -- a section opening with a short line
+    # would otherwise be cut back to almost nothing.
+    sentence_end = max(window.rfind(". "), window.rfind("! "), window.rfind("? "))
+    if sentence_end >= limit // 2:
+        return cleaned[: sentence_end + 1]
+
+    word_end = window.rfind(" ")
+    return cleaned[: word_end if word_end > 0 else limit].rstrip(",;:") + " …"
 
 
 def _build_query(state: GraphState) -> str:
@@ -262,7 +298,11 @@ def impact_mapper(state: GraphState) -> GraphState:
     for chunk, verdict in zip(sop_hits, verdicts):
         if verdict["verdict"] == "governs":
             affected_sops.append(
-                SourceCitation(document=chunk.document, locator=chunk.locator, quote=chunk.text[:400])
+                SourceCitation(
+                    document=chunk.document,
+                    locator=chunk.locator,
+                    quote=_display_quote(chunk.text),
+                )
             )
         else:
             screened_out.append(

@@ -257,3 +257,46 @@ def test_retrieval_failure_is_not_reported_as_a_gap(monkeypatch):
     assert result["error"] == "simulated embedding outage"
     assert result["affected_sops"] == []
     assert result["screened_out"] == []
+
+
+def test_display_quote_strips_markdown_emphasis():
+    """SOPs are authored in Markdown, so emphasis markers are literal in the
+    retrieved text. The 2026-07-26 flagship run showed "**before**" to a
+    reviewer, who should not need to know the corpus format to read a quote."""
+    assert "**" not in impact_mod._display_quote("meets the minimum **before** it is added")
+    assert impact_mod._display_quote("a `code` span and _italic_") == "a code span and italic"
+
+
+def test_display_quote_does_not_cut_mid_word():
+    """The old chunk.text[:400] ended a citation at "...for non-UK", reading
+    as though the SOP itself were truncated."""
+    text = "word " * 200
+    quote = impact_mod._display_quote(text, limit=50)
+    assert not quote.replace(" …", "").endswith("wor")
+    assert quote.endswith("…")
+
+
+def test_display_quote_prefers_a_sentence_boundary():
+    text = "This first sentence is reasonably long and ends here. " + ("filler " * 40)
+    quote = impact_mod._display_quote(text, limit=60)
+    assert quote == "This first sentence is reasonably long and ends here."
+
+
+def test_display_quote_keeps_content_over_an_early_sentence_boundary():
+    """A sentence ending in the first half of the budget is deliberately not
+    used: cutting a 400-char quote back to 30 chars to land on a period loses
+    more than the ragged edge costs. Word boundary plus an ellipsis instead."""
+    text = "Short. " + ("filler words follow " * 40)
+    quote = impact_mod._display_quote(text, limit=60)
+    assert quote.startswith("Short. filler")
+    assert quote.endswith("…")
+
+
+def test_display_quote_collapses_newlines():
+    assert impact_mod._display_quote("line one\nline two\n\nline three") == (
+        "line one line two line three"
+    )
+
+
+def test_display_quote_leaves_short_text_untouched():
+    assert impact_mod._display_quote("Short and complete.") == "Short and complete."

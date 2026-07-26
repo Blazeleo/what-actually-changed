@@ -344,12 +344,17 @@ export default function MemoView({ memo, impact, applicability, diff }) {
 
       <p className="memo-summary">{memo.summary}</p>
 
-      {memo.deadline && (
-        <div className="memo-deadline">
-          <span className="memo-deadline__tag">Deadline · parsed, not estimated</span>
-          <p>{memo.deadline}</p>
-        </div>
-      )}
+      {/* Absence is stated, not implied by a missing block: a rules document
+          legitimately carries no change-specific date, and an empty space
+          reads as "not checked" rather than "checked, nothing there". */}
+      <div className="memo-deadline">
+        <span className="memo-deadline__tag">Deadline · parsed, not estimated</span>
+        {memo.deadline
+          ? <p>{memo.deadline}</p>
+          : <p className="memo-deadline__absent">
+              No change-specific date stated in this document.
+            </p>}
+      </div>
 
       <ChangeLedger diff={diff} />
 

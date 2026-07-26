@@ -71,6 +71,12 @@ def main() -> None:
         print(memo["summary"])
         if memo.get("deadline"):
             print(f"\nDeadline (extracted, not estimated): {memo['deadline']}")
+        else:
+            # Say it rather than omitting the line. Scenario 1 requires
+            # explaining uncertainty instead of guessing, and a rules document
+            # legitimately states no change-specific date (docs/01) - silence
+            # reads as "not checked" rather than "checked, none there".
+            print("\nDeadline: no change-specific date stated in this document.")
         if memo.get("citations"):
             print("\nCitations:")
             for c in memo["citations"]:

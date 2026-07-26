@@ -675,6 +675,15 @@ main {
   margin: 5px 0 0;
   font-style: italic;
 }
+/* A stated absence is not a warning -- drop the amber rule to muted so it
+   reads as a checked-and-empty result rather than something needing action. */
+.memo-deadline:has(.memo-deadline__absent) {
+  border-left-color: var(--border);
+}
+.memo-deadline:has(.memo-deadline__absent) .memo-deadline__tag,
+.memo-deadline__absent {
+  color: var(--text);
+}
 
 .memo-citations {
   margin-top: 16px;

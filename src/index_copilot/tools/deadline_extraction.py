@@ -63,14 +63,110 @@ _KEYWORD_PATTERNS = [
 
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
 
+# A deadline has to say *when*. Keyword presence alone is not enough: the
+# real FTSE ground rules contain "...due to be implemented on the review
+# effective date will not be included within the calculation", which matches
+# "effective", shares most of its vocabulary with a free-float change hint,
+# and is therefore the top-scoring candidate for that change - while being a
+# carve-out clause, not a deadline. Reported live from the flagship demo run
+# (2026-07-26) under the heading "Deadline (extracted, not estimated)", which
+# is exactly the wrong-but-confident answer this module's docstring promises
+# to avoid.
+#
+# Requiring a date expression is the general form of the fix: every real
+# effective-date sentence in the eval set names a month and/or year ("June
+# 2026", "20 March 2026", "September 2025"), and no carve-out clause does,
+# because a carve-out refers to a date rather than stating one.
+_MONTHS = (
+    "january|february|march|april|may|june|july|august|september|october|"
+    "november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec"
+)
+_DATE_PATTERNS = [
+    re.compile(rf"\b({_MONTHS})\b"),
+    re.compile(r"\b(19|20)\d{2}\b"),
+    re.compile(r"\bq[1-4]\b"),
+    # Relative deadlines are real deadlines: "no later than 5 business days
+    # before the review" states a when without naming a date.
+    re.compile(r"\b\d+\s+(business\s+|calendar\s+)?(day|week|month|year)s?\b"),
+    # Self-dating: "with immediate effect" needs no date to be actionable.
+    re.compile(r"\b(with )?immediate effect\b"),
+    re.compile(r"\bimmediately\b"),
+]
+
+# Sentences that mention a date but are excluding something from scope rather
+# than announcing when it starts. Checked independently of the date rule,
+# since a carve-out is free to cite a date.
+_EXCLUSION_PATTERNS = [
+    re.compile(pattern)
+    for pattern in (
+        r"for the avoidance of doubt",
+        r"will not be (included|applied|treated)",
+        r"shall not (apply|be included)",
+        r"(does|do) not apply",
+        r"will not apply",
+        r"(are|is) not included",
+        r"with the exception of",
+    )
+]
+
+
+def _states_a_date(sentence: str) -> bool:
+    return any(pattern.search(sentence) for pattern in _DATE_PATTERNS)
+
+
+def _is_exclusion(sentence: str) -> bool:
+    return any(pattern.search(sentence) for pattern in _EXCLUSION_PATTERNS)
+
+
+# A hint word must appear in no more than this share of the document's
+# sentences to count as topical evidence. Structural rather than hand-tuned:
+# the rule is "a word spread across the whole document tells you nothing about
+# which sentence is about which change", and it degrades toward None (an
+# admitted "not found") rather than toward a confident wrong answer.
+_MAX_DOCUMENT_SHARE = 0.02
+
+
+def _distinctive_words(collapsed_text: str, hint_words: set[str]) -> set[str]:
+    """The hint words rare enough in this document to be evidence of topic.
+
+    Short documents (a changelog entry, a press release) have too few sentences
+    for a share threshold to mean anything, so every hint word is kept - there
+    is no boilerplate to suppress.
+    """
+    sentences = [s for s in _SENTENCE_SPLIT.split(collapsed_text) if s.strip()]
+    if len(sentences) < _MIN_SENTENCES_FOR_FREQUENCY:
+        return hint_words
+
+    counts: dict[str, int] = {}
+    for sentence in sentences:
+        for word in _content_words(sentence) & hint_words:
+            counts[word] = counts.get(word, 0) + 1
+
+    ceiling = len(sentences) * _MAX_DOCUMENT_SHARE
+    return {word for word in hint_words if counts.get(word, 0) <= ceiling}
+
+
+# Below this, a document is too short for sentence-share to be meaningful.
+_MIN_SENTENCES_FOR_FREQUENCY = 50
+
 
 def extract_deadline_sentence(text: str, context_hint: str = "") -> str | None:
     """Return the sentence mentioning an effective-date keyword that's most
     relevant to `context_hint` (typically the diff's changed-text excerpt),
     verbatim and whitespace-collapsed. Returns None if no such sentence
-    exists, or - when multiple candidates exist and a hint was given - if
-    none of them share any real vocabulary with the hint (safer to report
-    "not found" than to guess among unrelated candidates).
+    exists, or - whenever a hint was given - if no candidate shares any real
+    vocabulary with it (safer to report "not found" than to guess).
+
+    A candidate must also state *when*: a date, a relative duration, or an
+    immediate-effect phrase. Keyword presence alone admits carve-out clauses
+    that merely refer to an effective date, which is how the flagship demo
+    once reported "...will not be included within the calculation" under
+    "Deadline (extracted, not estimated)".
+
+    The hint check applies regardless of how many candidates survive
+    filtering. It used to be skipped when only one did, which contradicted
+    this docstring's own promise: a lone unrelated candidate was returned as
+    authoritative precisely when there was least evidence for it.
 
     Word-boundary matching, not substring - "ineffective" must not match
     "effective". Collapses all whitespace (including newlines) before
@@ -88,19 +184,45 @@ def extract_deadline_sentence(text: str, context_hint: str = "") -> str | None:
         if not sentence:
             continue
         lowered = sentence.lower()
-        if any(pattern.search(lowered) for pattern in _KEYWORD_PATTERNS):
-            candidates.append(sentence)
+        if not any(pattern.search(lowered) for pattern in _KEYWORD_PATTERNS):
+            continue
+        # Both filters are deliberately applied before relevance scoring, not
+        # after: a carve-out that shares the change's vocabulary outranks the
+        # real effective-date sentence, so filtering afterwards would still
+        # have surfaced it.
+        if not _states_a_date(lowered) or _is_exclusion(lowered):
+            continue
+        candidates.append(sentence)
 
     if not candidates:
         return None
-    if len(candidates) == 1 or not context_hint:
+    if not context_hint:
         return candidates[0]
 
     hint_words = _content_words(context_hint)
     if not hint_words:
         return candidates[0]
 
-    scored = [(len(_content_words(c) & hint_words), c) for c in candidates]
+    # Overlap alone is not evidence. On the real ground rules the winning
+    # candidate was a *trading venues* clause sharing exactly {annual, ground,
+    # review, trading} with a free-float change - four words, none of them the
+    # subject. STOPWORDS already removes the worst offenders ("index", "ftse")
+    # but cannot enumerate every methodology-document commonplace.
+    #
+    # So genericness is derived from the document being read rather than from a
+    # list: a word appearing all over this document is not evidence that one
+    # sentence is about one change. Note the measured limitation - on a
+    # free-float-heavy rules document "float" occurs in 7.9% of sentences,
+    # *more* often than "annual" (5.5%), so frequency cannot rank subject above
+    # boilerplate. It is only used the safe way: as a floor on what counts as
+    # evidence at all, never to pick a winner. The deliberate consequence is
+    # that a rules document with no change-specific date returns None, which is
+    # what docs/01 says the correct answer is.
+    distinctive = _distinctive_words(collapsed, hint_words)
+    if not distinctive:
+        return None
+
+    scored = [(len(_content_words(c) & distinctive), c) for c in candidates]
     best_score, best_sentence = max(scored, key=lambda pair: pair[0])
     if best_score == 0:
         return None
