@@ -147,10 +147,27 @@ escalation paths.
 **Required deliverables package:**
 
 1. Working AI Agent
-2. Prompt Engineering Doc (2-3 pages)
-3. Demo Script — 3-5 recorded interactions
+2. Problem Framing Document (1-2 pages)
+3. Demo Script — 3-5 **forced** interactions, plus evidence (logs/screenshots)
 4. Evaluation Report
 5. Engineering & Product Justification
+
+Plus, listed separately in Submission Guidelines and in the "Required
+Method (Prompt Comparison Rule)" callout: a **prompt comparison table** —
+same test set, 2-3 variants, Prompt → Output → What Improved/Worsened.
+
+**"Forced", not "recorded"** — verified word-for-word against the source
+PDF on 2026-07-26. An earlier pass of this file summarized it as "recorded
+interactions", which is the conventional phrasing for this deliverable and
+so is easy to write by reflex; the source does not use the word anywhere.
+The required evidence format is explicitly "logs/screenshots". *Forced*
+means the interactions are predetermined scenarios that drive the agent
+down specific paths — a refusal, an escalation, a coverage gap — rather
+than free-form use, because those behaviours will not show up on their own.
+`docs/05-demo-script.md` is built this way already.
+
+**Submission format:** one zip named `Capstone_Project_[Your Name].zip`.
+Not a repository link — any git remote is portfolio, not submission.
 
 **What graders are evaluating for:** engineering judgment, reliability,
 explainability, safety-first design, and *practical usefulness* — the

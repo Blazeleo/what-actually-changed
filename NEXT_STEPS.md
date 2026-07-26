@@ -144,15 +144,44 @@ Frontend visual redesign (separate from the content problem above — the
 
 ## Not done — needs the user (cannot be automated)
 
-- **Recorded demo.** The capstone requires 3–5 *recorded* interactions.
-  There are currently NO recording files in the repo — only the text
-  script in `docs/05-demo-script.md`. The blocker on Interaction 1 (the
-  flagship diff) is cleared: it now leads with the free-float theme across
-  three sections rather than a footnote about midday indices. Read the
-  rendered memo once yourself before recording — that is the check that
-  caught this the first time, and no test replaces it.
-  `docs/05-demo-script.md` still describes the old "Changes at a glance"
-  table and needs a pass before it matches what the UI does.
+- **Demo evidence capture.** *Corrected 2026-07-26 against the source PDF:
+  the requirement is 3–5 **forced** interactions plus evidence
+  (logs/screenshots) — not "recorded" interactions. Earlier passes of this
+  file and of `BRIEF.md` said "recorded" and treated the absence of video
+  as the project's top blocker. It is not; no video is required. See
+  `BRIEF.md`'s deliverables section for the word-for-word source.*
+
+  What is actually outstanding: run the five interactions in
+  `docs/05-demo-script.md` and capture each one's terminal output plus a
+  screenshot of the rendered memo. The script is already built as forced
+  scenarios (decline, thin match, coverage gap), so this is a capture
+  session, not authoring work. It does need a live API key.
+
+  One thing to fix first: Interaction 1's pasted transcript predates the
+  interpretation layer — it shows a `5.0 Nationality` locator, which the
+  current section labelling deliberately collapses to `5 Nationality`.
+  Regenerate that block from a real run rather than hand-patching it.
+  (A previous version of this file also claimed the script described an
+  old "Changes at a glance" table; it does not — that note was stale.)
+
+  Before capturing, read the Interaction 1 memo once yourself as the
+  analyst — that is the check that caught the diff-coherence failure, and
+  no test replaces it. The blocker there is cleared: it now leads with the
+  free-float theme across three sections rather than a footnote about
+  midday indices.
+
+- **PII-safe logging is unaddressed.** No occurrence of "PII" or "redact"
+  anywhere in `src/`, `docs/`, or `README.md`. Scenario 1's safety
+  requirements include "must not store sensitive business data in logs",
+  and the 15-point Safety/Evaluation/Governance rubric row names "PII-safe
+  logging" in its Excellent band. Cheapest honest fix is a short section in
+  `docs/04` stating what the logs do and do not contain, backed by whatever
+  the logging code actually does — not a new feature.
+
+- **Eval runs are gitignored.** `.gitignore:12` excludes
+  `evals/results/*.json`; 22 run files sit on disk untracked. The rubric
+  asks for "before/after proof", so the runs backing each documented
+  improvement in `docs/03` should travel with the submission zip.
 
 ## Housekeeping
 

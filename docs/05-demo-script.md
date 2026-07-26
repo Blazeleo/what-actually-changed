@@ -4,18 +4,24 @@
 > endorsed by, or built using non-public information from FTSE Russell,
 > LSEG, or any index provider.
 
-Required capstone deliverable: 3-5 recorded interactions. What follows are
-**real, run-it-yourself transcripts** from the actual pipeline against real
-documents (see `corpus/provider_docs/SOURCES.md`), not scripted or
-fabricated output — every command below can be re-run verbatim and will
-reproduce (modulo LLM non-determinism in prose wording) the same
+Required capstone deliverable: 3-5 **forced** interactions, plus evidence
+(logs/screenshots). *Forced* means each interaction is a predetermined
+scenario chosen to drive the agent down a specific path — a decline, an
+escalation, a coverage gap — rather than free-form use, because those
+behaviours do not surface on their own. That is what the five below are.
+
+What follows are **real, run-it-yourself transcripts** from the actual
+pipeline against real documents (see `corpus/provider_docs/SOURCES.md`), not
+scripted or fabricated output — every command below can be re-run verbatim
+and will reproduce (modulo LLM non-determinism in prose wording) the same
 applicability call, the same citations, and the same sign-off gate. This
 matches the project's own "real, verifiable, no faked numbers" standard.
-Screen-record these five interactions to satisfy the literal "recorded
-interactions" requirement; the transcripts here are the content, in case a
-recording isn't available at review time. Interaction 5 is best captured in
-the web UI, whose memo view renders the relevance gate's per-candidate
-reasoning directly.
+
+To satisfy the evidence requirement, capture each interaction's terminal
+output and a screenshot of the rendered memo as you run it; the source asks
+for "logs/screenshots", not video. Interaction 5 is best captured in the web
+UI, whose memo view renders the relevance gate's per-candidate reasoning
+directly.
 
 Setup: `pip install -e .`, `cp .env.example .env` and fill in
 `OPENAI_API_KEY` (+ `OPENAI_BASE_URL` if applicable). Model: `gpt-4o-mini`.
