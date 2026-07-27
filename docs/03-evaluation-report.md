@@ -499,6 +499,24 @@ inventing a new one.
 
 ## What this eval does not cover
 
+- **A permissive label eventually accepts a wrong answer.** `deadline_correct`
+  scored 9/9 on every run while the flagship interaction reported a carve-out
+  clause — "...will not be included within the calculation" — under the
+  heading "Deadline (extracted, not estimated)". The flagship case sets
+  `deadline_keyword: null` with `deadline_topic_keyword: "free float"`, which
+  the scorer reads as *pass if nothing is returned, or if what is returned
+  mentions free float*. The wrong sentence mentioned free float. Nothing in
+  the metric was broken; it was measuring presence and topicality, not
+  whether the sentence is a deadline at all. Root cause, fix and before/after
+  are in `evidence/debugged-failure-deadline-extraction.md`.
+
+  This is the second defect of this shape, after the diff-coherence failure.
+  Both were caught by reading the rendered output as the operations analyst,
+  and neither moved any number. **A structural check is not a correctness
+  check**, and the honest conclusion is that this eval set measures whether
+  the pipeline produces well-formed answers, not whether a practitioner would
+  accept them. The coherence metric proposed below is worth more than another
+  labeled case.
 - Only one embedding model and one small (20-chunk) internal corpus were
   tested — retrieval-quality conclusions above are specific to this scale
   and would need re-validation on a larger corpus.

@@ -65,8 +65,13 @@ def _list_dir(subdir: str) -> list[dict]:
 
 @app.get("/api/documents")
 def list_documents():
+    # demo_inputs are the notice texts the documented demo interactions run
+    # on, exported from the labeled eval cases. They were CLI-only, so
+    # interactions 3-5 could not be reproduced in the UI at all - and
+    # interaction 5's relevance gate is the one the demo script explicitly
+    # says is best seen there.
     return {
-        "provider_docs": _list_dir("provider_docs"),
+        "provider_docs": _list_dir("provider_docs") + _list_dir("demo_inputs"),
         "internal_ops": _list_dir("internal_ops"),
     }
 

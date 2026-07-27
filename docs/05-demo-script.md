@@ -17,11 +17,24 @@ and will reproduce (modulo LLM non-determinism in prose wording) the same
 applicability call, the same citations, and the same sign-off gate. This
 matches the project's own "real, verifiable, no faked numbers" standard.
 
-To satisfy the evidence requirement, capture each interaction's terminal
-output and a screenshot of the rendered memo as you run it; the source asks
-for "logs/screenshots", not video. Interaction 5 is best captured in the web
-UI, whose memo view renders the relevance gate's per-candidate reasoning
-directly.
+**The evidence is already captured**, under `evidence/`:
+
+- `evidence/logs/interaction-{1..5}-*.log` — the full terminal output of each
+  run below, produced by the commands as written. The transcripts quoted in
+  this document are excerpts of those logs, wrapped for width.
+- `evidence/screens/interaction-1-flagship-memo.html` and
+  `interaction-5-relevance-gate.html` — self-contained snapshots of the
+  rendered memo view, openable in any browser and printable to PDF. They
+  carry a header block recording the exact inputs and capture time.
+- `evidence/debugged-failure-deadline-extraction.md` — the root-cause and
+  before/after write-up for the deadline defect found while capturing this.
+
+Interaction 5 is best seen in the web UI, whose memo view renders the
+relevance gate's per-candidate reasoning directly — hence the snapshot.
+
+Re-running any of these needs a live `OPENAI_API_KEY`. Prose wording varies
+between runs (the LLM is non-deterministic); the applicability call, the
+citations, the extracted deadline and the sign-off gate do not.
 
 Setup: `pip install -e .`, `cp .env.example .env` and fill in
 `OPENAI_API_KEY` (+ `OPENAI_BASE_URL` if applicable). Model: `gpt-4o-mini`.
@@ -45,31 +58,49 @@ index-copilot \
 
 ```
 --- DRAFT MEMO (not yet actionable) ---
-What changed: The FTSE UK Index Series Ground Rules have been updated to
-modify the minimum free float requirements for inclusion in the index,
-changing from 25% to 10% for non-UK incorporated companies and clarifying
-other eligibility criteria. Why it matters operationally: These changes
-directly impact the eligibility of securities for inclusion in the
-Fenwick Street Fund Management index register, which could affect the
-constituents of the funds tracking these indices. What's affected: The
-Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE
-All-Share UCITS ETF are all affected as they track indices within the
-FTSE UK Index Series.
+What changed: The FTSE UK Index Series ground rules have been updated, notably
+    adjusting the minimum free float requirement from 10%/25% to 10%, and changing
+    minimum voting rights from 20 to 10 votes. Why it matters operationally: These
+    changes impact the eligibility criteria for securities included in the indices
+    tracked by Fenwick Street Fund Management, which could affect the constituents of
+    the funds. What's affected: The changes apply to all three funds in the register:
+    Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share
+    UCITS ETF.
 
-Deadline (extracted, not estimated): For the avoidance of doubt, free
-float and shares in issue updates which are due to be implemented on the
-review effective date will not be included within the calculation.
+Deadline: no change-specific date stated in this document.
+
+Considered and not cited (relevance gate):
+  - [Index Register — Fenwick Street Fund Management (fictional) | Notes for the
+    applicability screen] unrelated - This section discusses the applicability of
+    ground rules changes to the funds but does not cover the specific changes to the
+    free float requirements.
+  - [SOP-002 | intro] unrelated - This section serves as an introduction and does not
+    provide specific procedural details related to the changes in free float
+    requirements.
 
 Citations:
-  - [...ground-rules-v17.1-2026-04.pdf | changed text in 6.4 Investability weightings]
-    ...UK Index Series with a free float below [was: the above parameters]
-    [now: 10%] (provided it is above 5%*) where the free...
-  - [...ground-rules-v17.1-2026-04.pdf | removed text in 5.0 Nationality]
-    ...the UK Takeover Code as far as practicable. [removed: The company
-    must have a minimum free float of 25%5.] 5.1.4 In circumstances...
-  - [SOP-001 | 2.1 Free float] Index Operations confirms each
-    constituent's calculated free float meets the minimum required by the
-    current FTSE UK Index Series Ground Rules, Section 6.4.A...
+  - [corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf | changed
+    text in 6.4 Investability weightings] … UK Index Series, a security must have a
+    minimum free float of [was: 10% if the issuing company is UK incorporated and a
+    minimum free float of 25% if it is non-UK incorporated.] [now: 10%.]
+  - [corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf | changed
+    text in 6.3 Minimum voting rights] It also has 25m unlisted [was: Specified
+    Weighted Voting Rights Shares each conferring one vote (except in specific
+    circumstances where each share confers 20 votes).] [now: specified weighted voting
+    rights shares each conferring 10 votes in shareholder votes for items that the
+    enhanced voting power applies.]
+  - [corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf | changed
+    text in 6.4 Investability weightings] [was: However, a new company may be initially
+    included in the FTSE UK Index Series with a free float below the above parameters
+    (provided it is above 5%*) where the free float is expected to meet the minimum
+    requirements within 12 months of the company’s first day of trading (refer to Rules
+    5.1.2 and 5.1.3).] [now: For the purposes of index eligibility, the minimum
+    criteria are deemed to have been met as the free float rises to 16% on expiry of
+    the lock-ins (within 12 months from first day of trading).]
+  - [SOP-001 | 2.1 Free float] Index Operations confirms each constituent's calculated
+    free float meets the minimum required by the current FTSE UK Index Series Ground
+    Rules, Section 6.4.A, before the constituent is added to any Fenwick Street fund's
+    tracking basket.
 ----------------------------------------
 Approve this memo as actionable? [approved/rejected]: approved
 
@@ -119,7 +150,7 @@ memo, exactly the human-judgment escalation path this project exists for
 one who decides that, not the pipeline.
 
 ```
-index-copilot --document fast_entry_notice.txt --memo-prompt-variant v3_skeptical
+index-copilot --document corpus/demo_inputs/fast_entry_notice.txt --memo-prompt-variant v3_skeptical
 ```
 
 ```
@@ -148,7 +179,7 @@ deadline extraction correctly pulls the real effective date rather than
 letting the LLM estimate one.
 
 ```
-index-copilot --document quarterly_review_notice.txt
+index-copilot --document corpus/demo_inputs/quarterly_review_notice.txt
 ```
 
 ```
