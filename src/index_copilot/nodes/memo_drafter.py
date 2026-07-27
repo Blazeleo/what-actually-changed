@@ -14,6 +14,7 @@ runs first and its result is handed to the model as a given fact.
 from __future__ import annotations
 
 import logging
+import re
 
 from index_copilot.graph.state import GraphState, MemoDraft, SourceCitation
 from index_copilot.llm.client import LLMError, call_structured, is_configured
@@ -130,16 +131,47 @@ def _anchored_diff_citations(diff) -> list[SourceCitation]:
 def _dedupe_citations(citations: list[SourceCitation]) -> list[SourceCitation]:
     """The model is instructed to reuse the anchored diff citations verbatim
     rather than paraphrase them - which means they'd otherwise show up
-    twice: once anchored, once echoed back in the model's own output."""
-    seen: set[tuple[str, str, str]] = set()
+    twice: once anchored, once echoed back in the model's own output.
+
+    Exact-tuple matching was not enough. The 2026-07-27 quarterly-review run
+    printed SOP-002 section 1 twice - once as the model wrote the locator
+    ("1") and once as retrieval supplies it ("1. Purpose"), with the model's
+    quote a truncated prefix of the retrieved one. To a reviewer that reads as
+    two separate pieces of evidence for the same claim, which is exactly the
+    impression a citation list must not create.
+
+    So identity is (document, leading locator number, opening of the quote).
+    The longer quote wins, since the retrieved text is the complete one.
+    """
+    seen: dict[tuple[str, str, str], int] = {}
     deduped: list[SourceCitation] = []
     for c in citations:
-        key = (c["document"], c["locator"], c["quote"])
+        key = (c["document"], _locator_key(c["locator"]), _quote_key(c["quote"]))
         if key in seen:
+            existing = deduped[seen[key]]
+            if len(c["quote"]) > len(existing["quote"]):
+                deduped[seen[key]] = c
             continue
-        seen.add(key)
+        seen[key] = len(deduped)
         deduped.append(c)
     return deduped
+
+
+def _locator_key(locator: str) -> str:
+    """"1" and "1. Purpose" are the same section; "6.4" and "6.4 Investability
+    weightings" likewise. Compare on the leading section number when there is
+    one, and fall back to the whole string when there isn't (SOP locators like
+    "2.1 Free float" still carry their number; prose locators like "provider
+    document" have none and must stay distinct)."""
+    match = re.match(r"\s*(\d+(?:\.\d+)*)", locator or "")
+    return match.group(1) if match else (locator or "").strip().lower()
+
+
+def _quote_key(quote: str, chars: int = 60) -> str:
+    """Opening of the quote, normalised. A truncated citation is a prefix of
+    the full one, so comparing openings catches the pair that comparing whole
+    strings misses."""
+    return " ".join((quote or "").split())[:chars].lower()
 
 
 def _provider_fallback_citation(state: GraphState) -> SourceCitation | None:

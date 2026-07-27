@@ -1,0 +1,5 @@
+January 2024: Foreign Ownership Restrictions and Foreign Headroom Requirement
+FTSE Russell updated the rules - summary shown below.
+1. Previously, the first headroom adjustment was 10% and subsequent headroom adjustments were 5%. To expedite index treatment for impacted securities, the absolute adjustment has been increased to 10% for all adjustments (positive and negative), and not just the first negative adjustment.
+2. It was assumed that when a 5% negative adjustment is reversed, the foreign shareholding would increase by 5%. The requirement that a minimum 20% headroom is available post a positive headroom adjustment before a previous negative adjustment is reversed has been removed.
+All other components of the Headroom rule remain unchanged.

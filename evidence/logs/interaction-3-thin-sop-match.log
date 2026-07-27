@@ -1,0 +1,25 @@
+2026-07-27 20:05:11,788 INFO index_copilot.cli: Loading document: corpus/demo_inputs/fast_entry_notice.txt
+2026-07-27 20:05:11,796 INFO index_copilot.cli: Running graph
+2026-07-27 20:05:15,156 INFO httpx: HTTP Request: POST https://openai.vocareum.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-27 20:05:15,170 INFO index_copilot.llm: llm_call_ok node=applicability_screen variant=v1_direct model=gpt-4o-mini latency_ms=3159
+2026-07-27 20:05:16,765 INFO httpx: HTTP Request: POST https://openai.vocareum.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-07-27 20:05:16,805 INFO index_copilot.llm: embedding_call_ok model=text-embedding-3-small count=1 latency_ms=1317
+2026-07-27 20:05:20,211 INFO httpx: HTTP Request: POST https://openai.vocareum.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-27 20:05:20,216 INFO index_copilot.llm: llm_call_ok node=impact_mapper.relevance_gate variant=relevance_gate_v1 model=gpt-4o-mini latency_ms=3399
+2026-07-27 20:05:20,217 INFO index_copilot.nodes.impact_mapper: impact_mapper_gated query_chars=1125 candidates=3 governs=1 screened=2 distances=[0.7271, 0.8359, 0.8766] verdicts=['unrelated', 'governs', 'unrelated']
+2026-07-27 20:05:24,600 INFO httpx: HTTP Request: POST https://openai.vocareum.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-27 20:05:24,602 INFO index_copilot.llm: llm_call_ok node=memo_drafter variant=v3_skeptical model=gpt-4o-mini latency_ms=4375
+
+--- DRAFT MEMO (not yet actionable) ---
+The document outlines changes to the eligibility criteria for the FTSE UK Index Series, specifically affecting currency requirements and fast entry thresholds for funds tracked by Fenwick Street Fund Management. The matched funds include the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF. The deadline for these changes is set for March 2025, with the new criteria effective from the September 2025 Index Review. However, the impact mapping found no matching SOP that clearly covers these changes, and the applicability reasoning remains uncertain, requiring analyst judgment.
+
+Deadline (extracted, not estimated): March 2025: Fast Entry and Trading Currency (effective from the September 2025 Index Review) FTSE Russell announced the following.
+  - screened out: [SOP-001 | 2.1 Free float] unrelated - This section discusses the free float requirements for constituents, which is not related to the changes in currency requirements or fast entry thresholds.
+  - screened out: [Index Register — Fenwick Street Fund Management (fictional) | Notes for the applicability screen] unrelated - This section provides context about the applicability of ground rules changes but does not specifically address the changes in currency requirements or fast entry thresholds.
+
+Citations:
+  - [SOP-001 | 1. Purpose] Defines how Index Operations verifies, ahead of each quarterly and annual review, that constituents proposed for inclusion in a tracked index meet FTSE Russell's published eligibility screens, and how a mid-cycle change to those screens is actioned.
+----------------------------------------
+Approve this memo as actionable? [approved/rejected]: 2026-07-27 20:05:24,607 INFO index_copilot.cli: Final analyst decision: rejected
+
+Final state: analyst_decision = rejected

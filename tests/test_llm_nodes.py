@@ -10,6 +10,7 @@ from __future__ import annotations
 import index_copilot.nodes.applicability_screen as applicability_mod
 import index_copilot.nodes.memo_drafter as memo_mod
 import index_copilot.tools.feedback_log as feedback_log
+from index_copilot.graph.state import SourceCitation
 from index_copilot.llm.client import LLMError, LLMResult
 
 
@@ -247,3 +248,33 @@ def test_screened_out_candidates_reach_the_memo_prompt(monkeypatch):
     assert "borderline fit needs a human" in prompt
     assert "UNCERTAIN FIT" in prompt
     assert "NOT CONFIRMED AS COVERAGE" in prompt
+
+
+def test_dedupe_collapses_same_section_with_differing_locator_form():
+    """The 2026-07-27 quarterly-review run printed SOP-002 section 1 twice:
+    once as the model wrote the locator ("1") and once as retrieval supplies
+    it ("1. Purpose"), the model's quote a truncated prefix of the other.
+    Two entries read as two pieces of evidence for one claim."""
+    short = SourceCitation(document="SOP-002", locator="1", quote="Defines the operational steps Fenwick Street takes when FTSE Russell publishes quarterly review results.")
+    full = SourceCitation(document="SOP-002", locator="1. Purpose", quote="Defines the operational steps Fenwick Street takes when FTSE Russell publishes quarterly review results. This SOP is procedural only.")
+
+    result = memo_mod._dedupe_citations([short, full])
+
+    assert len(result) == 1
+    assert result[0]["quote"] == full["quote"], "the complete retrieved quote should win"
+
+
+def test_dedupe_keeps_genuinely_different_sections():
+    a = SourceCitation(document="SOP-001", locator="1. Purpose", quote="Defines how Index Operations verifies eligibility screens.")
+    b = SourceCitation(document="SOP-001", locator="2.1 Free float", quote="Index Operations confirms each constituent's calculated free float.")
+
+    assert len(memo_mod._dedupe_citations([a, b])) == 2
+
+
+def test_dedupe_keeps_distinct_unnumbered_locators():
+    """Prose locators carry no section number, so they must not all collapse
+    onto one another via the numeric fallback."""
+    a = SourceCitation(document="notice.txt", locator="provider document", quote="First distinct excerpt of the notice text.")
+    b = SourceCitation(document="notice.txt", locator="appendix", quote="Wholly different excerpt from elsewhere.")
+
+    assert len(memo_mod._dedupe_citations([a, b])) == 2

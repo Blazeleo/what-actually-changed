@@ -1,19 +1,21 @@
-2026-07-26 17:50:02,480 INFO index_copilot.cli: Loading document: corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf
-2026-07-26 17:50:03,382 INFO index_copilot.cli: Running graph
-2026-07-26 17:50:06,882 INFO httpx: HTTP Request: POST https://openai.vocareum.com/v1/chat/completions "HTTP/1.1 200 OK"
-2026-07-26 17:50:06,892 INFO index_copilot.llm: llm_call_ok node=applicability_screen variant=v1_direct model=gpt-4o-mini latency_ms=2882
-2026-07-26 17:50:08,615 INFO httpx: HTTP Request: POST https://openai.vocareum.com/v1/embeddings "HTTP/1.1 200 OK"
-2026-07-26 17:50:08,660 INFO index_copilot.llm: embedding_call_ok model=text-embedding-3-small count=1 latency_ms=1460
-2026-07-26 17:50:12,185 INFO httpx: HTTP Request: POST https://openai.vocareum.com/v1/chat/completions "HTTP/1.1 200 OK"
-2026-07-26 17:50:12,186 INFO index_copilot.llm: llm_call_ok node=impact_mapper.relevance_gate variant=relevance_gate_v1 model=gpt-4o-mini latency_ms=3512
-2026-07-26 17:50:12,186 INFO index_copilot.nodes.impact_mapper: impact_mapper_gated query_chars=1009 candidates=3 governs=1 screened=2 distances=[0.5268, 0.8124, 0.9333] verdicts=['governs', 'unrelated', 'unrelated']
-2026-07-26 17:50:28,978 INFO httpx: HTTP Request: POST https://openai.vocareum.com/v1/chat/completions "HTTP/1.1 200 OK"
-2026-07-26 17:50:28,981 INFO index_copilot.llm: llm_call_ok node=memo_drafter variant=v2_structured model=gpt-4o-mini latency_ms=16767
+2026-07-27 20:04:42,425 INFO index_copilot.cli: Loading document: corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf
+2026-07-27 20:04:43,354 INFO index_copilot.cli: Running graph
+2026-07-27 20:04:48,298 INFO httpx: HTTP Request: POST https://openai.vocareum.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-27 20:04:48,310 INFO index_copilot.llm: llm_call_ok node=applicability_screen variant=v1_direct model=gpt-4o-mini latency_ms=4185
+2026-07-27 20:04:50,178 INFO httpx: HTTP Request: POST https://openai.vocareum.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-07-27 20:04:50,235 INFO index_copilot.llm: embedding_call_ok model=text-embedding-3-small count=1 latency_ms=1500
+2026-07-27 20:04:53,487 INFO httpx: HTTP Request: POST https://openai.vocareum.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-27 20:04:53,488 INFO index_copilot.llm: llm_call_ok node=impact_mapper.relevance_gate variant=relevance_gate_v1 model=gpt-4o-mini latency_ms=3241
+2026-07-27 20:04:53,489 INFO index_copilot.nodes.impact_mapper: impact_mapper_gated query_chars=1009 candidates=3 governs=1 screened=2 distances=[0.5269, 0.8124, 0.9333] verdicts=['governs', 'unrelated', 'unrelated']
+2026-07-27 20:05:07,555 INFO httpx: HTTP Request: POST https://openai.vocareum.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-27 20:05:07,561 INFO index_copilot.llm: llm_call_ok node=memo_drafter variant=v2_structured model=gpt-4o-mini latency_ms=14036
 
 --- DRAFT MEMO (not yet actionable) ---
-What changed: The FTSE UK Index Series ground rules have been updated, including changes to free float requirements and voting rights for index eligibility. Why it matters operationally: These changes will affect how constituents are evaluated for inclusion in the Fenwick Street funds, specifically regarding free float and voting rights criteria. What's affected: The updates apply to all three funds in the register: Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF.
+What changed: The FTSE UK Index Series ground rules have been updated, notably altering free float requirements and voting rights for index eligibility. Why it matters operationally: These changes impact the criteria for including securities in the indices tracked by Fenwick Street Fund Management, which could affect the constituents of the funds. What's affected: The changes apply to all three funds in the register: Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF.
 
 Deadline: no change-specific date stated in this document.
+  - screened out: [Index Register — Fenwick Street Fund Management (fictional) | Notes for the applicability screen] unrelated - This section discusses the applicability of ground rules changes to the funds but does not cover the specific free float thresholds that were changed.
+  - screened out: [SOP-002 | intro] unrelated - This section provides general information about the ownership and applicability of the SOP but does not address the specific changes to free float requirements.
 
 Citations:
   - [corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf | changed text in 6.4 Investability weightings] … UK Index Series, a security must have a minimum free float of [was: 10% if the issuing company is UK incorporated and a minimum free float of 25% if it is non-UK incorporated.] [now: 10%.]
@@ -24,6 +26,6 @@ Citations:
   - [corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf | changed text in 8.4 Fast entry] [was: 8.4.7 At the subsequent annual review, securities added to the FTSE 100] [now: 8.4.8 At the subsequent annual review, securities added to the FTSE 100 or FTSE 250] as fast entrants will have their liquidity assessed on a pro-rata basis.
   - [SOP-001 | 2.1 Free float] Index Operations confirms each constituent's calculated free float meets the minimum required by the current FTSE UK Index Series Ground Rules, Section 6.4.A, before the constituent is added to any Fenwick Street fund's tracking basket.
 ----------------------------------------
-Approve this memo as actionable? [approved/rejected]: 2026-07-26 17:50:28,990 INFO index_copilot.cli: Final analyst decision: approved
+Approve this memo as actionable? [approved/rejected]: 2026-07-27 20:05:07,572 INFO index_copilot.cli: Final analyst decision: approved
 
 Final state: analyst_decision = approved

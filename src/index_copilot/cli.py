@@ -67,16 +67,46 @@ def main() -> None:
     if "__interrupt__" in result:
         interrupt_payload = result["__interrupt__"][0].value
         memo = interrupt_payload["memo"]
+        applies = bool((result.get("applicability_result") or {}).get("applies"))
+        impact = result.get("impact_result") or {}
+
         print("\n--- DRAFT MEMO (not yet actionable) ---")
         print(memo["summary"])
-        if memo.get("deadline"):
-            print(f"\nDeadline (extracted, not estimated): {memo['deadline']}")
-        else:
-            # Say it rather than omitting the line. Scenario 1 requires
-            # explaining uncertainty instead of guessing, and a rules document
-            # legitimately states no change-specific date (docs/01) - silence
-            # reads as "not checked" rather than "checked, none there".
-            print("\nDeadline: no change-specific date stated in this document.")
+        # Only meaningful when the document applies. On a declined document
+        # there is no change to date, so the line is noise rather than candour.
+        if applies:
+            if memo.get("deadline"):
+                print(f"\nDeadline (extracted, not estimated): {memo['deadline']}")
+            else:
+                # Say it rather than omitting the line. Scenario 1 requires
+                # explaining uncertainty instead of guessing, and a rules
+                # document legitimately states no change-specific date
+                # (docs/01) - silence reads as "not checked" rather than
+                # "checked, none there".
+                print("\nDeadline: no change-specific date stated in this document.")
+
+        # The coverage gap is the whole point of the relevance-gate interaction
+        # and was previously invisible in CLI output - a reader of the log saw
+        # a memo citing only the provider document, with no indication that
+        # candidate SOPs had been retrieved and deliberately rejected.
+        screened = impact.get("screened_out") or []
+        if applies and impact.get("gap_found"):
+            print(
+                "\nCoverage gap: no internal SOP governs this change. "
+                "Escalate rather than action."
+            )
+        elif applies and screened:
+            # Without a header these lines dangle under the deadline and read
+            # as though something had gone wrong, rather than as the gate
+            # doing its job on candidates that were correctly not cited.
+            print("\nConsidered and not cited (relevance gate):")
+        if applies:
+            for candidate in screened:
+                print(
+                    f"  - [{candidate['document']} | {candidate['locator']}]"
+                    f" {candidate['verdict']} - {candidate['reason']}"
+                )
+
         if memo.get("citations"):
             print("\nCitations:")
             for c in memo["citations"]:

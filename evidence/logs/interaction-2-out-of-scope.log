@@ -1,0 +1,11 @@
+2026-07-27 20:05:08,277 INFO index_copilot.cli: Loading document: corpus/provider_docs/ftse-china-a50-ground-rule-update-2019-02-22.pdf
+2026-07-27 20:05:08,295 INFO index_copilot.cli: Running graph
+2026-07-27 20:05:11,233 INFO httpx: HTTP Request: POST https://openai.vocareum.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-07-27 20:05:11,270 INFO index_copilot.llm: llm_call_ok node=applicability_screen variant=v1_direct model=gpt-4o-mini latency_ms=2735
+
+--- DRAFT MEMO (not yet actionable) ---
+Document reviewed: does not apply to any tracked index. No action needed.
+----------------------------------------
+Approve this memo as actionable? [approved/rejected]: 2026-07-27 20:05:11,273 INFO index_copilot.cli: Final analyst decision: approved
+
+Final state: analyst_decision = approved
