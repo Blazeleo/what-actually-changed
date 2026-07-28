@@ -327,6 +327,57 @@ const VERDICT_LABEL = {
   unscreened: "not assessed — relevance gate error",
 };
 
+// The v2_structured prompt asks for one string containing three labelled
+// parts. As a single paragraph the three answers run together and the reader
+// has to find the boundaries themselves, so split them into their own rows.
+//
+// Only v2_structured produces these labels - v1_concise and v3_skeptical
+// return free prose - so an unlabelled summary must render exactly as before
+// rather than being forced into a shape it does not have.
+const SUMMARY_PARTS = [
+  ["What changed", /what changed:/i],
+  ["Why it matters", /why it matters(?: operationally)?:/i],
+  ["What's affected", /what'?s affected:/i],
+];
+
+function splitSummary(summary) {
+  const text = (summary || "").trim();
+  if (!text) return null;
+
+  const found = SUMMARY_PARTS
+    .map(([label, pattern]) => {
+      const m = pattern.exec(text);
+      return m ? { label, start: m.index, bodyStart: m.index + m[0].length } : null;
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.start - b.start);
+
+  // One label alone is more likely a coincidence in free prose than a
+  // structured summary; require at least two before restructuring.
+  if (found.length < 2) return null;
+
+  return found.map((part, i) => ({
+    label: part.label,
+    body: text.slice(part.bodyStart, found[i + 1]?.start ?? text.length).trim(),
+  })).filter((p) => p.body);
+}
+
+function MemoSummary({ summary }) {
+  const parts = splitSummary(summary);
+  if (!parts) return <p className="memo-summary">{summary}</p>;
+
+  return (
+    <div className="memo-brief">
+      {parts.map(({ label, body }) => (
+        <div className="memo-brief__row" key={label}>
+          <span className="memo-brief__label">{label}</span>
+          <p className="memo-brief__body">{body}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function MemoView({ memo, impact, applicability, diff }) {
   if (!memo) return null;
 
@@ -342,7 +393,7 @@ export default function MemoView({ memo, impact, applicability, diff }) {
 
       <ImpactFigures applicability={applicability} diff={diff} impact={impact} />
 
-      <p className="memo-summary">{memo.summary}</p>
+      <MemoSummary summary={memo.summary} />
 
       {/* Absence is stated, not implied by a missing block: a rules document
           legitimately carries no change-specific date, and an empty space
