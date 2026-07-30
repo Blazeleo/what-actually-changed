@@ -34,6 +34,9 @@ class RunRecord:
     memo: dict[str, Any] | None = None
     final_state: dict[str, Any] | None = None
     created_at: float = field(default_factory=time.time)
+    # When the analyst actually signed off. created_at is when the run started,
+    # which is not the question a reviewer coming back next quarter is asking.
+    decided_at: float | None = None
 
 
 class RunStore:
@@ -66,6 +69,7 @@ class RunStore:
                 return None
             record.status = "completed"
             record.final_state = final_state
+            record.decided_at = time.time()
         self._persist(record)
         return record
 
@@ -74,6 +78,7 @@ class RunStore:
         entry = {
             "run_id": record.run_id,
             "created_at": record.created_at,
+            "decided_at": record.decided_at,
             "document_label": record.document_label,
             "prior_document_label": record.prior_document_label,
             "applicability_variant": record.applicability_variant,

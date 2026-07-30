@@ -1239,7 +1239,8 @@ def _summary(changes: list[DiffChange], shown: list[DiffChange]) -> str:
     material = [c for c in shown if c["severity"] == "material"]
     if material:
         sentence += " Most material: " + "; ".join(
-            f"{c['section'] or 'unlocated'} - {c['severity_reason']}" for c in material[:3]
+            f"{c['section'] or 'section not identified'} - {c['severity_reason']}"
+            for c in material[:3]
         ) + "."
     return sentence
 

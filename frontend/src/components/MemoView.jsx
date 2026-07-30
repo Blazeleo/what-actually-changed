@@ -168,7 +168,9 @@ function ChangeRow({ change }) {
   return (
     <li className={`change-row change-row--${change.severity}`}>
       <div className="change-row__head">
-        <span className="change-section">{change.section || "unlocated"}</span>
+        {/* "unlocated" is an internal placeholder, not something a reader can
+            act on -- say what it means instead. */}
+        <span className="change-section">{change.section || "section not identified"}</span>
         <span className="change-kind">{KIND_LABEL[change.kind] || change.kind}</span>
         {change.region !== "body" && <span className="change-region">{change.region}</span>}
         <span className={`change-severity change-severity--${change.severity}`}>
@@ -215,7 +217,20 @@ function ThemeGroup({ theme, changes }) {
 
 function ChangeLedger({ diff }) {
   const changes = diff?.changes || [];
-  if (changes.length === 0) return null;
+
+  // With no changes this used to render nothing at all, so History showed a
+  // blank space where the ledger belongs and no way to tell "nothing changed"
+  // from "never diffed". The watcher already writes the reason -- say it,
+  // verbatim rather than reworded, so this can't drift from what it reports.
+  if (changes.length === 0) {
+    if (!diff?.summary) return null;
+    return (
+      <div className="change-ledger">
+        <div className="citation-group__title">What changed</div>
+        <p className="change-ledger__none">{diff.summary}</p>
+      </div>
+    );
+  }
 
   const totals = diff.totals || {};
   const themes = [];

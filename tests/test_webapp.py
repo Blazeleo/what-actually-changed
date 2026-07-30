@@ -7,6 +7,7 @@ document preview) rather than re-asserted here.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -123,9 +124,46 @@ def test_full_run_flow_reaches_interrupt_and_persists_history(monkeypatch, tmp_p
     assert history[0]["run_id"] == run_id
     assert history[0]["decision"] == "approved"
 
+    # created_at is when the run started; a reviewer coming back next quarter
+    # is asking when it was signed off, which is a different moment.
+    assert history[0]["decided_at"] is not None
+    assert history[0]["decided_at"] >= history[0]["created_at"]
+
     detail_resp = client.get(f"/api/runs/{run_id}")
     assert detail_resp.status_code == 200
     assert detail_resp.json()["run_id"] == run_id
+
+
+def test_history_entries_predating_decision_times_still_load(monkeypatch, tmp_path):
+    """decided_at was added after runs had already been persisted without it.
+    Old rows must keep loading rather than 500-ing the whole History page."""
+    history_path = tmp_path / "history.jsonl"
+    history_path.write_text(
+        json.dumps(
+            {
+                "run_id": "legacy-run",
+                "created_at": 1_700_000_000.0,
+                "document_label": "old-notice.pdf",
+                "prior_document_label": None,
+                "applicability_variant": None,
+                "memo_variant": None,
+                "applicability_result": {"applies": True, "confidence": "high", "reasoning": "…"},
+                "impact_result": None,
+                "diff_result": None,
+                "memo": None,
+                "decision": "approved",
+            }
+        )
+        + "\n"
+    )
+    monkeypatch.setattr(run_store_mod, "HISTORY_PATH", history_path)
+
+    response = client.get("/api/runs")
+
+    assert response.status_code == 200
+    legacy = [r for r in response.json() if r["run_id"] == "legacy-run"]
+    assert len(legacy) == 1
+    assert legacy[0].get("decided_at") is None
 
 
 def test_create_run_on_corrupted_pdf_returns_clean_422():

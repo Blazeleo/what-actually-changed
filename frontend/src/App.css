@@ -487,6 +487,15 @@ main {
 .change-ledger {
   margin: 4px 0 20px;
 }
+/* Stated absence, not an alarm -- muted, matching the deadline block's
+   treatment of "checked, nothing there". */
+.change-ledger__none {
+  margin: 6px 0 0;
+  padding: 8px 0 8px 14px;
+  border-left: 3px solid var(--border);
+  font-size: 13px;
+  color: var(--text);
+}
 
 .severity-bar {
   display: flex;

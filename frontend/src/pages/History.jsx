@@ -6,6 +6,20 @@ function formatTime(unixSeconds) {
   return new Date(unixSeconds * 1000).toLocaleString();
 }
 
+// Same wording as the run form's picker, so a returning analyst sees the name
+// they chose rather than the internal variant id.
+const MEMO_STYLE_LABEL = {
+  v2_structured: "Standard",
+  v3_skeptical: "Cautious",
+};
+
+// Runs recorded before decision times were captured have no decided_at, so the
+// second half is rendered only when it exists rather than showing a bogus date.
+function decidedSuffix(run) {
+  if (!run.decided_at) return null;
+  return ` · decided ${formatTime(run.decided_at)}`;
+}
+
 function impactBadge(run) {
   if (!run.applicability_result?.applies) return <span className="badge badge--no">n/a</span>;
   if (run.impact_result?.gap_found) return <span className="badge badge--gap">gap</span>;
@@ -38,8 +52,9 @@ export default function History() {
           {loadError}
           <br />
           <span className="muted">
-            Start it with: <code>uvicorn index_copilot.webapp.app:app --port 8000</code>, then reload
-            this page.
+            The backend isn't running. Start it, then reload this page.
+            <br />
+            <code>uvicorn index_copilot.webapp.app:app --port 8000</code>
           </span>
         </div>
       )}
@@ -85,18 +100,28 @@ export default function History() {
                         <div className="history-detail__reasoning">
                           <strong>Applicability reasoning:</strong>{" "}
                           {run.applicability_result?.reasoning || "—"}
+                          {run.applicability_result?.confidence && (
+                            <>
+                              {" "}
+                              <span className="muted">
+                                ({run.applicability_result.confidence} confidence)
+                              </span>
+                            </>
+                          )}
                           {run.prior_document_label && (
                             <>
                               <br />
                               <strong>Diffed against:</strong> {run.prior_document_label}
                             </>
                           )}
-                          {(run.applicability_variant || run.memo_variant) && (
+                          <br />
+                          <strong>Run:</strong> {formatTime(run.created_at)}
+                          {decidedSuffix(run)}
+                          {run.memo_variant && (
                             <>
                               <br />
-                              <strong>Prompt variants:</strong>{" "}
-                              {run.applicability_variant || "default"} /{" "}
-                              {run.memo_variant || "default"}
+                              <strong>Memo style:</strong>{" "}
+                              {MEMO_STYLE_LABEL[run.memo_variant] || run.memo_variant}
                             </>
                           )}
                         </div>
