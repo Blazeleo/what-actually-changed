@@ -22,9 +22,24 @@ async function request(path, options) {
     throw new Error(unreachableMessage(`proxy got HTTP ${res.status} from the backend`));
   }
   if (!res.ok) {
-    throw new Error(`${path} returned ${res.status}`);
+    // The backend writes real explanations into FastAPI's `detail` ("Could not
+    // read <file> - it may be corrupted..."). Substituting the path and status
+    // code threw all of them away and handed the analyst something only a
+    // developer could act on.
+    throw new Error(await errorDetail(res));
   }
   return res.json();
+}
+
+async function errorDetail(res) {
+  try {
+    const body = await res.json();
+    const detail = typeof body?.detail === "string" ? body.detail.trim() : "";
+    if (detail) return detail;
+  } catch {
+    // Not JSON, or an empty body - fall through to the generic message.
+  }
+  return `The server couldn't complete that request (HTTP ${res.status}).`;
 }
 
 function getJSON(path) {

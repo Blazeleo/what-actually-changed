@@ -35,9 +35,11 @@ def _not_applicable_memo() -> MemoDraft:
 
 
 def _template_summary(applicability, impact, diff) -> str:
+    # No repo paths in analyst-facing text. The docs/01 reference belonged in a
+    # code comment, not in the memo a reviewer reads.
     gap_note = (
         " No existing internal SOP was matched to this change - this is "
-        "itself a finding, not a missing feature (see docs/01-problem-framing.md)."
+        "itself a finding, not a gap in the tool."
         if impact and impact["gap_found"]
         else ""
     )

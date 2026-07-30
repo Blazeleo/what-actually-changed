@@ -38,11 +38,17 @@ export default function App() {
         </nav>
       </header>
 
+      {/* Lead with what it means for the results; the key/env detail is a fix
+          instruction, not the finding. */}
       {llmConfigured === false && (
         <div className="banner banner--neutral llm-config-banner">
-          No <code>OPENAI_API_KEY</code> configured on the backend — applicability, impact
-          mapping, and memo drafting are all running on deterministic keyword/stub fallbacks, not
-          real analysis. Set it in <code>.env</code> and restart the backend.
+          No language model is configured, so applicability, impact mapping and memo drafting
+          are falling back to simple keyword rules instead of real analysis. Treat anything
+          produced here as a smoke test, not a review.
+          <br />
+          <span className="muted">
+            Set <code>OPENAI_API_KEY</code> in <code>.env</code> and restart the backend.
+          </span>
         </div>
       )}
 

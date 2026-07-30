@@ -94,7 +94,12 @@ def _safe_resolve(relative_path: str) -> Path:
     untrusted input regardless of "it's just running on my laptop"."""
     candidate = (ROOT / relative_path).resolve()
     if not candidate.is_relative_to(CORPUS_DIR) or not candidate.is_file():
-        raise HTTPException(404, "Not found")
+        # Now that the frontend surfaces `detail` verbatim, "Not found" on its
+        # own tells the reader nothing about what was not found. Names the file
+        # without confirming whether an out-of-corpus path exists on disk.
+        raise HTTPException(
+            404, f"No document named {Path(relative_path).name} in the corpus."
+        )
     return candidate
 
 

@@ -12,9 +12,11 @@ const NODE_ORDER = ["watcher", "applicability_screen", "impact_mapper", "memo_dr
 // so surfacing them as a live choice would just invite picking a
 // known-worse option. They're still reachable via the CLI/eval script for
 // anyone doing prompt comparison work.
+// Labels describe what the analyst gets, not the internal variant id. The ids
+// still travel in `value` and are what the CLI and eval script take.
 const MEMO_VARIANTS = [
-  { value: "", label: "Default (v2_structured) - three-part structured summary" },
-  { value: "v3_skeptical", label: "Skeptical (v3_skeptical) - hedges instead of resolving uncertainty" },
+  { value: "", label: "Standard — three-part summary" },
+  { value: "v3_skeptical", label: "Cautious — flags uncertainty instead of resolving it" },
 ];
 
 // SOURCES.md is the paper-trail log, not a provider notice to analyze.
@@ -87,7 +89,9 @@ export default function NewRun() {
           setBusy(false);
         },
         onError: () => {
-          setError("Stream connection error - see server logs.");
+          // The run itself may well have survived losing the stream; tell the
+          // analyst what to do rather than pointing at logs they can't see.
+          setError("Lost connection to this run. It may still be finishing — reload to check.");
           setBusy(false);
         },
       });

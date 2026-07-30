@@ -62,8 +62,9 @@ export default function Documents() {
           {loadError}
           <br />
           <span className="muted">
-            Start it with: <code>uvicorn index_copilot.webapp.app:app --port 8000</code>, then reload
-            this page.
+            The backend isn't running. Start it, then reload this page.
+            <br />
+            <code>uvicorn index_copilot.webapp.app:app --port 8000</code>
           </span>
         </div>
       )}
