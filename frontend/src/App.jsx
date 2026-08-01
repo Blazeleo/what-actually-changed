@@ -1,9 +1,15 @@
 import { useEffect, useState } from "react";
 import { NavLink, Route, Routes } from "react-router-dom";
-import NewRun from "./pages/NewRun.jsx";
+import Overview from "./pages/run/Overview.jsx";
+import Changes from "./pages/run/Changes.jsx";
+import Applicability from "./pages/run/Applicability.jsx";
+import Impact from "./pages/run/Impact.jsx";
+import Memo from "./pages/run/Memo.jsx";
 import Retrieval from "./pages/Retrieval.jsx";
 import Documents from "./pages/Documents.jsx";
 import History from "./pages/History.jsx";
+import RunLayout from "./components/RunLayout.jsx";
+import { RunProvider } from "./runContext.jsx";
 import { getConfig } from "./api.js";
 import "./App.css";
 
@@ -30,11 +36,12 @@ export default function App() {
         </div>
         <nav className="app-nav">
           <NavLink to="/" end>
-            New Run
+            Overview
           </NavLink>
-          <NavLink to="/retrieval">Retrieval</NavLink>
+          <NavLink to="/run/changes">Run</NavLink>
           <NavLink to="/documents">Documents</NavLink>
           <NavLink to="/history">History</NavLink>
+          <NavLink to="/retrieval">Retrieval</NavLink>
         </nav>
       </header>
 
@@ -53,12 +60,46 @@ export default function App() {
       )}
 
       <main>
-        <Routes>
-          <Route path="/" element={<NewRun />} />
-          <Route path="/retrieval" element={<Retrieval />} />
-          <Route path="/documents" element={<Documents />} />
-          <Route path="/history" element={<History />} />
-        </Routes>
+        <RunProvider>
+          <Routes>
+            <Route path="/" element={<Overview />} />
+            <Route
+              path="/run/changes"
+              element={
+                <RunLayout>
+                  <Changes />
+                </RunLayout>
+              }
+            />
+            <Route
+              path="/run/applicability"
+              element={
+                <RunLayout>
+                  <Applicability />
+                </RunLayout>
+              }
+            />
+            <Route
+              path="/run/impact"
+              element={
+                <RunLayout>
+                  <Impact />
+                </RunLayout>
+              }
+            />
+            <Route
+              path="/run/memo"
+              element={
+                <RunLayout>
+                  <Memo />
+                </RunLayout>
+              }
+            />
+            <Route path="/retrieval" element={<Retrieval />} />
+            <Route path="/documents" element={<Documents />} />
+            <Route path="/history" element={<History />} />
+          </Routes>
+        </RunProvider>
       </main>
       <footer className="app-footer">
         Built entirely on publicly available documents. Not affiliated with, endorsed by, or

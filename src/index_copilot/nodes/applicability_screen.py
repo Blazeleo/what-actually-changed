@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import logging
 
-from index_copilot.graph.state import ApplicabilityResult, GraphState
+from index_copilot.graph.state import ApplicabilityResult, FundScreening, GraphState, SourceCitation
 from index_copilot.llm.client import LLMError, call_structured, is_configured
 from index_copilot.prompts.applicability import DEFAULT_VARIANT, VARIANTS
 from index_copilot.tools.feedback_log import relevant_past_decisions
@@ -32,6 +32,22 @@ FUND_BY_INDEX = {
     "FTSE All-Share": "Fenwick FTSE All-Share UCITS ETF",
 }
 KNOWN_FUNDS = set(FUND_BY_INDEX.values())
+INDEX_BY_FUND = {fund: idx for idx, fund in FUND_BY_INDEX.items()}
+
+
+def _stub_fund_screening(matched_funds: list[str]) -> list[FundScreening]:
+    matched = set(matched_funds)
+    return [
+        FundScreening(
+            fund=fund,
+            in_scope=fund in matched,
+            reason=(
+                f"Keyword-match fallback: tracks {INDEX_BY_FUND[fund]}, "
+                + ("named in the document text." if fund in matched else "not named in the document text.")
+            ),
+        )
+        for fund in sorted(KNOWN_FUNDS)
+    ]
 
 
 def _stub_screen(document_text: str) -> ApplicabilityResult:
@@ -47,6 +63,8 @@ def _stub_screen(document_text: str) -> ApplicabilityResult:
                 "were found in the document text."
             ),
             matched_funds=[],
+            scope_quote=None,
+            fund_screening=_stub_fund_screening([]),
             error=None,
         )
 
@@ -63,6 +81,8 @@ def _stub_screen(document_text: str) -> ApplicabilityResult:
             "'low' - this is not the real scope-reasoning path."
         ),
         matched_funds=matched_funds,
+        scope_quote=None,
+        fund_screening=_stub_fund_screening(matched_funds),
         error=None,
     )
 
@@ -108,6 +128,36 @@ def applicability_screen(state: GraphState) -> GraphState:
         if confidence not in ("low", "medium", "high"):
             confidence = "low"
 
+        quote_text = str(data.get("scope_quote", "") or "").strip()
+        scope_quote = (
+            SourceCitation(document=state.get("document_path", ""), locator="stated scope", quote=quote_text)
+            if quote_text
+            else None
+        )
+
+        # Never trust the model's fund names or in_scope bit blindly: only
+        # known register funds are kept, and any fund it omitted is filled
+        # in from matched_funds rather than silently dropped from the view.
+        raw_screening = {
+            str(item.get("fund")): item
+            for item in data.get("fund_screening", []) or []
+            if isinstance(item, dict) and item.get("fund") in KNOWN_FUNDS
+        }
+        fund_screening = [
+            FundScreening(
+                fund=fund,
+                in_scope=bool(raw_screening[fund].get("in_scope", fund in matched_funds))
+                if fund in raw_screening
+                else fund in matched_funds,
+                reason=(
+                    str(raw_screening[fund].get("reason", "")).strip()
+                    if fund in raw_screening
+                    else "(the model did not return a per-fund verdict for this fund)"
+                ),
+            )
+            for fund in sorted(KNOWN_FUNDS)
+        ]
+
         return {
             **state,
             "applicability_result": ApplicabilityResult(
@@ -115,6 +165,8 @@ def applicability_screen(state: GraphState) -> GraphState:
                 confidence=confidence,
                 reasoning=str(data.get("reasoning", "")),
                 matched_funds=matched_funds,
+                scope_quote=scope_quote,
+                fund_screening=fund_screening,
                 error=None,
             ),
         }
@@ -131,6 +183,8 @@ def applicability_screen(state: GraphState) -> GraphState:
                     "been determined to be inapplicable."
                 ),
                 matched_funds=[],
+                scope_quote=None,
+                fund_screening=[],
                 error=str(exc),
             ),
         }

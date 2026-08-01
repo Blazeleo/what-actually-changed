@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { documentRawUrl, getDocumentText, listDocuments } from "../api.js";
+import { documentRawUrl, getDocumentText, getRegister, listDocuments } from "../api.js";
 
 function DocList({ title, docs, selected, onSelect }) {
   if (docs.length === 0) return null;
@@ -23,8 +23,44 @@ function DocList({ title, docs, selected, onSelect }) {
   );
 }
 
+function RegisterTable({ funds }) {
+  if (!funds?.length) return null;
+  return (
+    <>
+      <h2>Index register</h2>
+      <p className="page-intro">
+        The firm's tracked funds — the source of truth the applicability screen checks a
+        provider notice's stated scope against.
+      </p>
+      <table className="register-table">
+        <thead>
+          <tr>
+            <th>Fund</th>
+            <th>Tracked index</th>
+            <th>ISIN</th>
+            <th>AUM</th>
+            <th>Inception</th>
+          </tr>
+        </thead>
+        <tbody>
+          {funds.map((f) => (
+            <tr key={f.fund}>
+              <td>{f.fund}</td>
+              <td>{f.index}</td>
+              <td>{f.isin}</td>
+              <td>{f.aum}</td>
+              <td>{f.inception}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  );
+}
+
 export default function Documents() {
   const [documents, setDocuments] = useState({ provider_docs: [], internal_ops: [] });
+  const [register, setRegister] = useState([]);
   const [loadError, setLoadError] = useState(null);
   const [selectedDoc, setSelectedDoc] = useState(null);
   const [textContent, setTextContent] = useState(null);
@@ -34,6 +70,9 @@ export default function Documents() {
     listDocuments()
       .then(setDocuments)
       .catch((err) => setLoadError(String(err)));
+    getRegister()
+      .then((r) => setRegister(r.funds))
+      .catch(() => {});
   }, []);
 
   async function handleSelect(doc) {
@@ -56,6 +95,8 @@ export default function Documents() {
   return (
     <div className="page page--documents">
       <h1>Documents</h1>
+
+      <RegisterTable funds={register} />
 
       {loadError && (
         <div className="banner banner--error">

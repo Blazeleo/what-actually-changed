@@ -69,16 +69,22 @@ from index_copilot.tools.vector_store import RetrievedChunk, retrieve
 logger = logging.getLogger("index_copilot.nodes.impact_mapper")
 
 TOP_K = 3
-# How much of each candidate SOP section to show the gate. The internal
-# SOPs are chunked per heading (~700 chars per subsection), so this shows
-# the whole section - crucially, the part that enumerates what the section
-# actually covers, which is what lets the gate tell "this section screens
-# free float" from "this change is about something free-float-adjacent but
-# different".
-_CANDIDATE_CHARS = 800
+# How much of each candidate SOP section to show the gate. The internal SOPs
+# are chunked per heading; a section like "2.1 Free float" runs ~900 chars
+# because it holds both what it covers and the numbered procedure to follow
+# when the rule changes. Show the whole thing so the gate judges on the full
+# section, and so the governing section's own action steps reach the memo
+# drafter (see _QUOTE_CHARS).
+_CANDIDATE_CHARS = 1200
 
-# How much of a governing SOP section to quote back to the analyst.
-_QUOTE_CHARS = 400
+# How much of a governing SOP section to quote back to the analyst. Sized to
+# hold a full short SOP section rather than clip it to the opening sentence:
+# the whole point of citing a governing SOP is its *procedure* - "2.1 Free
+# float"'s "If FTSE Russell changes this threshold, Index Operations must:
+# 1... 2... 3... 4..." - and clipping at 400 chars dropped exactly those
+# steps, leaving the memo with a bland "confirms free float" line and nothing
+# to act on.
+_QUOTE_CHARS = 1200
 
 # The internal SOPs are authored in Markdown, so emphasis markers are literal
 # in the retrieved text. Quoting them raw put "**before**" in front of a

@@ -10,7 +10,11 @@ Both variants must return a single JSON object matching this shape:
   "applies": bool,
   "confidence": "low" | "medium" | "high",
   "reasoning": str,
-  "matched_funds": [str, ...]   # subset of the fund names in the register
+  "matched_funds": [str, ...],  # subset of the fund names in the register
+  "scope_quote": str,           # the document's own scope-defining sentence, verbatim
+  "fund_screening": [           # every fund in the register, not just matches
+    {"fund": str, "in_scope": bool, "reason": str}, ...
+  ]
 }
 """
 
@@ -18,7 +22,9 @@ from __future__ import annotations
 
 RESPONSE_SHAPE = (
     '{"applies": bool, "confidence": "low"|"medium"|"high", '
-    '"reasoning": str, "matched_funds": [str, ...]}'
+    '"reasoning": str, "matched_funds": [str, ...], '
+    '"scope_quote": str, '
+    '"fund_screening": [{"fund": str, "in_scope": bool, "reason": str}, ...]}'
 )
 
 _BASE_SYSTEM = (
@@ -41,8 +47,15 @@ _BASE_SYSTEM = (
     "Index Series and FTSE Global Equity Index Series still applies "
     "wherever it changes an outcome for the FTSE UK Index Series side). Do "
     "not mark a document out of scope just because a non-tracked series is "
-    "mentioned alongside a tracked one. Respond with exactly one JSON "
-    f"object, no prose outside it: {RESPONSE_SHAPE}"
+    "mentioned alongside a tracked one. In addition to the overall verdict, "
+    "quote the single sentence in the document that states its own scope "
+    "verbatim as 'scope_quote' (empty string if the document never states "
+    "one plainly), and give a per-fund verdict in 'fund_screening' for "
+    "EVERY fund named in the register (not only the ones you matched) - "
+    "each entry a one-line reason grounded in that fund's tracked index vs "
+    "the document's stated scope, e.g. why a fund tracking a benchmark "
+    "outside the named series is out of scope. Respond with exactly one "
+    f"JSON object, no prose outside it: {RESPONSE_SHAPE}"
 )
 
 VARIANTS: dict[str, dict[str, str]] = {

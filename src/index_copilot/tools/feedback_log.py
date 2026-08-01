@@ -41,7 +41,11 @@ def record_decision(
     LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
     entry = {
         "timestamp": time.time(),
-        "document_excerpt": document_text[:800],
+        # Whitespace-collapsed so the stored excerpt is readable text rather
+        # than a wall of PDF-extraction "\n \n" noise. Length kept (not
+        # shortened) because relevant_past_decisions matches on this
+        # excerpt's content words - trimming it would cost recall signal.
+        "document_excerpt": " ".join(document_text.split())[:800],
         "applicability_reasoning": applicability_reasoning,
         "matched_funds": matched_funds,
         "memo_summary": memo_summary,

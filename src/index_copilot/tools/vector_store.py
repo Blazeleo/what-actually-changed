@@ -44,6 +44,24 @@ _EXCLUDED_LOCATORS = {"Validation note"}
 
 _HEADING_RE = re.compile(r"^(#{1,3})\s+(.*)$")
 
+# A document heading like "SOP-001: Constituent Eligibility Screening" carries
+# both an internal code and a human-readable title. An analyst reading a
+# citation thinks in the title, not the code, so the label is shown
+# title-first with the code kept in parentheses: "Constituent Eligibility
+# Screening (SOP-001)". The code is retained (not dropped) so anything keyed
+# on it still resolves - the eval scores SOP matches with `"SOP-001" in
+# document`, and an audit trail wants the canonical id too. Headings with no
+# code prefix (the index register, the glossary) are used verbatim.
+_DOC_CODE_RE = re.compile(r"^([A-Z]{2,}-?\d+)\s*:\s*(.+)$")
+
+
+def _readable_doc_label(heading_text: str, fallback: str) -> str:
+    match = _DOC_CODE_RE.match(heading_text.strip())
+    if match:
+        code, title = match.group(1), match.group(2).strip()
+        return f"{title} ({code})" if title else fallback
+    return heading_text.strip() or fallback
+
 
 @dataclass
 class Chunk:
@@ -80,10 +98,10 @@ def _chunk_markdown_file(path: Path, kind: str) -> list[Chunk]:
         if match:
             level, heading_text = len(match.group(1)), match.group(2).strip()
             if level == 1:
-                # Doc title line - prefer it as the document label (more
-                # readable than the raw filename) but don't start a new
-                # section for it.
-                doc_title = heading_text.split(":")[0].strip() or doc_title
+                # Doc title line - the analyst-facing document label, shown
+                # title-first with the internal code in parentheses. Doesn't
+                # start a new section for the title itself.
+                doc_title = _readable_doc_label(heading_text, doc_title)
                 continue
             flush()
             section_heading = heading_text

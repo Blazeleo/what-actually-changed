@@ -155,6 +155,21 @@ class DiffResult(TypedDict):
     same deterministic opcodes - they can't disagree."""
 
 
+class FundScreening(TypedDict):
+    """Per-fund in/out-of-scope verdict, covering every fund in the
+    register - not just the ones that matched. Lets an analyst see which
+    funds were screened out and why, rather than only the funds that made
+    the cut (see ApplicabilityResult.matched_funds, which stays the
+    authoritative "applies to" list this is the reasoning trail behind)."""
+
+    fund: str
+    in_scope: bool
+    reason: str
+    """One-line justification, e.g. "constituent of the FTSE UK Index
+    Series - within the document's stated scope" or "tracks a benchmark
+    from another provider; equity eligibility rules do not apply"."""
+
+
 class ApplicabilityResult(TypedDict):
     applies: bool
     confidence: Literal["low", "medium", "high"]
@@ -162,6 +177,16 @@ class ApplicabilityResult(TypedDict):
     matched_funds: list[str]
     """Fund names from corpus/internal_ops/index_register.md this change
     applies to. Empty if applies is False."""
+    scope_quote: SourceCitation | None
+    """The document's own scope-defining sentence, quoted verbatim, so the
+    analyst can check the applicability judgment against the actual source
+    language rather than take the LLM's paraphrase on faith. None when the
+    document has no clear scope statement or the LLM didn't return one."""
+    fund_screening: list[FundScreening]
+    """Every fund in the register with an explicit in/out-of-scope verdict
+    and reason - not just the ones matched_funds names. Empty in the no-key
+    fallback only when the document doesn't even keyword-match a tracked
+    index name."""
     error: str | None
     """Set when the LLM call itself failed (not when it judged 'no match').
     A failure is not the same as a true negative - keep them distinguishable

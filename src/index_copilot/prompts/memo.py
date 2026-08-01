@@ -33,7 +33,12 @@ _GUARDRAILS = (
     "those verbatim over paraphrasing. (3) If the deadline given to you is 'none found', say so "
     "plainly rather than guessing one. (4) If no internal SOP context was "
     "provided, say explicitly that impact mapping found no matching SOP "
-    "rather than inventing one."
+    "rather than inventing one. (5) Be concrete, not abstract: name the "
+    "specific thresholds, figures, sections and dates that changed rather "
+    "than saying a change 'impacts how things are evaluated'. When the "
+    "internal SOP context includes a numbered procedure for this kind of "
+    "change, base the operational actions on THAT procedure's own steps "
+    "(paraphrased into the memo), not a general description of the change."
 )
 
 _ROLE = (
@@ -61,8 +66,11 @@ VARIANTS: dict[str, dict[str, str]] = {
         "system": (
             _ROLE
             + " Structure the summary as three labeled parts within the "
-            "single summary string: 'What changed:', 'Why it matters "
-            "operationally:', 'What's affected:' - each 1 sentence."
+            "single summary string: 'What changed:' (name the specific "
+            "figures/rules that moved), 'What to do:' (the concrete next "
+            "steps - use the internal SOP's own numbered procedure if one is "
+            "provided; if no SOP governs the change, say it must be escalated "
+            "rather than actioned), and 'What's affected:' (which funds)."
         ),
         "user_template": (
             "APPLICABILITY: {applicability_reasoning}\n"

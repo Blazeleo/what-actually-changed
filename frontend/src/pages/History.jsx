@@ -1,6 +1,8 @@
 import { Fragment, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import MemoView from "../components/MemoView.jsx";
 import { listRuns } from "../api.js";
+import { useRun } from "../runContext.jsx";
 
 function formatTime(unixSeconds) {
   return new Date(unixSeconds * 1000).toLocaleString();
@@ -31,6 +33,13 @@ export default function History() {
   const [runs, setRuns] = useState([]);
   const [loadError, setLoadError] = useState(null);
   const [expandedId, setExpandedId] = useState(null);
+  const { loadRun } = useRun();
+  const navigate = useNavigate();
+
+  function openInRunView(runId) {
+    loadRun(runId);
+    navigate("/run/memo");
+  }
 
   useEffect(() => {
     listRuns()
@@ -72,6 +81,7 @@ export default function History() {
               <th>Applies</th>
               <th>Impact</th>
               <th>Decision</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
@@ -92,10 +102,22 @@ export default function History() {
                   <td>
                     <span className={`badge badge--${run.decision}`}>{run.decision}</span>
                   </td>
+                  <td>
+                    <button
+                      type="button"
+                      className="history-open-link"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openInRunView(run.run_id);
+                      }}
+                    >
+                      Open in run view →
+                    </button>
+                  </td>
                 </tr>
                 {expandedId === run.run_id && (
                   <tr className="history-detail-row">
-                    <td colSpan={5}>
+                    <td colSpan={6}>
                       <div className="history-detail">
                         <div className="history-detail__reasoning">
                           <strong>Applicability reasoning:</strong>{" "}

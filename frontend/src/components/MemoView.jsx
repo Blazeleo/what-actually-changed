@@ -1,5 +1,9 @@
 function isInternal(doc) {
-  return doc.startsWith("SOP-") || doc.toLowerCase().includes("index register");
+  // Document labels are now title-first with the code in parentheses
+  // ("Constituent Eligibility Screening (SOP-001)"), so match the code
+  // anywhere in the string rather than only as a prefix - plus the other
+  // internal-corpus documents that carry no SOP code.
+  return doc.includes("SOP-") || /index register|ops calendar|methodology glossary/i.test(doc);
 }
 
 // A raw repo path ("corpus/provider_docs/ftse-uk-...pdf") is meaningful the
@@ -215,7 +219,7 @@ function ThemeGroup({ theme, changes }) {
   );
 }
 
-function ChangeLedger({ diff }) {
+export function ChangeLedger({ diff }) {
   const changes = diff?.changes || [];
 
   // With no changes this used to render nothing at all, so History showed a
@@ -251,27 +255,49 @@ function ChangeLedger({ diff }) {
     <div className="change-ledger">
       <div className="citation-group__title">What changed</div>
 
+      {/* Two buckets, not three grades: an analyst wants "what do I have to
+          act on" (substantive) separated from "what's just tidying"
+          (rewordings, renumbering, footnotes) - the finer material/clarifying/
+          administrative split is still carried per-row and in the audit trail,
+          but leading with six category counts read as noise. */}
       <div className="severity-bar">
-        {["material", "clarifying", "administrative"].map((key) =>
-          totals[key] ? (
-            <span className={`severity-count severity-count--${key}`} key={key}>
-              <strong>{totals[key]}</strong> {SEVERITY_LABEL[key].toLowerCase()}
-            </span>
-          ) : null
-        )}
+        {totals.material ? (
+          <span className="severity-count severity-count--material">
+            <strong>{totals.material}</strong> substantive
+          </span>
+        ) : null}
+        {(totals.clarifying || 0) + (totals.administrative || 0) > 0 ? (
+          <span className="severity-count severity-count--clarifying">
+            <strong>{(totals.clarifying || 0) + (totals.administrative || 0)}</strong> editorial / housekeeping
+          </span>
+        ) : null}
         {withheld > 0 && <span className="severity-count muted">{withheld} more not shown</span>}
       </div>
 
+      {/* Lead with the one recurring change as the headline, so a reader sees
+          "this is THE methodology change" before the long tail of individual
+          edits. A four-year diff has one story and a hundred footnotes; the
+          heading says which is which. */}
+      {themes.length > 0 && (
+        <div className="citation-group__title change-group__label">
+          {themes.length === 1 ? "Primary change" : "Primary changes"}
+        </div>
+      )}
       {themes.map((t) => (
         <ThemeGroup theme={t.label} changes={t.items} key={t.id} />
       ))}
 
       {reviewable.length > 0 && (
-        <ul className="change-list">
-          {reviewable.map((c, i) => (
-            <ChangeRow change={c} key={i} />
-          ))}
-        </ul>
+        <>
+          {themes.length > 0 && (
+            <div className="citation-group__title change-group__label">Other changes</div>
+          )}
+          <ul className="change-list">
+            {reviewable.map((c, i) => (
+              <ChangeRow change={c} key={i} />
+            ))}
+          </ul>
+        </>
       )}
 
       {/* Graded down, never hidden: an auditor should be able to see what the
@@ -309,7 +335,7 @@ function ImpactFigures({ applicability, diff, impact }) {
   // runs into three figures and scopes nothing. Sections is what a reviewer
   // has to go and re-read.
   if (diff?.totals) {
-    figures.push({ n: diff.totals.material_sections || 0, label: "section(s) materially changed" });
+    figures.push({ n: diff.totals.material_sections || 0, label: "section(s) with a material change" });
   } else if (diff?.citations) {
     figures.push({ n: diff.citations.length, label: "section(s) changed" });
   }
@@ -351,6 +377,8 @@ const VERDICT_LABEL = {
 // rather than being forced into a shape it does not have.
 const SUMMARY_PARTS = [
   ["What changed", /what changed:/i],
+  ["What to do", /what to do(?: next)?:/i],
+  // "Why it matters" is the older structure; kept so past runs still split.
   ["Why it matters", /why it matters(?: operationally)?:/i],
   ["What's affected", /what'?s affected:/i],
 ];

@@ -76,6 +76,30 @@ def list_documents():
     }
 
 
+@app.get("/api/register")
+def get_register():
+    """Structured view of corpus/internal_ops/index_register.md's fund
+    table, for the Documents page and as a fund list the Applicability
+    stage page can render before any run has produced fund_screening data.
+    Parses the markdown table rather than duplicating the data in code, so
+    the register file stays the single source of truth."""
+    from index_copilot.tools.index_register import load_index_register
+
+    funds = []
+    for line in load_index_register().splitlines():
+        line = line.strip()
+        if not line.startswith("|") or line.startswith("|---"):
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if len(cells) != 5 or cells[0] in ("Fund", ""):
+            continue
+        fund, index, isin, aum, inception = cells
+        funds.append(
+            {"fund": fund, "index": index, "isin": isin, "aum": aum, "inception": inception}
+        )
+    return {"funds": funds}
+
+
 @app.get("/api/config")
 def get_config():
     """Whether an LLM key is configured at all. Every LLM-backed node

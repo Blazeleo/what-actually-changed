@@ -106,3 +106,7 @@ export async function listRuns() {
 export async function getRun(runId) {
   return getJSON(`${BASE}/runs/${runId}`);
 }
+
+export async function getRegister() {
+  return getJSON(`${BASE}/register`);
+}
