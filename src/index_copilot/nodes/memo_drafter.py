@@ -210,7 +210,27 @@ def _ensure_grounded(citations: list[SourceCitation], state: GraphState) -> list
     return [fallback] if fallback else []
 
 
-_PLACEHOLDER_VALUES = {"n/a", "none", "unknown", "-", ""}
+# Values the model reaches for when it has no real locator but the schema
+# demands one. "none found" was found on 2026-08-02 by the citation_grounded
+# metric, on a real flagship run that passed citation_integrity: the model
+# returned locator and quote both as the literal string "none found",
+# non-empty on both counts and therefore invisible to a structural check.
+#
+# This list is a cheap fast-path, not the fix. A fixed set of literals will
+# always miss the next phrasing the model invents; the actual guarantee is
+# tools/citation_grounding.py, which checks the quote against the document
+# it names rather than against a list of things it must not say.
+_PLACEHOLDER_VALUES = {
+    "n/a",
+    "none",
+    "unknown",
+    "-",
+    "",
+    "none found",
+    "not found",
+    "not available",
+    "no locator",
+}
 
 
 def _impact_citations(impact) -> list[SourceCitation]:
