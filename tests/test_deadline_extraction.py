@@ -134,3 +134,43 @@ def test_newlines_do_not_break_sentence():
     text = "The change\nis effective from\n20 March 2026. Unrelated sentence follows."
     result = extract_deadline_sentence(text)
     assert result == "The change is effective from 20 March 2026."
+
+
+# --- found 2026-08-02, by running the demo on the real .html source ---------
+#
+# Both of these were invisible to the eval because the labeled case for the
+# March 2026 quarterly review uses a hand-transcribed `document_text`, and the
+# transcription is kinder to the extractor than the document it came from.
+
+
+def test_bare_take_effect_is_a_keyword():
+    """The real press release says "...and take effect from the start of
+    trading on Monday, 23 March 2026". Every earlier pattern required an
+    auxiliary ("will/shall take effect") or a conjugated form ("took"/"takes"),
+    so the real phrasing matched nothing while the transcription ("took
+    effect") matched fine."""
+    text = "All changes will be implemented and take effect from 23 March 2026."
+    assert extract_deadline_sentence(text) == text
+
+
+def test_blank_line_is_a_block_boundary_so_tables_do_not_merge():
+    """HTML table cells carry no sentence-ending punctuation, so collapsing all
+    whitespace glued the constituent tables onto the sentence that followed
+    them: the extracted "deadline" came back as 531 characters of flattened
+    table ending in the real date. Blank lines separate blocks; single
+    newlines (PDF line wraps) must still be collapsed."""
+    text = (
+        "FTSE 100 Additions FTSE 100 Deletions\n\n"
+        "IG Group Holdings Easyjet\n\n"
+        "Lion Finance Group Hikma Pharmaceuticals\n\n"
+        "All changes take effect from 23 March 2026."
+    )
+    result = extract_deadline_sentence(text)
+    assert result == "All changes take effect from 23 March 2026."
+    assert "IG Group Holdings" not in result
+
+
+def test_single_newlines_still_collapse_within_a_block():
+    """The blank-line rule must not regress the PDF behaviour it sits beside."""
+    text = "FTSE 100 Additions\n\nThe change\nis effective from\n20 March 2026."
+    assert extract_deadline_sentence(text) == "The change is effective from 20 March 2026."

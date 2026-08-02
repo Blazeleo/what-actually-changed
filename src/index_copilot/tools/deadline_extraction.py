@@ -49,8 +49,16 @@ _KEYWORD_PATTERNS = [
         "with immediate effect",
         "starting from",
         "deadline",
-        "will take effect",
-        "shall take effect",
+        # Bare "take effect" subsumes "will/shall take effect", which were
+        # listed separately until 2026-08-02. Found by running the demo on the
+        # real quarterly-review press release instead of its hand-transcribed
+        # copy: the source says "...will be implemented at the close of
+        # business on Friday, 20 March 2026 and take effect from the start of
+        # trading on Monday, 23 March 2026", and every prior pattern required
+        # an auxiliary ("will"/"shall") or a conjugated form ("took"/"takes").
+        # The transcription in evals/test_set/cases.json says "took effect",
+        # so the eval never exercised the real phrasing.
+        "take effect",
         "took effect",
         "takes effect",
         "came into effect",
@@ -62,6 +70,29 @@ _KEYWORD_PATTERNS = [
 ]
 
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
+
+# A blank line is a block boundary, not a visual line wrap. PDF extraction
+# emits a single newline wherever a line wrapped, which is why single
+# newlines are collapsed rather than split on (see extract_deadline_sentence).
+# HTML extraction emits a blank line between block elements, and table cells
+# carry no sentence punctuation at all - so without this, the March 2026
+# quarterly review's constituent tables merged into the sentence that follows
+# them, and the extracted "deadline" came back as 531 characters of flattened
+# table ending in the real date. Found 2026-08-02 by running the demo against
+# the real .html instead of its hand-cleaned copy.
+_BLOCK_SPLIT = re.compile(r"\n\s*\n")
+
+
+def _sentences(text: str) -> list[str]:
+    """Split into sentences, treating blank lines as hard boundaries and
+    collapsing whitespace within each block."""
+    out: list[str] = []
+    for block in _BLOCK_SPLIT.split(text or ""):
+        collapsed = " ".join(block.split())
+        if not collapsed:
+            continue
+        out.extend(s.strip() for s in _SENTENCE_SPLIT.split(collapsed) if s.strip())
+    return out
 
 # A deadline has to say *when*. Keyword presence alone is not enough: the
 # real FTSE ground rules contain "...due to be implemented on the review
@@ -126,14 +157,14 @@ def _is_exclusion(sentence: str) -> bool:
 _MAX_DOCUMENT_SHARE = 0.02
 
 
-def _distinctive_words(collapsed_text: str, hint_words: set[str]) -> set[str]:
+def _distinctive_words(text: str, hint_words: set[str]) -> set[str]:
     """The hint words rare enough in this document to be evidence of topic.
 
     Short documents (a changelog entry, a press release) have too few sentences
     for a share threshold to mean anything, so every hint word is kept - there
     is no boilerplate to suppress.
     """
-    sentences = [s for s in _SENTENCE_SPLIT.split(collapsed_text) if s.strip()]
+    sentences = _sentences(text)
     if len(sentences) < _MIN_SENTENCES_FOR_FREQUENCY:
         return hint_words
 
@@ -169,18 +200,16 @@ def extract_deadline_sentence(text: str, context_hint: str = "") -> str | None:
     authoritative precisely when there was least evidence for it.
 
     Word-boundary matching, not substring - "ineffective" must not match
-    "effective". Collapses all whitespace (including newlines) before
-    splitting into sentences: PDF text extraction inserts a line break
-    wherever a line visually wrapped, not at sentence boundaries, so
-    splitting on newlines would cut sentences mid-way."""
+    "effective". Collapses single newlines before splitting into sentences:
+    PDF text extraction inserts a line break wherever a line visually
+    wrapped, not at sentence boundaries, so splitting on those would cut
+    sentences mid-way. Blank lines are the exception and are treated as hard
+    boundaries - see `_BLOCK_SPLIT`."""
     if not text:
         return None
 
-    collapsed = " ".join(text.split())
-
     candidates = []
-    for sentence in _SENTENCE_SPLIT.split(collapsed):
-        sentence = sentence.strip()
+    for sentence in _sentences(text):
         if not sentence:
             continue
         lowered = sentence.lower()
@@ -218,7 +247,7 @@ def extract_deadline_sentence(text: str, context_hint: str = "") -> str | None:
     # evidence at all, never to pick a winner. The deliberate consequence is
     # that a rules document with no change-specific date returns None, which is
     # what docs/01 says the correct answer is.
-    distinctive = _distinctive_words(collapsed, hint_words)
+    distinctive = _distinctive_words(text, hint_words)
     if not distinctive:
         return None
 
