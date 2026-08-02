@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { StatTileRow } from "../../components/StatTile.jsx";
 import MemoPreview from "../../components/MemoPreview.jsx";
+import StageProgress from "../../components/StageProgress.jsx";
 import { useRun } from "../../runContext.jsx";
 import { listDocuments } from "../../api.js";
 
@@ -55,7 +56,7 @@ function CurrentRunCard() {
       <StatTileRow tiles={tiles} />
 
       {!memo && run.statuses.watcher && (
-        <p className="muted">Pipeline running — the draft memo preview appears on the right once it's ready.</p>
+        <p className="muted">Pipeline running — see live stage progress on the right.</p>
       )}
     </div>
   );
@@ -164,9 +165,17 @@ export default function Overview() {
         )}
       </div>
 
-      {memo && (
+      {run.runId && (
         <div className="overview-side">
-          <MemoPreview memo={memo} applicability={run.statuses.applicability_screen?.state} finalDecision={run.finalDecision} awaiting={awaiting} />
+          <StageProgress />
+          {memo && (
+            <MemoPreview
+              memo={memo}
+              applicability={run.statuses.applicability_screen?.state}
+              finalDecision={run.finalDecision}
+              awaiting={awaiting}
+            />
+          )}
         </div>
       )}
     </div>

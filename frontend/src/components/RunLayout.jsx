@@ -1,7 +1,7 @@
 import { NavLink } from "react-router-dom";
 import { useRun } from "../runContext.jsx";
 
-const STAGES = [
+export const STAGES = [
   { key: "watcher", label: "Watcher", to: "/run/changes" },
   { key: "applicability_screen", label: "Applicability screen", to: "/run/applicability" },
   { key: "impact_mapper", label: "Impact mapper", to: "/run/impact" },
@@ -9,7 +9,7 @@ const STAGES = [
   { key: "analyst_signoff", label: "Analyst sign-off", to: "/run/memo" },
 ];
 
-function StageTick({ status }) {
+export function StageTick({ status }) {
   if (status === "done") return <span className="stage-tick stage-tick--done">✓</span>;
   if (status === "running") return <span className="node-spinner" aria-label="running" />;
   if (status === "awaiting") return <span className="stage-tick stage-tick--awaiting">⏸</span>;
@@ -17,7 +17,7 @@ function StageTick({ status }) {
   return <span className="stage-tick stage-tick--idle">○</span>;
 }
 
-function stageDetail(key, state) {
+export function stageDetail(key, state) {
   if (!state) return null;
   switch (key) {
     case "watcher":

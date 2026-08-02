@@ -1605,6 +1605,19 @@ main {
 .overview-side {
   position: sticky;
   top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.stage-progress {
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--bg-alt);
+}
+.stage-progress__head {
+  margin-bottom: 8px;
 }
 
 /* Draft memo preview - shown alongside Overview rather than only reachable
