@@ -9,6 +9,7 @@ import Retrieval from "./pages/Retrieval.jsx";
 import Documents from "./pages/Documents.jsx";
 import History from "./pages/History.jsx";
 import RunLayout from "./components/RunLayout.jsx";
+import ThemeToggle from "./components/ThemeToggle.jsx";
 import { RunProvider } from "./runContext.jsx";
 import { getConfig } from "./api.js";
 import "./App.css";
@@ -43,6 +44,7 @@ export default function App() {
           <NavLink to="/history">History</NavLink>
           <NavLink to="/retrieval">Retrieval</NavLink>
         </nav>
+        <ThemeToggle />
       </header>
 
       {/* Lead with what it means for the results; the key/env detail is a fix

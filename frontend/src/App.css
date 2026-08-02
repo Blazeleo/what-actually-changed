@@ -82,6 +82,27 @@
   border-bottom-color: var(--accent);
 }
 
+.theme-toggle {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  padding: 5px 11px;
+  margin-top: 3px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--bg-alt);
+  color: var(--text);
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+.theme-toggle:hover {
+  filter: brightness(0.95);
+}
+.theme-toggle:active {
+  filter: brightness(0.88);
+}
+
 main {
   flex: 1;
 }

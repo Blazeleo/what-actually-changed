@@ -26,33 +26,38 @@
   --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
 
   font: 16px/1.5 var(--sans);
-  color-scheme: light dark;
+  color-scheme: light;
   color: var(--text);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #b4b2ac;
-    --text-h: #edece6;
-    --bg: #14161b;
-    --bg-alt: #1b1e25;
-    --border: #31343d;
-    --code-bg: #1e2027;
-    --accent: #9aa3d4;
-    --accent-hover: #b3bae0;
-    --accent-bg: rgba(154, 163, 212, 0.13);
-    --accent-border: rgba(154, 163, 212, 0.4);
-    --green: #5fb98a;
-    --green-bg: rgba(95, 185, 138, 0.13);
-    --red: #e0796f;
-    --red-bg: rgba(224, 121, 111, 0.13);
-    --amber: #d8ae52;
-    --amber-bg: rgba(216, 174, 82, 0.13);
-    --stamp: #c06a61;
-  }
+/* Light is the default regardless of OS preference - the registrar palette
+   is the point, not something that should flip to dark just because the
+   visitor's system theme does. Dark is opt-in via the header toggle, which
+   sets data-theme="dark" on <html> and persists the choice; this attribute
+   selector's specificity beats a bare `:root` from a prefers-color-scheme
+   media query, so there's nothing left implicitly reacting to OS theme. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --text: #b4b2ac;
+  --text-h: #edece6;
+  --bg: #14161b;
+  --bg-alt: #1b1e25;
+  --border: #31343d;
+  --code-bg: #1e2027;
+  --accent: #9aa3d4;
+  --accent-hover: #b3bae0;
+  --accent-bg: rgba(154, 163, 212, 0.13);
+  --accent-border: rgba(154, 163, 212, 0.4);
+  --green: #5fb98a;
+  --green-bg: rgba(95, 185, 138, 0.13);
+  --red: #e0796f;
+  --red-bg: rgba(224, 121, 111, 0.13);
+  --amber: #d8ae52;
+  --amber-bg: rgba(216, 174, 82, 0.13);
+  --stamp: #c06a61;
 }
 
 * {
