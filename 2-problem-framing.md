@@ -51,9 +51,15 @@ the tracked indices, searches SOPs and register by memory or keyword, extracts
 the effective date by hand, then updates internal docs, escalates, or files it
 as not-applicable — with no consistent record of the judgment made.
 
-**Failure mode today:** the scope check or the SOP search gets skipped or done
-shallowly under time pressure, and the miss surfaces only when a client or
-auditor asks.
+**Where this goes wrong.** Reading a notice properly has no deadline. Building
+the basket, processing the review and answering client questions all do. So when
+the analyst is busy, the notice is what gets skimmed. Nothing breaks that day.
+The problem shows up later, at the next review or when an auditor asks. Notices
+also arrive in bunches around review dates, which is exactly when the analyst
+has the least time.
+
+This is a reasoned assumption about how the work goes, not something measured —
+the firm here is fictional, so there is no real analyst time-use data behind it.
 
 ## 4. Proposed workflow (agent-assisted)
 
