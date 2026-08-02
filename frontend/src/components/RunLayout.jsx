@@ -1,4 +1,4 @@
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { useRun } from "../runContext.jsx";
 
 export const STAGES = [
@@ -55,6 +55,10 @@ export default function RunLayout({ children }) {
   return (
     <div className="run-layout">
       <aside className="run-sidebar">
+        <Link to="/" className="run-sidebar__back">
+          ← Back to Overview
+        </Link>
+
         <div className="run-sidebar__section">
           <div className="citation-group__title">Run</div>
           <div className="run-sidebar__title">{documentLabel || "Untitled document"}</div>
