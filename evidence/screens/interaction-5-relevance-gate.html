@@ -1,7 +1,8 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Interaction 5 — relevance gate, coverage gap</title><style>:root { --text: #4a4e58; --text-h: #1a1d24; --bg: #fbfaf7; --bg-alt: #f1eee8; --border: #d9d5cc; --code-bg: #f0ede6; --accent: #2c3454; --accent-hover: #1f2640; --accent-bg: rgba(44, 52, 84, 0.07); --accent-border: rgba(44, 52, 84, 0.3); --green: #2e6b4f; --green-bg: rgba(46, 107, 79, 0.1); --red: #a6322a; --red-bg: rgba(166, 50, 42, 0.1); --amber: #8a6a1f; --amber-bg: rgba(138, 106, 31, 0.12); --stamp: #7a2e2a; --serif: "Newsreader", Georgia, "Times New Roman", serif; --sans: "IBM Plex Sans", system-ui, "Segoe UI", Roboto, sans-serif; --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace; font: 16px/1.5 var(--sans); color-scheme: light dark; color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; }
-@media (prefers-color-scheme: dark) {
-  :root { --text: #b4b2ac; --text-h: #edece6; --bg: #14161b; --bg-alt: #1b1e25; --border: #31343d; --code-bg: #1e2027; --accent: #9aa3d4; --accent-hover: #b3bae0; --accent-bg: rgba(154, 163, 212, 0.13); --accent-border: rgba(154, 163, 212, 0.4); --green: #5fb98a; --green-bg: rgba(95, 185, 138, 0.13); --red: #e0796f; --red-bg: rgba(224, 121, 111, 0.13); --amber: #d8ae52; --amber-bg: rgba(216, 174, 82, 0.13); --stamp: #c06a61; }
-}
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Interaction 5 — relevance gate turns a confident-wrong retrieval into an honest gap</title>
+<style>
+:root { --text: #4a4e58; --text-h: #1a1d24; --bg: #fbfaf7; --bg-alt: #f1eee8; --border: #d9d5cc; --code-bg: #f0ede6; --accent: #2c3454; --accent-hover: #1f2640; --accent-bg: rgba(44, 52, 84, 0.07); --accent-border: rgba(44, 52, 84, 0.3); --green: #2e6b4f; --green-bg: rgba(46, 107, 79, 0.1); --red: #a6322a; --red-bg: rgba(166, 50, 42, 0.1); --amber: #8a6a1f; --amber-bg: rgba(138, 106, 31, 0.12); --stamp: #7a2e2a; --serif: "Newsreader", Georgia, "Times New Roman", serif; --sans: "IBM Plex Sans", system-ui, "Segoe UI", Roboto, sans-serif; --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace; font: 16px/1.5 var(--sans); color-scheme: light; color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; }
+:root[data-theme="dark"] { color-scheme: dark; --text: #b4b2ac; --text-h: #edece6; --bg: #14161b; --bg-alt: #1b1e25; --border: #31343d; --code-bg: #1e2027; --accent: #9aa3d4; --accent-hover: #b3bae0; --accent-bg: rgba(154, 163, 212, 0.13); --accent-border: rgba(154, 163, 212, 0.4); --green: #5fb98a; --green-bg: rgba(95, 185, 138, 0.13); --red: #e0796f; --red-bg: rgba(224, 121, 111, 0.13); --amber: #d8ae52; --amber-bg: rgba(216, 174, 82, 0.13); --stamp: #c06a61; }
 * { box-sizing: border-box; }
 body { margin: 0px; }
 #root { min-height: 100svh; }
@@ -24,6 +25,9 @@ code { font-family: var(--mono); font-size: 14px; padding: 1px 5px; border-radiu
 .app-nav a { color: var(--text); text-decoration: none; font-size: 14px; font-weight: 500; padding: 4px 0px; border-bottom: 2px solid transparent; transition: color 0.15s, border-color 0.15s; }
 .app-nav a:hover { color: var(--text-h); }
 .app-nav a.active { color: var(--accent); border-bottom-color: var(--accent); }
+.theme-toggle { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0.02em; padding: 5px 11px; margin-top: 3px; border: 1px solid var(--border); border-radius: 2px; background: var(--bg-alt); color: var(--text); cursor: pointer; transition: filter 0.15s; }
+.theme-toggle:hover { filter: brightness(0.95); }
+.theme-toggle:active { filter: brightness(0.88); }
 main { flex: 1 1 0%; }
 .app-footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 11.5px; line-height: 1.5; opacity: 0.55; max-width: 760px; }
 .page { min-height: 55vh; }
@@ -219,20 +223,118 @@ main { flex: 1 1 0%; }
 .retrieval-source--glossary { color: var(--accent); }
 .retrieval-dist { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 11.5px; opacity: 0.6; flex-shrink: 0; }
 .retrieval-hit__text { margin: 0px; font-size: 13px; line-height: 1.5; white-space: pre-wrap; color: var(--text); }
+.signoff-summary { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border); }
+.signoff-summary__lead { font-size: 13.5px; line-height: 1.55; color: var(--text-h); max-width: 640px; margin: 6px 0px 14px; }
+.signoff-summary__facts { margin: 0px 0px 16px; }
+.escalation { border-top-color: ; border-top-style: ; border-top-width: ; border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-left: 3px solid var(--accent); border-radius: 2px; padding: 12px 16px 14px; background: var(--bg-alt); }
+.escalation__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.escalation__title { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0.01em; color: var(--text-h); }
+.escalation__owner { font-family: var(--mono); font-size: 11px; color: var(--accent); }
+.escalation__steps { margin: 0px; padding-left: 20px; display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; line-height: 1.5; color: var(--text); }
+.escalation__steps li { padding-left: 2px; }
+.change-group__label { margin-top: 14px; }
 @media (max-width: 720px) {
   .run-form { grid-template-columns: 1fr; }
   .documents-layout { grid-template-columns: 1fr; }
   .app-header { flex-direction: column; }
 }
+.run-layout { display: grid; grid-template-columns: 220px 1fr; gap: 32px; align-items: start; }
+.run-layout--empty { display: block; }
+.run-sidebar { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 22px; font-size: 13px; }
+.run-sidebar__back { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--text); text-decoration: none; margin-bottom: -6px; }
+.run-sidebar__back:hover { color: var(--accent); }
+.run-sidebar__section { padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+.run-sidebar__section:last-child { border-bottom-width: medium; border-bottom-style: none; border-bottom-color: currentcolor; }
+.run-sidebar__title { font-family: var(--serif); font-size: 15px; font-weight: 600; color: var(--text-h); line-height: 1.35; margin-top: 4px; }
+.run-sidebar__sub { font-size: 12px; margin-top: 2px; }
+.run-sidebar__deadline { font-size: 13px; margin: 4px 0px 0px; }
+.run-sidebar__section--footer { font-size: 11px; font-family: var(--mono); }
+.run-badge { display: inline-block; margin-top: 10px; font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: 0.04em; padding: 3px 9px; border: 1px solid; border-radius: 2px; }
+.run-badge--pending { color: var(--amber); background: var(--amber-bg); }
+.run-badge--approved { color: var(--green); background: var(--green-bg); }
+.run-badge--rejected { color: var(--red); background: var(--red-bg); }
+.run-stage-list { list-style: none; margin: 8px 0px 0px; padding: 0px; display: flex; flex-direction: column; gap: 2px; }
+.run-stage-list li { display: flex; flex-direction: column; }
+.run-stage-link { display: flex; align-items: center; gap: 8px; padding: 6px 4px; border-radius: 4px; text-decoration: none; color: var(--text); }
+.run-stage-link:hover { background: var(--bg-alt); }
+.run-stage-link--active { background: var(--accent-bg); color: var(--text-h); font-weight: 600; }
+.run-stage-link__label { font-size: 13px; }
+.run-stage-link__detail { padding-left: 26px; font-size: 11px; margin-top: -2px; }
+.stage-tick { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; font-size: 11px; line-height: 1; flex-shrink: 0; }
+.stage-tick--done { color: var(--green); }
+.stage-tick--awaiting { color: var(--amber); }
+.stage-tick--error { color: var(--red); }
+.stage-tick--idle { opacity: 0.35; }
+.run-main { min-width: 0px; }
+@media (max-width: 720px) {
+  .run-layout { grid-template-columns: 1fr; }
+  .run-sidebar { position: static; }
+}
+.citation-chip { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 11px; padding: 3px 8px; border: 1px solid var(--border); border-radius: 2px; color: var(--text); background: var(--bg-alt); }
+.citation-chip__sep { opacity: 0.4; }
+.fund-card-list { display: flex; flex-direction: column; gap: 10px; margin: 4px 0px 20px; }
+.fund-card { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 2px; }
+.fund-card--in-scope { border-left: 3px solid var(--green); }
+.fund-card--out-of-scope { border-left: 3px solid var(--border); opacity: 0.75; }
+.fund-card__mark { font-family: var(--mono); font-size: 14px; line-height: 1.4; flex-shrink: 0; width: 16px; text-align: center; }
+.fund-card--in-scope .fund-card__mark { color: var(--green); }
+.fund-card__name { font-weight: 600; color: var(--text-h); font-size: 13.5px; }
+.fund-card__benchmark { font-family: var(--mono); font-size: 11px; opacity: 0.6; margin-top: 1px; }
+.fund-card__reason { font-size: 13px; margin-top: 4px; line-height: 1.5; }
+.scope-quote { margin: 4px 0px 20px; padding: 12px 16px; border-left: 3px solid var(--accent); background: var(--accent-bg); font-size: 13.5px; line-height: 1.6; font-style: italic; color: var(--text-h); }
+.sop-section { margin: 4px 0px 20px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 2px; }
+.sop-section__head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+.sop-section__title { font-weight: 600; color: var(--text-h); font-size: 14px; }
+.sop-section__text { font-size: 13.5px; line-height: 1.65; white-space: pre-line; }
+.overview-run-card { border: 1px solid var(--border); border-radius: 2px; padding: 18px 20px; margin: 4px 0px 24px; position: relative; }
+.overview-run-card__title { font-family: var(--serif); font-size: 19px; font-weight: 600; color: var(--text-h); margin: 4px 0px 2px; }
+.overview-run-card__sub { font-family: var(--mono); font-size: 11.5px; opacity: 0.65; margin-bottom: 14px; }
+.overview-layout { display: grid; grid-template-columns: 1fr 340px; gap: 32px; align-items: start; }
+.overview-main { min-width: 0px; }
+.overview-side { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 16px; }
+.stage-progress { padding: 16px 18px; border: 1px solid var(--border); border-radius: 2px; background: var(--bg-alt); }
+.stage-progress__head { margin-bottom: 8px; }
+.memo-preview { display: block; padding: 16px 18px; border: 1px solid var(--border); border-radius: 2px; background: var(--bg-alt); text-decoration: none; color: inherit; transition: border-color 0.15s, background 0.15s; }
+.memo-preview:hover { border-color: var(--accent-border); background: var(--accent-bg); }
+.memo-preview__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.memo-preview__error { font-size: 12.5px; color: var(--red); margin: 0px 0px 8px; }
+.memo-preview__body { font-size: 13.5px; line-height: 1.55; color: var(--text); margin: 0px 0px 10px; }
+.memo-preview__meta { display: flex; gap: 8px; font-size: 11.5px; margin-bottom: 12px; }
+.memo-preview__cta { display: block; font-size: 12.5px; font-weight: 600; color: var(--accent); }
+@media (max-width: 860px) {
+  .overview-layout { grid-template-columns: 1fr; }
+  .overview-side { position: static; }
+}
+.register-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 4px 0px 20px; }
+.register-table th, .register-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.register-table th { font-family: var(--mono); font-weight: 500; font-size: 11px; opacity: 0.65; }
+.history-open-link { font-style: inherit; font-variant: inherit; font-stretch: inherit; line-height: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-language-override: inherit; font-size: 12.5px; font-weight: 600; color: var(--accent); background: none; border-width: medium; border-style: none; border-color: currentcolor; border-image: initial; padding: 0px; cursor: pointer; }
+.history-open-link:hover { text-decoration: underline; }
 
-body{background:var(--bg);padding:24px;}</style></head><body><main><div style="font:13px/1.6 var(--mono);padding:14px 18px;margin:0 0 20px;border:1px solid var(--border);border-left:3px solid var(--accent);background:var(--bg-alt);white-space:pre-wrap;">INTERACTION 5 — relevance gate turns a confident-wrong retrieval into an honest gap
+body { margin: 0; padding: 28px 20px 60px; }
+main { max-width: 1100px; margin: 0 auto; }
+.evidence-header {
+  font: 13px/1.6 var(--mono, ui-monospace, monospace);
+  padding: 14px 18px; margin: 0 0 24px;
+  border: 1px solid var(--border, #d9d5cc);
+  border-left: 3px solid var(--accent, #2c3454);
+  background: var(--bg-alt, #f1eee8);
+  white-space: pre-wrap;
+}
+</style></head>
+<body><main>
+<div class="evidence-header">INTERACTION 5 — the relevance gate: coverage gap reported as a gap
 document       corpus/demo_inputs/foreign_ownership_notice.txt
-               (real January 2024 FTSE Russell changelog entry, eval case
-                foreign_ownership_headroom_2024)
-prior version  none — single notice, no diff
-memo style     Standard
-captured       2026-07-30T18:06:31.477Z
-state          draft memo, sign-off pending
-result         applies to all 3 funds, but 0 SOPs govern it. Retrieval returned
-               3 candidates; the gate rejected all 3 with a stated reason each,
-               so this is reported as a coverage gap rather than a false match.</div><div class="page"><p class="page-intro">Pick a provider document. The agent diffs it, judges whether it affects the tracked funds, retrieves the internal SOPs it touches, and drafts a cited impact memo — then stops for a human to approve or reject. Nothing is ever marked actionable on its own.</p><h2>Pipeline</h2><div class="graph-view"><div class="graph-node-wrap"><div class="graph-node graph-node--done"><div class="graph-node__head"><span class="graph-node__num">01</span><span class="node-icon node-icon--done">✓</span></div><div class="graph-node__label">Watcher</div><div class="graph-node__blurb">Diffs the document (deterministic)</div><div class="graph-node__status">Done</div><div class="graph-node__summary">No prior version supplied; treating full document as new content rather than diffing.</div></div><div class="graph-arrow" aria-hidden="true"></div></div><div class="graph-node-wrap"><div class="graph-node graph-node--done"><div class="graph-node__head"><span class="graph-node__num">02</span><span class="node-icon node-icon--done">✓</span></div><div class="graph-node__label">Applicability Screen</div><div class="graph-node__blurb">Does it affect our funds?</div><div class="graph-node__status">Done</div><div class="graph-node__summary">Applies: Yes · high confidence</div></div><div class="graph-arrow" aria-hidden="true"></div></div><div class="graph-node-wrap"><div class="graph-node graph-node--done"><div class="graph-node__head"><span class="graph-node__num">03</span><span class="node-icon node-icon--done">✓</span></div><div class="graph-node__label">Impact Mapper</div><div class="graph-node__blurb">RAG over internal SOPs</div><div class="graph-node__status">Done</div><div class="graph-node__summary">No SOP covers this — flagged as a gap</div></div><div class="graph-arrow" aria-hidden="true"></div></div><div class="graph-node-wrap"><div class="graph-node graph-node--done"><div class="graph-node__head"><span class="graph-node__num">04</span><span class="node-icon node-icon--done">✓</span></div><div class="graph-node__label">Memo Drafter</div><div class="graph-node__blurb">Cited impact memo</div><div class="graph-node__status">Done</div><div class="graph-node__summary">Memo drafted, pending sign-off</div></div><div class="graph-arrow" aria-hidden="true"></div></div><div class="graph-node-wrap"><div class="graph-node graph-node--awaiting"><div class="graph-node__head"><span class="graph-node__num">05</span><span class="node-icon node-icon--awaiting">⏸</span></div><div class="graph-node__label">Analyst Sign-off</div><div class="graph-node__blurb">Human approves or rejects</div><div class="graph-node__status">Awaiting decision</div></div></div></div><div class="signoff-panel"><span class="stamp-mark stamp-mark--pending">Pending</span><div class="signoff-head"><h2>Draft memo — not yet actionable</h2><span class="signoff-tag">Human sign-off required</span></div><div class="memo-view"><div class="impact-figures"><div class="impact-figure"><span class="impact-figure__num">3</span><span class="impact-figure__label">fund(s) affected</span></div><div class="impact-figure"><span class="impact-figure__num">0</span><span class="impact-figure__label">section(s) materially changed</span></div><div class="impact-figure"><span class="impact-figure__num">0</span><span class="impact-figure__label">SOP(s) governing</span></div><div class="impact-figure"><span class="impact-figure__num">3</span><span class="impact-figure__label">screened out</span></div></div><div class="memo-brief"><div class="memo-brief__row"><span class="memo-brief__label">What changed</span><p class="memo-brief__body">Changes to foreign ownership restrictions and headroom requirements for the FTSE UK Index Series have been outlined.</p></div><div class="memo-brief__row"><span class="memo-brief__label">Why it matters</span><p class="memo-brief__body">These changes directly affect the eligibility criteria for all funds tracked by Fenwick, as they all fall under this index series.</p></div><div class="memo-brief__row"><span class="memo-brief__label">What's affected</span><p class="memo-brief__body">The impacted funds include the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF.</p></div></div><div class="memo-deadline"><span class="memo-deadline__tag">Deadline · parsed, not estimated</span><p class="memo-deadline__absent">No change-specific date stated in this document.</p></div><div class="change-ledger"><div class="citation-group__title">What changed</div><p class="change-ledger__none">No prior version supplied; treating full document as new content rather than diffing.</p></div><div class="memo-citations"><div class="citation-group"><div class="citation-group__title">Provider document</div><div class="citation-doc"><div class="citation-doc__source citation-source--provider">corpus/demo_inputs/foreign_ownership_notice.txt</div><ul><li><span class="citation-locator">provider document (no prior version supplied to diff)</span><span class="citation-quote">January 2024: Foreign Ownership Restrictions and Foreign Headroom Requirement FTSE Russell updated the rules - summary shown below. 1. Previously, the first headroom adjustment was 10% and subsequent </span></li></ul></div></div></div><div class="gate-panel"><div class="gate-panel__title">Relevance gate<span class="muted"> · what retrieval surfaced but the gate did not count as coverage</span></div><p class="gate-gap">No internal SOP was confirmed to govern this change — reported as a coverage gap, not a match.</p><ul class="gate-list"><li class="gate-item gate-item--unrelated"><div class="gate-item__head"><span class="gate-source">SOP-001 · 2.1 Free float</span><span class="gate-verdict gate-verdict--unrelated">judged unrelated</span></div><span class="gate-reason">This section discusses the free float requirements, which are not directly related to the changes in foreign ownership restrictions and headroom adjustments.</span></li><li class="gate-item gate-item--unrelated"><div class="gate-item__head"><span class="gate-source">SOP-001 · intro</span><span class="gate-verdict gate-verdict--unrelated">judged unrelated</span></div><span class="gate-reason">This introductory section does not provide any substantive content related to the specific changes in foreign ownership restrictions or headroom requirements.</span></li><li class="gate-item gate-item--unrelated"><div class="gate-item__head"><span class="gate-source">SOP-002 · intro</span><span class="gate-verdict gate-verdict--unrelated">judged unrelated</span></div><span class="gate-reason">This introductory section also does not provide any substantive content related to the specific changes in foreign ownership restrictions or headroom requirements.</span></li></ul></div></div><div class="signoff-actions"><button class="btn-approve">Approve</button><button class="btn-reject">Reject</button></div></div></div></main></body></html>
+               (real Jan 2024 FTSE Russell changelog entry, transcribed verbatim)
+prior version  none (single notice, no diff)
+memo variant   v2_structured (default)
+captured       2026-08-02T12:13:22.740Z
+state          draft memo, sign-off pending — nothing marked actionable
+result         impact mapper: GAP FOUND. Every retrieved SOP candidate was
+               judged unrelated by the LLM relevance gate, each with a stated
+               reason kept in screened_out. Foreign-ownership headroom is a
+               screen none of the three authored SOPs cover, so the honest
+               answer is a gap — not a false-confidence SOP-001 match.
+               This is the escalation path in docs/03-evaluation-report.md S4.</div>
+<main><div class="run-layout"><aside class="run-sidebar"><a class="run-sidebar__back" href="/" data-discover="true">← Back to Overview</a><div class="run-sidebar__section"><div class="citation-group__title">Run</div><div class="run-sidebar__title">foreign_ownership_notice.txt</div><span class="run-badge run-badge--pending">Pending sign-off</span></div><div class="run-sidebar__section"><div class="citation-group__title">Stages</div><ul class="run-stage-list"><li><a class="run-stage-link" href="/run/changes" data-discover="true"><span class="stage-tick stage-tick--done">✓</span><span class="run-stage-link__label">Watcher</span></a><span class="run-stage-link__detail muted">0 material</span></li><li><a class="run-stage-link" href="/run/applicability" data-discover="true"><span class="stage-tick stage-tick--done">✓</span><span class="run-stage-link__label">Applicability screen</span></a><span class="run-stage-link__detail muted">Applies · high</span></li><li><a aria-current="page" class="run-stage-link run-stage-link--active" href="/run/impact" data-discover="true"><span class="stage-tick stage-tick--done">✓</span><span class="run-stage-link__label">Impact mapper</span></a><span class="run-stage-link__detail muted">gap found</span></li><li><a class="run-stage-link" href="/run/memo" data-discover="true"><span class="stage-tick stage-tick--done">✓</span><span class="run-stage-link__label">Memo drafter</span></a><span class="run-stage-link__detail muted">Drafted</span></li><li><a class="run-stage-link" href="/run/memo" data-discover="true"><span class="stage-tick stage-tick--awaiting">⏸</span><span class="run-stage-link__label">Analyst sign-off</span></a></li></ul></div><div class="run-sidebar__section"><div class="citation-group__title">Deadline</div><p class="muted">No change-specific date stated yet.</p></div><div class="run-sidebar__section"><div class="citation-group__title">Funds in scope</div><p class="muted">3 of 3 tracked funds</p></div></aside><div class="run-main"><div class="page"><div class="citation-group__title">Stage 03 · Impact mapper</div><h1>Which of our procedures this touches</h1><p class="page-intro">Retrieval over the internal operations corpus, then a relevance gate: "closest" isn't "governs". Matched sections are shown verbatim so the memo's citations can be checked against the real text. Retrieval that was rejected is shown deliberately, not discarded.</p><p class="gate-gap">No internal SOP was confirmed to govern this change — reported as a coverage gap, not a match.</p><div class="citation-group__title">Relevance gate · retrieved but not counted as coverage</div><ul class="gate-list"><li class="gate-item gate-item--unrelated"><div class="gate-item__head"><span class="gate-source">Constituent Eligibility Screening (SOP-001) · 2.1 Free float</span><span class="gate-verdict gate-verdict--unrelated">judged unrelated</span></div><span class="gate-reason">This section focuses on free float requirements, which are not directly related to the changes in foreign ownership restrictions and headroom adjustments.</span></li><li class="gate-item gate-item--unrelated"><div class="gate-item__head"><span class="gate-source">Quarterly Index Review Processing (SOP-002) · intro</span><span class="gate-verdict gate-verdict--unrelated">judged unrelated</span></div><span class="gate-reason">The introduction does not provide specific coverage of the changes to foreign ownership restrictions or headroom requirements.</span></li><li class="gate-item gate-item--unrelated"><div class="gate-item__head"><span class="gate-source">Constituent Eligibility Screening (SOP-001) · intro</span><span class="gate-verdict gate-verdict--unrelated">judged unrelated</span></div><span class="gate-reason">Similar to Candidate 2, this introduction does not address the specific changes regarding foreign ownership and headroom adjustments.</span></li></ul></div></div></div></main>
+</main></body></html>

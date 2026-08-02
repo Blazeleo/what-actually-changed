@@ -1,27 +1,30 @@
-2026-07-27 20:06:24,329 INFO index_copilot.cli: Loading document: corpus/demo_inputs/quarterly_review_notice.txt
-2026-07-27 20:06:24,334 INFO index_copilot.cli: Running graph
-2026-07-27 20:06:27,390 INFO httpx: HTTP Request: POST https://openai.vocareum.com/v1/chat/completions "HTTP/1.1 200 OK"
-2026-07-27 20:06:27,401 INFO index_copilot.llm: llm_call_ok node=applicability_screen variant=v1_direct model=gpt-4o-mini latency_ms=2817
-2026-07-27 20:06:29,079 INFO httpx: HTTP Request: POST https://openai.vocareum.com/v1/embeddings "HTTP/1.1 200 OK"
-2026-07-27 20:06:29,152 INFO index_copilot.llm: embedding_call_ok model=text-embedding-3-small count=1 latency_ms=1427
-2026-07-27 20:06:32,441 INFO httpx: HTTP Request: POST https://openai.vocareum.com/v1/chat/completions "HTTP/1.1 200 OK"
-2026-07-27 20:06:32,443 INFO index_copilot.llm: llm_call_ok node=impact_mapper.relevance_gate variant=relevance_gate_v1 model=gpt-4o-mini latency_ms=3279
-2026-07-27 20:06:32,443 INFO index_copilot.nodes.impact_mapper: impact_mapper_gated query_chars=455 candidates=3 governs=1 screened=2 distances=[0.9462, 0.9564, 0.9694] verdicts=['unrelated', 'unrelated', 'governs']
-2026-07-27 20:06:36,979 INFO httpx: HTTP Request: POST https://openai.vocareum.com/v1/chat/completions "HTTP/1.1 200 OK"
-2026-07-27 20:06:36,980 INFO index_copilot.llm: llm_call_ok node=memo_drafter variant=v2_structured model=gpt-4o-mini latency_ms=4524
+2026-08-02 17:31:31,668 INFO index_copilot.cli: Loading document: corpus/provider_docs/quarterly-review-march-2026-press-release.html
+2026-08-02 17:31:31,678 INFO index_copilot.cli: Running graph
+2026-08-02 17:31:36,075 INFO httpx: HTTP Request: POST https://openai.vocareum.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-08-02 17:31:36,086 INFO index_copilot.llm: llm_call_ok node=applicability_screen variant=v1_direct model=gpt-4o-mini latency_ms=4185
+2026-08-02 17:31:37,722 INFO httpx: HTTP Request: POST https://openai.vocareum.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-08-02 17:31:37,771 INFO index_copilot.llm: embedding_call_ok model=text-embedding-3-small count=1 latency_ms=1390
+2026-08-02 17:31:40,658 INFO httpx: HTTP Request: POST https://openai.vocareum.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-08-02 17:31:40,659 INFO index_copilot.llm: llm_call_ok node=impact_mapper.relevance_gate variant=relevance_gate_v1 model=gpt-4o-mini latency_ms=2878
+2026-08-02 17:31:40,660 INFO index_copilot.nodes.impact_mapper: impact_mapper_gated query_chars=1500 candidates=3 governs=2 screened=1 distances=[0.9118, 0.9119, 0.9122] verdicts=['governs', 'governs', 'unrelated']
+2026-08-02 17:31:44,852 INFO httpx: HTTP Request: POST https://openai.vocareum.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-08-02 17:31:44,853 INFO index_copilot.llm: llm_call_ok node=memo_drafter variant=v2_structured model=gpt-4o-mini latency_ms=4181
 
 --- DRAFT MEMO (not yet actionable) ---
-What changed: Changes to the FTSE 100 Index and FTSE 250 Index have been outlined, affecting the Fenwick FTSE 100 UCITS ETF and Fenwick FTSE 250 UCITS ETF. Why it matters operationally: These changes require operational adjustments in line with the quarterly review results published by FTSE Russell, as defined in the relevant SOP. What's affected: The Fenwick FTSE 100 UCITS ETF and Fenwick FTSE 250 UCITS ETF are directly impacted by these index changes.
+What changed: Changes to the FTSE 100 Index and FTSE 250 Index have been outlined, affecting all funds in the register. The specific changes include adjustments to the free-float screen in Section 6 of the FTSE UK Index Series ground rules. 
+What to do: As per the Quarterly Index Review Processing (SOP-002), the changes must be implemented at the close of business on Friday, 20 March 2026, and will take effect from the start of trading on Monday, 23 March 2026. 
+What's affected: The funds affected by these changes are the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF.
 
-Deadline (extracted, not estimated): All changes from this review were implemented at the close of business on Friday, 20 March 2026 and took effect from the start of trading on Monday, 23 March 2026.
+Deadline (extracted, not estimated): All changes from this review will be implemented at the close of business on Friday, 20 March 2026 and take effect from the start of trading on Monday, 23 March 2026.
 
 Considered and not cited (relevance gate):
-  - [SOP-001 | 2.1 Free float] unrelated - This section discusses free float requirements for constituents but does not address the specific changes in index membership for the FTSE 100 and FTSE 250 indices.
-  - [Index Register — Fenwick Street Fund Management (fictional) | Notes for the applicability screen] unrelated - This section outlines the applicability of ground rules changes but does not specifically govern the changes in index membership for the FTSE 100 and FTSE 250 indices.
+  - [Constituent Eligibility Screening (SOP-001) | 2.1 Free float] unrelated - This section focuses on the free float eligibility criteria for constituents, which does not directly govern the specific changes to the index constituents themselves as described in the change.
 
 Citations:
-  - [SOP-002 | 1. Purpose] Defines the operational steps Fenwick Street takes when FTSE Russell publishes quarterly (March, June, September, December) review results for the FTSE UK Index Series. This SOP is procedural only: it does not cover trade execution strategy or sizing, which sit with the trading desk under a separate mandate outside Index Operations' scope.
+  - [Quarterly Index Review Processing (SOP-002) | implementation date] All changes from this review will be implemented at the close of business on Friday, 20 March 2026 and take effect from the start of trading on Monday, 23 March 2026.
+  - [Index Register — Fenwick Street Fund Management (fictional) | Notes for the applicability screen] - All three funds fall under the FTSE UK Index Series as defined in the provider's ground rules document (corpus/providerdocs/). A ground rules change to the FTSE UK Index Series as a whole (e.g. the free-float screen in Section 6) applies to all three funds, not just one. - A notice scoped to a single index (e.g. "FTSE 100 only") applies to the Fenwick FTSE 100 UCITS ETF and, indirectly, to the Fenwick FTSE 250 UCITS ETF and Fenwick FTSE All-Share UCITS ETF only insofar as a company moves between those indices at review (see SOP-002). - Fenwick Street does not track any non-UK FTSE Russell index. A notice scoped to, e.g., FTSE Global Equity Index Series or a non-UK country index is out of scope for this register and the applicability screen should say so rather than force a match.
+  - [Quarterly Index Review Processing (SOP-002) | intro] Owner: Index Operations Applies to: All Fenwick Street funds tracking the FTSE UK Index Series Last reviewed: 2025-11-03 (fictional)
 ----------------------------------------
-Approve this memo as actionable? [approved/rejected]: 2026-07-27 20:06:36,989 INFO index_copilot.cli: Final analyst decision: approved
+Approve this memo as actionable? [approved/rejected]: 2026-08-02 17:31:44,857 INFO index_copilot.cli: Final analyst decision: approved
 
 Final state: analyst_decision = approved

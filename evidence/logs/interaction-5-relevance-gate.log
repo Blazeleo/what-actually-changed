@@ -1,28 +1,28 @@
-2026-07-27 20:23:00,864 INFO index_copilot.cli: Loading document: corpus/demo_inputs/foreign_ownership_notice.txt
-2026-07-27 20:23:00,872 INFO index_copilot.cli: Running graph
-2026-07-27 20:23:04,257 INFO httpx: HTTP Request: POST https://openai.vocareum.com/v1/chat/completions "HTTP/1.1 200 OK"
-2026-07-27 20:23:04,272 INFO index_copilot.llm: llm_call_ok node=applicability_screen variant=v1_direct model=gpt-4o-mini latency_ms=3166
-2026-07-27 20:23:05,936 INFO httpx: HTTP Request: POST https://openai.vocareum.com/v1/embeddings "HTTP/1.1 200 OK"
-2026-07-27 20:23:05,991 INFO index_copilot.llm: embedding_call_ok model=text-embedding-3-small count=1 latency_ms=1378
-2026-07-27 20:23:10,047 INFO httpx: HTTP Request: POST https://openai.vocareum.com/v1/chat/completions "HTTP/1.1 200 OK"
-2026-07-27 20:23:10,050 INFO index_copilot.llm: llm_call_ok node=impact_mapper.relevance_gate variant=relevance_gate_v1 model=gpt-4o-mini latency_ms=4047
-2026-07-27 20:23:10,050 INFO index_copilot.nodes.impact_mapper: impact_mapper_gated query_chars=756 candidates=3 governs=0 screened=3 distances=[0.757, 0.9049, 0.9049] verdicts=['unrelated', 'unrelated', 'unrelated']
-2026-07-27 20:23:14,729 INFO httpx: HTTP Request: POST https://openai.vocareum.com/v1/chat/completions "HTTP/1.1 200 OK"
-2026-07-27 20:23:14,733 INFO index_copilot.llm: llm_call_ok node=memo_drafter variant=v2_structured model=gpt-4o-mini latency_ms=4675
+2026-08-02 17:31:45,463 INFO index_copilot.cli: Loading document: corpus/demo_inputs/foreign_ownership_notice.txt
+2026-08-02 17:31:45,469 INFO index_copilot.cli: Running graph
+2026-08-02 17:31:49,844 INFO httpx: HTTP Request: POST https://openai.vocareum.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-08-02 17:31:49,853 INFO index_copilot.llm: llm_call_ok node=applicability_screen variant=v1_direct model=gpt-4o-mini latency_ms=4163
+2026-08-02 17:31:51,506 INFO httpx: HTTP Request: POST https://openai.vocareum.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-08-02 17:31:51,562 INFO index_copilot.llm: embedding_call_ok model=text-embedding-3-small count=1 latency_ms=1421
+2026-08-02 17:31:54,447 INFO httpx: HTTP Request: POST https://openai.vocareum.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-08-02 17:31:54,448 INFO index_copilot.llm: llm_call_ok node=impact_mapper.relevance_gate variant=relevance_gate_v1 model=gpt-4o-mini latency_ms=2875
+2026-08-02 17:31:54,448 INFO index_copilot.nodes.impact_mapper: impact_mapper_gated query_chars=756 candidates=3 governs=0 screened=3 distances=[0.7571, 0.905, 0.9055] verdicts=['unrelated', 'unrelated', 'unrelated']
+2026-08-02 17:31:57,770 INFO httpx: HTTP Request: POST https://openai.vocareum.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-08-02 17:31:57,771 INFO index_copilot.llm: llm_call_ok node=memo_drafter variant=v2_structured model=gpt-4o-mini latency_ms=3314
 
 --- DRAFT MEMO (not yet actionable) ---
-What changed: Changes to foreign ownership restrictions and headroom requirements for the FTSE UK Index Series have been outlined, affecting eligibility criteria for certain funds. Why it matters operationally: These changes will impact the compliance and operational processes for the funds tracked by Fenwick Street Fund Management. What's affected: The funds affected include the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF.
+What changed: Changes to foreign ownership restrictions and headroom requirements for the FTSE UK Index Series have been implemented, affecting the eligibility criteria for all funds tracked by Fenwick. What to do: Since no internal SOP governs this change, it must be escalated rather than actioned. What's affected: The funds impacted by these changes are the Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF.
 
 Deadline: no change-specific date stated in this document.
 
 Coverage gap: no internal SOP governs this change. Escalate rather than action.
-  - [SOP-001 | 2.1 Free float] unrelated - This section discusses free float requirements, which are not directly related to the changes in foreign ownership restrictions and headroom adjustments.
-  - [SOP-001 | intro] unrelated - This introductory section does not provide any substantive content related to the specific changes in foreign ownership restrictions or headroom requirements.
-  - [SOP-002 | intro] unrelated - This introductory section also does not provide any substantive content related to the specific changes in foreign ownership restrictions or headroom requirements.
+  - [Constituent Eligibility Screening (SOP-001) | 2.1 Free float] unrelated - This section focuses on free float requirements, which are distinct from the foreign ownership restrictions and headroom adjustments that changed.
+  - [Quarterly Index Review Processing (SOP-002) | intro] unrelated - The introduction does not provide specific coverage of the foreign ownership restrictions or headroom requirements; it is too general.
+  - [Constituent Eligibility Screening (SOP-001) | intro] unrelated - Similar to Candidate 2, this introduction does not address the specific changes regarding foreign ownership and headroom adjustments.
 
 Citations:
   - [corpus/demo_inputs/foreign_ownership_notice.txt | provider document (no prior version supplied to diff)] January 2024: Foreign Ownership Restrictions and Foreign Headroom Requirement FTSE Russell updated the rules - summary shown below. 1. Previously, the first headroom adjustment was 10% and subsequent 
 ----------------------------------------
-Approve this memo as actionable? [approved/rejected]: 2026-07-27 20:23:14,738 INFO index_copilot.cli: Final analyst decision: rejected
+Approve this memo as actionable? [approved/rejected]: 2026-08-02 17:31:57,773 INFO index_copilot.cli: Final analyst decision: rejected
 
 Final state: analyst_decision = rejected
