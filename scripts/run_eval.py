@@ -26,6 +26,7 @@ from index_copilot.nodes.applicability_screen import applicability_screen
 from index_copilot.nodes.impact_mapper import impact_mapper
 from index_copilot.nodes.memo_drafter import memo_drafter
 from index_copilot.nodes.watcher import watcher
+from index_copilot.tools.citation_grounding import check_citation
 from index_copilot.tools.document_fetcher import fetch_document
 
 logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
@@ -77,6 +78,35 @@ def run_case(case: dict, applicability_variant: str, memo_variant: str) -> dict:
         "memo": state["memo"],
         "latency_ms": latency_ms,
     }
+
+
+_SOURCE_CACHE: dict[Path, str | None] = {}
+
+
+def _load_source(path: Path | None) -> str | None:
+    """Cached document text for the grounding check - the flagship pair is
+    two PDFs of 36 and 85 pages, re-read per citation otherwise."""
+    if path is None:
+        return None
+    if path not in _SOURCE_CACHE:
+        try:
+            _SOURCE_CACHE[path] = fetch_document(str(path))
+        except Exception:  # noqa: BLE001 - an unreadable source is a score, not a crash
+            _SOURCE_CACHE[path] = None
+    return _SOURCE_CACHE[path]
+
+
+def _case_sources(case: dict) -> tuple[str, str | None, str | None]:
+    """(label, current text, prior text) for the case's own document. The
+    label matches what run_case passes as document_path, so a citation to
+    the document under review resolves even when it isn't a file."""
+    if case["kind"] == "diff":
+        return (
+            case["document_path"],
+            _load_source(ROOT / case["document_path"]),
+            _load_source(ROOT / case["prior_document_path"]),
+        )
+    return f"notice:{case['id']}", case["document_text"], None
 
 
 def score_case(case: dict, result: dict) -> dict:
@@ -133,6 +163,20 @@ def score_case(case: dict, result: dict) -> dict:
     else:
         scores["citation_integrity"] = None
 
+    # citation_integrity checks that the fields are non-empty; this checks
+    # that the quote is actually in the document it names. The distinction
+    # is not academic - on 2026-08-02 a flagship run passed
+    # citation_integrity with locator and quote both set to the literal
+    # string "none found". See tools/citation_grounding.py.
+    if expected["applies"] and memo["citations"]:
+        label, current, prior = _case_sources(case)
+        scores["citation_grounded"] = all(
+            check_citation(c, ROOT, _load_source, label, current, prior).grounded
+            for c in memo["citations"]
+        )
+    else:
+        scores["citation_grounded"] = None
+
     return scores
 
 
@@ -173,7 +217,7 @@ def main() -> None:
     print("\n=== Summary (pass rate per metric per combo) ===")
     for applicability_variant, memo_variant in COMBOS:
         combo_runs = [r for r in all_results if r["applicability_variant"] == applicability_variant and r["memo_variant"] == memo_variant]
-        metrics = ["applicability_correct", "funds_correct", "sop_correct", "sop_locator_correct", "deadline_correct", "citation_integrity"]
+        metrics = ["applicability_correct", "funds_correct", "sop_correct", "sop_locator_correct", "deadline_correct", "citation_integrity", "citation_grounded"]
         line = f"  applicability={applicability_variant:12s} memo={memo_variant:12s} "
         for metric in metrics:
             values = [r["scores"].get(metric) for r in combo_runs if isinstance(r["scores"], dict) and r["scores"].get(metric) is not None]
