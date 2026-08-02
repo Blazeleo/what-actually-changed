@@ -16,10 +16,17 @@ frontend/dist/
 # runs travel with the repo and the submission zip. Add an exception here
 # when a new run gets cited, rather than committing the whole directory.
 evals/results/*.json
-# baseline, pre applicability-prompt fix
+# baseline, pre applicability-prompt fix. Also the oldest run in the
+# citation_grounded backfill (docs/03 SS3.4), where it scores 5/7.
 !evals/results/eval_run_1784553525.json
-# latest full run
+# last full run before the diff-interpretation layer
 !evals/results/eval_run_1784911346.json
+# headline run: matches the submitted code (docs/03 SS2), plus the two
+# same-day reproductions behind the consistency table (SS2.2). The third
+# also carries the natively-scored citation_grounded column.
+!evals/results/eval_run_1785612837.json
+!evals/results/eval_run_1785666786.json
+!evals/results/eval_run_1785667259.json
 # deadline phrasing: before / after
 !evals/results/eval_run_1784768112.json
 !evals/results/eval_run_1784768713.json

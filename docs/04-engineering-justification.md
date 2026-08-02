@@ -196,6 +196,18 @@ what the eval run in Phase 9 actually showed:
    negatives — the wrong failure mode for a screening tool. The default
    was changed in the code (`prompts/applicability.py`), not just noted in
    a doc.
+
+   **Updated 2026-08-02: that margin no longer exists, and the decision still
+   stands on different evidence.** The applicability fix
+   (`docs/03-evaluation-report.md` §3.1, problem 3) went into `_BASE_SYSTEM`,
+   which *both* variants share, and lifted `v2_reasoned` to parity — both now
+   score 9/9 on applicability across three runs. So the original reading was
+   half right: the defect was real, but it lived in the shared prompt rather
+   than in the decomposition. `v1_direct` remains the default because across
+   those three runs it is the only combination in which every case passes
+   `sop_correct` in every run; each `v2_reasoned` combination dropped a case in
+   at least one run. The differentiator moved from accuracy to **stability**.
+   Full comparison in `docs/02-prompt-engineering.md`, Finding 1.
 2. A RAG relevance threshold for `impact_mapper` was deliberately not
    added, even though two eval cases show retrieval confidently returning
    a wrong SOP match. The reason is in `docs/03-evaluation-report.md`: the

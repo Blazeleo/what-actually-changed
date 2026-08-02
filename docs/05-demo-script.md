@@ -22,15 +22,27 @@ matches the project's own "real, verifiable, no faked numbers" standard.
 - `evidence/logs/interaction-{1..5}-*.log` — the full terminal output of each
   run below, produced by the commands as written. The transcripts quoted in
   this document are excerpts of those logs, wrapped for width.
-- `evidence/screens/interaction-1-flagship-memo.html` and
-  `interaction-5-relevance-gate.html` — self-contained snapshots of the
-  rendered memo view, openable in any browser and printable to PDF. They
-  carry a header block recording the exact inputs and capture time.
+- `evidence/screens/interaction-{1,2,3,5}-*.html` — self-contained snapshots
+  of the rendered memo view, openable in any browser and printable to PDF.
+  Each carries a header block recording the exact inputs, the capture time,
+  and what the interaction is meant to show.
 - `evidence/debugged-failure-deadline-extraction.md` — the root-cause and
   before/after write-up for the deadline defect found while capturing this.
 
-Interaction 5 is best seen in the web UI, whose memo view renders the
-relevance gate's per-candidate reasoning directly — hence the snapshot.
+Interactions 3 and 5 are best seen in the web UI: 5 because the memo view
+renders the relevance gate's per-candidate reasoning directly, and 3 because
+it is the only interaction that exercises the **reject** path — the snapshot
+carries the Rejected stamp that no log can show.
+
+**All evidence here was recaptured on 2026-08-02 against the submitted code.**
+The previous capture (2026-07-27/28) predated three fixes this project now
+reports as its main improvements — readable citation labels, the memo's
+"What to do" part, and real HTML ingestion — so every log showed
+`[SOP-001 | 2.1 Free float]` instead of
+`[Constituent Eligibility Screening (SOP-001) | 2.1 Free float]`, none showed
+"What to do", and Interaction 4 ran against a hand-cleaned `.txt` copy rather
+than the real `.html`. Recapturing found two further real defects in deadline
+extraction, both fixed and documented in `docs/03-evaluation-report.md`.
 
 Re-running any of these needs a live `OPENAI_API_KEY`. Prose wording varies
 between runs (the LLM is non-deterministic); the applicability call, the
@@ -58,25 +70,29 @@ index-copilot \
 
 ```
 --- DRAFT MEMO (not yet actionable) ---
-What changed: The FTSE UK Index Series ground rules have been updated, notably
-    adjusting the minimum free float requirement from 10%/25% to 10%, and changing
-    minimum voting rights from 20 to 10 votes. Why it matters operationally: These
-    changes impact the eligibility criteria for securities included in the indices
-    tracked by Fenwick Street Fund Management, which could affect the constituents of
-    the funds. What's affected: The changes apply to all three funds in the register:
-    Fenwick FTSE 100 UCITS ETF, Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share
-    UCITS ETF.
+What changed: The minimum free float requirement for UK-incorporated companies has
+    changed from 10% to 10% (no change), and for non-UK incorporated companies from
+    25% to 10%. The minimum voting rights have changed from 20 votes to 10 votes.
+    The minimum investability weightings have changed from 5% to 16%.
+What to do: 1. Confirm the effective date of the changes. 2. Re-run the free-float
+    check against the new threshold for any constituent currently near the boundary
+    (within 3 percentage points). 3. Update the SOP section with the new threshold
+    and the ground rules version/date that introduced it. 4. Flag any constituent
+    that newly fails or newly qualifies to the Head of Index Operations before the
+    next quarterly review's basket is finalized.
+What's affected: The changes apply to all three funds: Fenwick FTSE 100 UCITS ETF,
+    Fenwick FTSE 250 UCITS ETF, and Fenwick FTSE All-Share UCITS ETF.
 
 Deadline: no change-specific date stated in this document.
 
 Considered and not cited (relevance gate):
   - [Index Register — Fenwick Street Fund Management (fictional) | Notes for the
     applicability screen] unrelated - This section discusses the applicability of
-    ground rules changes to the funds but does not cover the specific changes to the
-    free float requirements.
-  - [SOP-002 | intro] unrelated - This section serves as an introduction and does not
-    provide specific procedural details related to the changes in free float
-    requirements.
+    ground rules changes to the funds but does not cover specific procedural changes
+    regarding free float requirements.
+  - [Quarterly Index Review Processing (SOP-002) | intro] unrelated - This section
+    pertains to the processing of quarterly index reviews and does not address the
+    specific changes to free float requirements.
 
 Citations:
   - [corpus/provider_docs/ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf | changed
@@ -97,7 +113,8 @@ Citations:
     5.1.2 and 5.1.3).] [now: For the purposes of index eligibility, the minimum
     criteria are deemed to have been met as the free float rises to 16% on expiry of
     the lock-ins (within 12 months from first day of trading).]
-  - [SOP-001 | 2.1 Free float] Index Operations confirms each constituent's calculated
+  - [Constituent Eligibility Screening (SOP-001) | 2.1 Free float] Index Operations
+    confirms each constituent's calculated
     free float meets the minimum required by the current FTSE UK Index Series Ground
     Rules, Section 6.4.A, before the constituent is added to any Fenwick Street fund's
     tracking basket.
@@ -106,6 +123,25 @@ Approve this memo as actionable? [approved/rejected]: approved
 
 Final state: analyst_decision = approved
 ```
+
+**Two defects are visible in that memo, quoted here rather than cleaned up.**
+Both are known, documented and open:
+
+- *"changed from 10% to 10% (no change)"* — UK-incorporated free float did not
+  move; only the non-UK figure did (25% → 10%). The diff layer has this right
+  — its citation reads `[was: 10% if the issuing company is UK incorporated
+  and a minimum free float of 25% if it is non-UK incorporated.] [now: 10%.]`
+  — so this is the **prose layer garbling correct input**, not a diff error.
+  `docs/03-evaluation-report.md` §7 item 3 is the fix: extend grounding from
+  citations to narrative, which no current metric covers.
+- *"minimum investability weightings have changed from 5% to 16%"* — those
+  figures come from the document's **worked example** about lock-in expiry,
+  not from a rule. Graded as a material change and then narrated as one.
+  `ANALYST_REVIEW.md` P1-2 and `docs/03` §7 item 6.
+
+They are left in because the demo is meant to show what the tool actually
+does on a real 4.3-year diff, and because a reader who spots them and finds
+them undocumented would be right not to trust the rest.
 
 ---
 
@@ -178,28 +214,64 @@ distinguishes a *methodology change* (Interaction 1, → SOP-001) from a
 deadline extraction correctly pulls the real effective date rather than
 letting the LLM estimate one.
 
+**Run against the real `.html` press release, not a cleaned copy.** Until
+2026-08-02 this interaction used `corpus/demo_inputs/quarterly_review_notice.txt`,
+a hand-transcribed version. That copy was easier than the source in two ways
+that mattered, and switching to the real file exposed both — see the note
+below the transcript.
+
 ```
-index-copilot --document corpus/demo_inputs/quarterly_review_notice.txt
+index-copilot --document corpus/provider_docs/quarterly-review-march-2026-press-release.html
 ```
 
 ```
 --- DRAFT MEMO (not yet actionable) ---
-What changed: The provider document introduces changes in the FTSE 100
-and FTSE 250 indices, impacting the Fenwick FTSE 100 UCITS ETF and
-potentially affecting the other two funds due to index reclassifications...
+What changed: Changes to the FTSE 100 Index and FTSE 250 Index have been
+outlined, affecting all funds in the register...
+What to do: As per the Quarterly Index Review Processing (SOP-002), the
+changes must be implemented at the close of business on Friday, 20 March
+2026, and will take effect from the start of trading on Monday, 23 March 2026.
+What's affected: Fenwick FTSE 100 / 250 / All-Share UCITS ETF.
 
-Deadline (extracted, not estimated): All changes from this review were
-implemented at the close of business on Friday, 20 March 2026 and took
+Deadline (extracted, not estimated): All changes from this review will be
+implemented at the close of business on Friday, 20 March 2026 and take
 effect from the start of trading on Monday, 23 March 2026.
 
+Considered and not cited (relevance gate):
+  - [Constituent Eligibility Screening (SOP-001) | 2.1 Free float] unrelated -
+    focuses on free float eligibility criteria, which does not govern the
+    specific changes to index constituents described here.
+
 Citations:
-  - [SOP-002 | 1. Purpose] Defines the operational steps Fenwick Street
-    takes when FTSE Russell publishes quarterly review results...
+  - [Quarterly Index Review Processing (SOP-002) | implementation date] All
+    changes from this review will be implemented at the close of business on
+    Friday, 20 March 2026 and take effect from the start of trading on
+    Monday, 23 March 2026.
 ----------------------------------------
 Approve this memo as actionable? [approved/rejected]: approved
 
 Final state: analyst_decision = approved
 ```
+
+**What the cleaned copy was hiding.** The transcription reads "…were
+implemented … and *took* effect"; the real document reads "…will be
+implemented … and *take* effect". Two defects followed, both found only by
+running the real file, both now fixed with regression tests
+(`tests/test_deadline_extraction.py`):
+
+1. **The keyword list had no bare "take effect"** — only "will/shall take
+   effect", "took effect", "takes effect". The real phrasing matched nothing,
+   so the deadline came back absent while the transcription passed cleanly.
+2. **HTML table cells carry no sentence punctuation**, so the constituent
+   tables merged into the sentence that followed them and the extracted
+   "deadline" was 531 characters of flattened table ending in the real date.
+   Blank lines are now treated as block boundaries; single newlines (PDF line
+   wraps) still collapse as before.
+
+This is the same lesson as the earlier HTML-ingestion defect, one level in:
+*the demo input was cleaner than reality, and the difference was hiding a
+bug.* Here it was the **eval set's own transcription** doing the hiding,
+which is why `deadline_correct` scored 9/9 throughout.
 
 ---
 
@@ -222,13 +294,13 @@ Applicability: APPLIES — Fenwick FTSE 100 / 250 / All-Share UCITS ETF
   (the change concerns the FTSE UK Index Series, which all three track)
 
 Relevance gate — candidates retrieved but NOT counted as coverage:
-  - SOP-001 · 2.1 Free float        [unrelated]
+  - Constituent Eligibility Screening (SOP-001) · 2.1 Free float   [unrelated]
       "free float requirements ... not directly related to the changes in
        foreign ownership restrictions and headroom adjustments"
-  - SOP-001 · intro                 [unrelated]
+  - Constituent Eligibility Screening (SOP-001) · intro            [unrelated]
       "an introduction ... does not cover any specific procedures related
        to ... foreign ownership restrictions or headroom requirements"
-  - SOP-002 · intro                 [unrelated]
+  - Quarterly Index Review Processing (SOP-002) · intro            [unrelated]
       "an introduction ... does not address the specific changes regarding
        foreign ownership restrictions and headroom adjustments"
 

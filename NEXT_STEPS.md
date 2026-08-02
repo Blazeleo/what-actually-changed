@@ -14,6 +14,42 @@ Capstone deadline: **2026-08-02**.
 
 ---
 
+## Open defects as of 2026-08-02 (read this first)
+
+Three real, verified, *unfixed* problems. Each is documented where it was
+found; none is a mystery to re-diagnose.
+
+1. **The memo drafter composes quotes instead of copying them.** On the
+   `v1_concise` and `v3_skeptical` memo variants, the flagship produces a
+   citation attributed to the ground rules PDF whose quote is the *watcher's
+   own summary language* — "a stated figure changed: 10% / 25% → 10%" —
+   text that appears in neither the current nor the prior document. Every
+   structural guard passes it, including `_known_documents`, because the
+   document is real and was genuinely shown. Caught by the new
+   `citation_grounded` metric. **Not on the shipped default**
+   (`v2_structured`, 8/8 grounded across three runs). Fix is a memo-prompt
+   rule that a quote must be copied, never composed — needs an eval run
+   beside it, per this project's own discipline. `docs/03` §3.4.
+2. **The memo prose garbles correct diff input.** The flagship memo says
+   free float "changed from 10% to 10% (no change)" for UK-incorporated
+   companies while its own citation correctly shows the 25% → 10% non-UK
+   move. Diff layer right, prose layer wrong, no metric covers the path.
+   `docs/03` §7 item 3; visible verbatim in `docs/05` Interaction 1.
+3. **Worked examples still graded as rule changes.** The same memo reports
+   "minimum investability weightings have changed from 5% to 16%" — figures
+   from the document's lock-in-expiry worked example, not from a rule.
+   `ANALYST_REVIEW.md` P1-2, `docs/03` §7 item 6.
+
+**New since the last handoff:** `citation_grounded`
+(`src/index_copilot/tools/citation_grounding.py`, wired into
+`scripts/run_eval.py`, backfillable over old runs with
+`scripts/score_grounding.py` at zero API cost). It checks that a citation's
+quote actually appears in the document it names — `citation_integrity` only
+checked the fields were non-empty, and passed `locator: "N/A"` and
+`locator: "none found"`.
+
+---
+
 ## Diff interpretation layer (2026-07-25) — done, read before touching `watcher.py`
 
 The finding this file previously led with: the frontend redesign had been
@@ -194,18 +230,15 @@ Frontend visual redesign (separate from the content problem above — the
   free-float theme across three sections rather than a footnote about
   midday indices.
 
-- **PII-safe logging is unaddressed.** No occurrence of "PII" or "redact"
-  anywhere in `src/`, `docs/`, or `README.md`. Scenario 1's safety
-  requirements include "must not store sensitive business data in logs",
-  and the 15-point Safety/Evaluation/Governance rubric row names "PII-safe
-  logging" in its Excellent band. Cheapest honest fix is a short section in
-  `docs/04` stating what the logs do and do not contain, backed by whatever
-  the logging code actually does — not a new feature.
+- ~~**PII-safe logging is unaddressed.**~~ **Done 2026-08-02.** Covered in
+  `docs/04-engineering-justification.md` (metadata-only logs, two named
+  exceptions, no PII in scope because the system reads public provider
+  documents and internal SOPs) and summarized in `docs/03` §4 alongside the
+  refusal and escalation evidence, so the whole rubric row reads together.
 
-- **Eval runs are gitignored.** `.gitignore:12` excludes
-  `evals/results/*.json`; 22 run files sit on disk untracked. The rubric
-  asks for "before/after proof", so the runs backing each documented
-  improvement in `docs/03` should travel with the submission zip.
+- ~~**Eval runs are gitignored.**~~ **Done 2026-08-02.** `.gitignore` now
+  carries named exceptions for the runs `docs/03` cites, including the three
+  2026-08-02 runs behind the headline and consistency tables.
 
 ## Housekeeping
 
@@ -237,6 +270,11 @@ isn't captured by these metrics — see `docs/03-evaluation-report.md`'s
 | sop_correct | 8/8 |
 | deadline_correct | 9/9 |
 | citation_integrity | 8/8 |
+| citation_grounded | 8/8 |
+
+Reconfirmed 2026-08-02 across three fresh runs of the submitted code, with
+zero range on every metric on the headline combination. `citation_grounded`
+is new (see below).
 
 Full history of what was fixed to get here (applicability-prompt fix,
 deadline-phrasing hardening, feedback-log tie-break, malformed-document

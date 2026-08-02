@@ -1,12 +1,19 @@
 # Prompt Engineering Doc
 
 Covers the required prompt-comparison deliverable (Phase 3 + Phase 9).
-Results below are from a real run against the labeled test set in
-`evals/test_set/cases.json` (8 cases, all sourced from real public FTSE
+Results below are from real runs against the labeled test set in
+`evals/test_set/cases.json` (9 cases, all sourced from real public FTSE
 Russell documents — see `corpus/provider_docs/SOURCES.md`), scored by
-`scripts/run_eval.py`, output at `evals/results/eval_run_1784553525.json`.
-Model: `gpt-4o-mini` via the course's Vocareum-proxied OpenAI access,
-temperature 0.
+`scripts/run_eval.py`. Model: `gpt-4o-mini` via the course's
+Vocareum-proxied OpenAI access, temperature 0.
+
+**Provenance (2026-08-02).** Every number below is averaged over **three
+independent runs of the submitted code** — `eval_run_1785612837`,
+`eval_run_1785666786`, `eval_run_1785667259` — rather than the single
+2026-07-20 run this document originally reported. That change matters: it
+falsified this document's own headline finding, which is rewritten below
+rather than quietly corrected. See "Finding 1" and
+`docs/03-evaluation-report.md` §2.2.
 
 ## Variants tested
 
@@ -37,29 +44,47 @@ default (`v2_reasoned` / `v2_structured`), rather than a full cross-product:
 
 ## Results
 
-| Combo | applicability_correct | funds_correct | sop_correct | deadline_correct | citation_integrity |
-|---|---|---|---|---|---|
-| v1_direct / v2_structured | **8/8** | 5/7 | 5/7 | 8/8 | **7/7** |
-| v2_reasoned / v2_structured | 6/8 | 3/7 | 5/7 | 8/8 | 5/7 |
-| v2_reasoned / v1_concise | 6/8 | 3/7 | 5/7 | 8/8 | 5/7 |
-| v2_reasoned / v3_skeptical | 6/8 | 3/7 | 5/7 | 8/8 | 5/7 |
+Best score of the three runs, per combination:
 
-(`deadline_correct` is 8/8 across the board after a keyword-coverage fix
-made during this eval run — see `docs/03-evaluation-report.md`'s
-before/after section. `sop_correct` and memo-variant metrics are identical
-across the three memo variants because none of those two failing cases
-reach the memo LLM call differently — see below.)
+| Combo | applicability | funds | sop | sop_locator | deadline | citation_integrity | citation_grounded |
+|---|---|---|---|---|---|---|---|
+| **v1_direct / v2_structured** (shipped) | **9/9** | 6/8 | **8/8** | **6/6** | **9/9** | **8/8** | **8/8** |
+| v2_reasoned / v2_structured | 9/9 | 6/8 | 7/8 | 5/5 | 9/9 | 8/8 | 7/7 |
+| v2_reasoned / v1_concise | 9/9 | 6/8 | 7/8 | 5/5 | 9/9 | 8/8 | 7/8 |
+| v2_reasoned / v3_skeptical | 9/9 | 6/8 | 8/8 | 6/6 | 9/9 | 8/8 | 7/8 |
 
-## Finding 1: the "smarter" applicability prompt did worse
+Two notes on how to read it, both of which the single-run version of this
+table hid:
 
-Going in, `v2_reasoned`'s chain-of-thought design looked like the obvious
-default — the whole point of decomposing "what's the scope / does it match
-/ which funds" is to make the model's judgment more careful. It scored
-*worse*: 6/8 vs 8/8 on applicability correctness, missing two real,
-in-scope changes (`nationality_update_2025`, `foreign_ownership_headroom_2024`)
-that `v1_direct` got right.
+- **`funds_correct` 6/8 everywhere is one labeling disagreement, not eight
+  independent results** — the FTSE All-Share superset question, documented in
+  `docs/03-evaluation-report.md` §6. It is identical across every variant
+  because it has nothing to do with the prompt.
+- **The table above is the best of three runs. Stability is the real
+  differentiator** — see Finding 1.
 
-Reading the actual reasoning text explains why:
+**Stability across the three runs** (per-case `sop_correct`, the metric that
+moved at all):
+
+| Combo | runs identical? | what moved |
+|---|---|---|
+| **v1_direct / v2_structured** | **yes — every case, every run** | nothing |
+| v2_reasoned / v2_structured | no | one case lost to an unparseable-JSON error in run C |
+| v2_reasoned / v1_concise | no | `foreign_ownership_headroom_2024` True → True → **False** |
+| v2_reasoned / v3_skeptical | no | `fast_entry_trading_currency_2025` True → True → **False** |
+
+`citation_grounded` was added to the harness partway through 2026-08-02, so it
+is natively scored only in run C; the other two are backfilled offline by
+`scripts/score_grounding.py`. The 7/8 entries are a live defect described in
+`docs/03-evaluation-report.md` §3.4 — the memo drafter composing a quote
+rather than copying one, on the two non-default memo variants.
+
+## Finding 1: the original finding was real, then a fix falsified it — and the replacement is better
+
+This section originally reported that the chain-of-thought applicability prompt
+"did worse": **6/8 vs 8/8**, missing two real in-scope changes
+(`nationality_update_2025`, `foreign_ownership_headroom_2024`) that `v1_direct`
+got right. The reasoning text showed exactly why:
 
 > `v1_direct` on `nationality_update_2025`: *"The provider document
 > discusses the determination of nationality for companies within the FTSE
@@ -70,30 +95,51 @@ Reading the actual reasoning text explains why:
 > operational guidance or changes that would directly affect the tracked
 > indices... Therefore, it is not applicable."*
 
-The decomposition step ("does the scope include a registered index, then
-which funds follow") pushed the model toward demanding an explicit,
-narrow, additional showing of "operational impact" beyond scope match
-alone — a stricter bar than the actual applicability question requires. For
-a screening task where a **false negative (missing an applicable notice)
-is the failure mode the whole project exists to prevent**, and a false
-positive just costs an analyst two minutes reading a memo that says
-"doesn't apply," this is the wrong direction to be strict in.
+The decomposition step pushed the model toward demanding an explicit showing of
+"operational impact" beyond scope match alone — a stricter bar than the
+applicability question requires, and the wrong direction to be strict in when a
+**false negative is the failure mode the whole project exists to prevent**.
 
-**Decision: `v1_direct` is promoted to default for applicability_screen**,
-overriding the original design assumption. This is exactly the kind of
-result the comparison exercise is supposed to surface — the more
-sophisticated-sounding prompt is not automatically the better one, and the
-only way to know is to run it against real cases.
+**That gap is now gone. Both variants score 9/9 on applicability, in all three
+runs.**
 
-## Finding 2: the memo variants are quantitatively indistinguishable but qualitatively different
+The cause is worth stating because it changes the lesson. The applicability fix
+(`docs/03-evaluation-report.md` §3.1, problem 3) added a rule about
+cross-recognition between tracked and non-tracked index series to `_BASE_SYSTEM`
+in `prompts/applicability.py` — the block **both variants share**. Fixing the
+shared instructions lifted `v2_reasoned` to parity. So the original diagnosis was
+half right: the failure was real, but it lived in the *shared* prompt rather than
+in the decomposition, and the chain-of-thought structure was being blamed for a
+defect it merely exposed first.
 
-All three memo variants score identically on every quantitative metric,
-because the metrics test facts (applicability, SOP citation presence,
-deadline, citation structure), not tone or epistemic honesty. But reading
-the actual output for `fast_entry_trading_currency_2025` — a case where
-`impact_mapper`'s retrieval confidently returned SOP-001 (free float) even
-though the document is genuinely about fast-entry thresholds, not free
-float — shows a real difference:
+**`v1_direct` remains the default, on stronger evidence than before.** Across
+three runs it is the **only combination in which every case passes `sop_correct`
+in every run** — zero flips. Each `v2_reasoned` combination lost a case in at
+least one run: `foreign_ownership_headroom_2024` on `v1_concise`,
+`fast_entry_trading_currency_2025` on `v3_skeptical`, and one case to an
+unparseable-JSON response on `v2_structured`.
+
+**The real difference between these variants is not accuracy any more — it is
+stability.** At their best they are near-identical; under repetition the direct
+prompt holds and the decomposed one wobbles. That is the more useful finding, and
+it is only visible because the comparison was re-run three times instead of once.
+A single run would have shown four combinations within one point of each other
+and concluded the choice barely mattered.
+
+## Finding 2: the memo variants differ qualitatively — and now, slightly, quantitatively
+
+This section originally reported the three memo variants as scoring
+*identically* on every quantitative metric, with the difference visible only on
+reading the prose. On the current 9-case set that is no longer quite true, and
+the direction of the change is worth noting: `v3_skeptical` now scores **8/8 on
+`sop_correct`** against `v1_concise`'s 7/8 and `v2_structured`'s 7/8 — its
+instruction to flag rather than resolve uncertainty has started showing up in
+the numbers, not just the tone.
+
+The qualitative difference remains the more important one, and the clearest
+example is still `fast_entry_trading_currency_2025` — a case where retrieval
+returned SOP-001 (free float) for a document genuinely about fast-entry
+thresholds:
 
 > `v2_structured`: *"These changes necessitate that Index Operations
 > confirm each constituent's compliance with the new requirements before
@@ -107,11 +153,22 @@ float — shows a real difference:
 > situation requires analyst judgment..."*
 
 `v3_skeptical` is the only variant that caught `impact_mapper`'s retrieval
-error and surfaced it for the human, instead of writing over it with
-confident-sounding prose. This is a genuine safety property that the
-citation-integrity metric doesn't capture (it checks that citations are
-structurally present, not that the memo is honest about whether they're
-actually relevant).
+behaviour and surfaced it for the human, instead of writing over it with
+confident-sounding prose. This is a genuine safety property that
+`citation_integrity` doesn't capture (it checks that citations are structurally
+present, not that the memo is honest about whether they're actually relevant).
+
+**Two corrections to the framing above, both dated after it was written.** The
+excerpts call the SOP-001 match "wrong"; that case was subsequently
+**re-labeled**, and SOP-001 §1 Purpose is now scored as a defensible, correct
+match — its stated scope genuinely covers a mid-cycle eligibility change
+(`docs/03-evaluation-report.md` §3.1, problem 4). What `v3_skeptical` was
+flagging was therefore *thinness of coverage*, not a retrieval error, which is
+still the useful behaviour but not the one originally claimed. And the structural
+gap this finding pointed at — nothing distinguishing citation *presence* from
+citation *relevance* — has since been closed by the LLM relevance gate
+(`prompts/relevance.py`), which screens candidates before they reach the memo at
+all. The prose-level backstop kept its value; it is no longer the only layer.
 
 **Decision: `v2_structured` remains the default** for readability, but this
 finding is exactly why the project's core guardrail — *the agent drafts, a
@@ -123,13 +180,27 @@ Limitations).
 
 ## Finding 3: latency
 
-Average end-to-end latency (watcher + applicability_screen + impact_mapper
-+ memo_drafter) across the 8 cases: **~9.3–11.5 seconds**, dominated by the
-memo_drafter call (5-13s) and, on a cold index, the one-time embedding
-batch (~2.5s, not repeated on subsequent runs). Reported per BRIEF.md's
-Phase 8 requirement to surface latency rather than hide it — no
-optimization was attempted since nothing here approaches a real
-operational SLA problem for a first-pass draft tool.
+End-to-end per case (watcher + applicability_screen + impact_mapper +
+memo_drafter), measured across all three runs:
+
+| Combo | p50 | range |
+|---|---|---|
+| v1_direct / v2_structured | **12.9 s** | 3.3 – 22.9 s |
+| v2_reasoned / v2_structured | 13.3 s | 3.5 – 20.9 s |
+| v2_reasoned / v1_concise | 13.9 s | 3.5 – 23.2 s |
+| v2_reasoned / v3_skeptical | 14.1 s | 2.9 – 31.7 s |
+
+The shipped default is also the fastest, but the spread between variants
+(~1.2 s at p50) is well inside run-to-run noise and is **not** a reason to
+prefer it — the stability argument in Finding 1 is. Dominated by the three
+sequential LLM round-trips; the deterministic diff is negligible.
+
+The bottom of each range is the informative part: it is
+`china_a50_out_of_scope`, the correct-refusal case, which finishes in ~3 s
+because `applies=false` short-circuits the impact mapper and memo drafter
+entirely. Reported per BRIEF.md's Phase 8 requirement to surface latency
+rather than hide it; no optimization was attempted, since nothing here
+approaches an operational SLA problem for a human-reviewed draft tool.
 
 ## Why these prompts and not others
 

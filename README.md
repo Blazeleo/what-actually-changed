@@ -46,9 +46,12 @@ All coding phases (2–5, 7, 9) and the required deliverable docs are done:
   logged, and topically similar past decisions are surfaced as extra
   context (not a rule to follow) to `applicability_screen` on future runs.
   Plain keyword overlap, no embeddings, no trained weights.
-- **Phase 9** — a labeled eval set of 8 real cases, a runner
+- **Phase 9** — a labeled eval set of 9 real cases, a runner
   (`scripts/run_eval.py`), and a genuine prompt comparison that changed
-  the shipped default (see `docs/02-prompt-engineering.md`).
+  the shipped default (see `docs/02-prompt-engineering.md`). Six scored
+  metrics, including `citation_grounded`, which checks that a citation's
+  quote actually appears in the document it names — not just that the
+  fields are filled in.
 
 Beyond the graded phases: a web UI (FastAPI + React) that streams each
 node's execution live as it runs, lets you browse the corpus documents,
@@ -95,9 +98,11 @@ transcripts covering the positive, negative, and honest-gap cases.
 ## Tests and eval
 
 ```
-pytest tests/                # fast, deterministic, no API key needed
-python scripts/run_eval.py   # real pipeline against the labeled test set,
-                              # requires OPENAI_API_KEY - see docs/03-evaluation-report.md
+pytest tests/                  # fast, deterministic, no API key needed
+python scripts/run_eval.py     # real pipeline against the labeled test set,
+                               # requires OPENAI_API_KEY - see docs/03-evaluation-report.md
+python scripts/score_grounding.py   # scores citation_grounded over runs already
+                               # on disk - pure text processing, no API key
 ```
 
 ## Web UI
