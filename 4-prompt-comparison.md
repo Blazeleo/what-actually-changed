@@ -42,6 +42,24 @@ default (`v2_reasoned` / `v2_structured`), rather than a full cross-product:
 | v2_reasoned | v1_concise | memo comparison, arm 1 |
 | v2_reasoned | v3_skeptical | memo comparison, arm 2 |
 
+## Comparison table — Prompt → Output → What improved / worsened
+
+Same test set (9 labeled cases), same documents, one variable changed at a
+time. Outputs are verbatim excerpts from real runs; the full transcripts are in
+`app/evals/results/`.
+
+| Prompt | Output on the case that separates it | What improved / worsened |
+|---|---|---|
+| **`v1_direct`** (applicability, shipped) | `nationality_update_2025`: *"The provider document discusses the determination of nationality for companies within the FTSE UK Index Series, which directly relates to the funds tracked… the document's updates are applicable to them."* | **Improved:** scope-match alone is enough to flag a notice for human review. The only combination where every case passes `sop_correct` in every one of three runs. |
+| **`v2_reasoned`** (applicability, chain-of-thought) | Same document: *"…it does not provide any operational guidance or changes that would directly affect the tracked indices… Therefore, it is not applicable."* | **Worsened (originally):** the decomposition demanded an extra showing of "operational impact", producing a false negative — the one failure mode this project exists to prevent. **Now at parity on accuracy** after the shared-prompt fix, but still the less stable variant: it dropped a case in at least one of three runs on every pairing. |
+| **`v2_structured`** (memo, shipped) | `fast_entry_trading_currency_2025`: *"These changes necessitate that Index Operations confirm each constituent's compliance with the new requirements before they are added to the tracking baskets…"* | **Improved:** readable three-part memo an analyst can act on. **Worsened:** presents a thin SOP match as settled, with no signal that coverage is uncertain. |
+| **`v3_skeptical`** (memo) | Same document: *"…the applicability of existing SOPs to these changes is uncertain. The relevant SOPs outline the verification process for free float and eligibility screens but do not explicitly address the new currency requirements or fast entry thresholds. Therefore, this situation requires analyst judgment…"* | **Improved:** surfaces thin coverage for the human instead of writing over it; now also scores best on `sop_correct` (8/8). **Worsened:** hedged prose is harder to skim, and it composes quotes rather than copying them (§3.4 of the evaluation report). |
+| **`v1_concise`** (memo) | Flagship: a citation with `locator` and `quote` both set to the literal string `"none found"` | **Worsened:** shortest output, but the least disciplined about evidence — the only variant that emitted a placeholder citation, caught by `citation_grounded` and invisible to `citation_integrity`. |
+
+**The single most useful line in this table** is the `v1_direct` / `v2_reasoned`
+pair: the more sophisticated-sounding prompt was measurably worse, and the only
+way to know was to run both against real labeled cases.
+
 ## Results
 
 Best score of the three runs, per combination:

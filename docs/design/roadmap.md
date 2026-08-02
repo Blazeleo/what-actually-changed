@@ -242,10 +242,11 @@ Frontend visual redesign (separate from the content problem above — the
 
 ## Housekeeping
 
-- **Nothing from this session is committed.** `git status` shows ~28
-  modified files and 6 new files, none staged. Review and commit (or
-  discard what's not wanted) before doing much more — this is real risk
-  sitting in the working tree, not yet backed by git history.
+- ~~**Nothing from this session is committed.**~~ **Resolved 2026-08-02.**
+  Everything is committed and the working tree is clean. The 2026-08-02
+  session added the `citation_grounded` metric, two deadline-extraction
+  fixes, recaptured demo evidence, the restructure into `app/` + one
+  document per requirement, and the submission package itself.
 - A new `OPENAI_API_KEY` was added to `.env` mid-session after the
   previous key hit its Vocareum budget cap (`Exceeded budget 0.5 >
   0.5001728`). The backend was restarted and picked it up successfully.

@@ -44,6 +44,12 @@ committed snapshots.*
 
 ## Verdict
 
+> **Status note, 2026-08-02.** The verdict below was written on 2026-08-01 and is
+> kept verbatim as the record of what the review actually found. Three of its four
+> specific complaints have since been fixed and verified against live runs. Read
+> the "What has changed since" block underneath before treating any of it as a
+> description of the current build.
+
 **The architecture is right; the output is not yet something I'd put in front of my Head of
 Index Operations.** The four-node design, the deterministic diff, the LLM relevance gate,
 and the human sign-off are all sound and well-reasoned — I designed my own pipeline before
@@ -56,6 +62,25 @@ the system* — the SOP literally lists the four steps to take — it's just bei
 before it reaches me. Most of the fixes are small. The one bigger move — letting the LLM
 describe what actually changed, on top of the deterministic evidence — is the thing that
 turns this from a demo into a tool.
+
+### What has changed since (verified 2026-08-02)
+
+| The complaint above | Status now |
+|---|---|
+| "quotes SOP text in a way that drops the actual procedure" | **Fixed.** The memo has a "What to do" part carrying SOP-001 §2.1's four numbered steps. Visible in `evidence/logs/interaction-1-flagship-diff.log` and the rendered snapshot. |
+| "refers to everything by internal codes (`SOP-001 §2.1`)" | **Fixed.** Citations read `Constituent Eligibility Screening (SOP-001)`. Zero old-format citations remain in any captured evidence. |
+| "buries the one real change under 109 material ones" | **Partly fixed.** The memo leads with the free-float theme; the ledger still lists rows, and the headline counts still read high. |
+| "it restates that a change happened… nothing I can act on" | **No longer accurate** as a description of the memo, given the two fixes above. |
+
+**Still open, and worth reading the rest of this document for:** the LLM narration
+layer (P0-1), the flagship's `10% → 10% (no change)` and `5% → 16%` prose defects
+(P1-1 / P1-2), and observability (P0-4 was superseded — the demo now runs on the
+real `.html` press release rather than a hand-cleaned copy). All are tracked in
+`5-evaluation-report.md` §7 and `docs/design/roadmap.md`.
+
+The review's central method — *read the output as the analyst, not as the
+builder* — is the thing that has caught every real defect on this project since,
+including two more on 2026-08-02. That part of the verdict stands.
 
 ---
 

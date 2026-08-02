@@ -26,6 +26,8 @@ matches the project's own "real, verifiable, no faked numbers" standard.
   of the rendered memo view, openable in any browser and printable to PDF.
   Each carries a header block recording the exact inputs, the capture time,
   and what the interaction is meant to show.
+- `evidence/screens/interaction-{1,2,3,5}-*.png` — the same four snapshots as
+  full-page images, for reading at a glance without opening a browser.
 - `evidence/debugged-failure-deadline-extraction.md` — the root-cause and
   before/after write-up for the deadline defect found while capturing this.
 
