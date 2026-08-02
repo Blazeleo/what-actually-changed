@@ -19,7 +19,7 @@ and after this bug existed. The flagship case label reads:
 ```
 
 which the scorer evaluates as *"pass if no deadline is returned, OR if the one
-returned mentions free float"* (`scripts/run_eval.py:123`). The wrong sentence
+returned mentions free float"* (`app/scripts/run_eval.py:123`). The wrong sentence
 mentioned free float. The metric was satisfied by an output no analyst could
 defend.
 
@@ -100,7 +100,7 @@ Three distinct causes, not one:
 
 ## Fix
 
-`src/index_copilot/tools/deadline_extraction.py`:
+`app/src/index_copilot/tools/deadline_extraction.py`:
 
 - A candidate must state a date, a relative duration ("no later than 5 business
   days"), or an immediate-effect phrase.
@@ -118,7 +118,7 @@ boilerplate. It is therefore used only as a floor on what counts as evidence at
 all, never to choose between candidates. The design degrades toward an admitted
 "not found" rather than toward a confident wrong answer.
 
-`src/index_copilot/nodes/impact_mapper.py` — `_display_quote()`: strips Markdown
+`app/src/index_copilot/nodes/impact_mapper.py` — `_display_quote()`: strips Markdown
 emphasis, collapses whitespace, cuts at a sentence or word boundary.
 
 `cli.py` and `MemoView.jsx`: a missing deadline is now *stated* rather than
@@ -140,7 +140,7 @@ Deadline: no change-specific date stated in this document.
 ```
 
 Reporting no deadline is the **correct** answer here, not a degradation:
-`docs/01-problem-framing.md` records that the ground rules PDF never states a
+`2-problem-framing.md` records that the ground rules PDF never states a
 change-specific effective date — that framing lives only in the separate
 changelog document, which the pipeline does extract "June 2026" from
 (eval case `free_float_market_consultation_notice`, still passing).
@@ -158,7 +158,7 @@ changelog document, which the pipeline does extract "June 2026" from
 `deadline_correct` was 9/9 before and after. Both this and the earlier
 diff-coherence failure were invisible to the metrics and caught only by reading
 the output as the end user. The generalisable lesson is recorded in
-`docs/03-evaluation-report.md` under "What this eval does not cover": a label
+`5-evaluation-report.md` under "What this eval does not cover": a label
 permissive enough to accept several outputs will eventually accept a wrong one,
 and a structural check ("is a deadline present, is it topically related") is not
 a correctness check ("is this sentence a deadline").

@@ -5,41 +5,41 @@ venv/
 .env
 *.egg-info/
 .chroma/
-data/feedback_log.jsonl
-data/run_history.jsonl
-frontend/node_modules/
-frontend/dist/
+app/data/feedback_log.jsonl
+app/data/run_history.jsonl
+app/frontend/node_modules/
+app/frontend/dist/
 
 # Eval runs are noise by default -- ~21 local runs, most superseded.
-# The exceptions below are the runs docs/03-evaluation-report.md cites as
+# The exceptions below are the runs 5-evaluation-report.md cites as
 # before/after proof; the rubric asks for that evidence, so those specific
 # runs travel with the repo and the submission zip. Add an exception here
 # when a new run gets cited, rather than committing the whole directory.
-evals/results/*.json
+app/evals/results/*.json
 # baseline, pre applicability-prompt fix. Also the oldest run in the
-# citation_grounded backfill (docs/03 SS3.4), where it scores 5/7.
-!evals/results/eval_run_1784553525.json
+# citation_grounded backfill (5-evaluation-report.md SS3.4), where it scores 5/7.
+!app/evals/results/eval_run_1784553525.json
 # last full run before the diff-interpretation layer
-!evals/results/eval_run_1784911346.json
-# headline run: matches the submitted code (docs/03 SS2), plus the two
+!app/evals/results/eval_run_1784911346.json
+# headline run: matches the submitted code (5-evaluation-report.md SS2), plus the two
 # same-day reproductions behind the consistency table (SS2.2). The third
 # also carries the natively-scored citation_grounded column.
-!evals/results/eval_run_1785612837.json
-!evals/results/eval_run_1785666786.json
-!evals/results/eval_run_1785667259.json
+!app/evals/results/eval_run_1785612837.json
+!app/evals/results/eval_run_1785666786.json
+!app/evals/results/eval_run_1785667259.json
 # deadline phrasing: before / after
-!evals/results/eval_run_1784768112.json
-!evals/results/eval_run_1784768713.json
+!app/evals/results/eval_run_1784768112.json
+!app/evals/results/eval_run_1784768713.json
 # relevance gate, three confirmation runs
-!evals/results/eval_run_1784902971.json
-!evals/results/eval_run_1784903545.json
-!evals/results/eval_run_1784904088.json
+!app/evals/results/eval_run_1784902971.json
+!app/evals/results/eval_run_1784903545.json
+!app/evals/results/eval_run_1784904088.json
 
 .DS_Store
 .codemeter/
 .claude/
 
 # S&P methodology PDFs: test inputs for the provider-agnosticism check
-# (docs/04), not corpus content. Demo corpus stays FTSE-only per BRIEF.md.
-# Provenance and how to re-fetch them are in NEXT_STEPS.md.
-corpus/provider_docs/sp-us-indices-*.pdf
+# (6-engineering-justification.md), not corpus content. Demo corpus stays FTSE-only per docs/design/brief.md.
+# Provenance and how to re-fetch them are in docs/design/roadmap.md.
+app/corpus/provider_docs/sp-us-indices-*.pdf
