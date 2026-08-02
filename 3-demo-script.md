@@ -28,6 +28,11 @@ matches the project's own "real, verifiable, no faked numbers" standard.
   and what the interaction is meant to show.
 - `evidence/screens/interaction-{1,2,3,5}-*.png` — the same four snapshots as
   full-page images, for reading at a glance without opening a browser.
+- `evidence/screens/{pipeline-overview,change-ledger,retrieval,run-history}.*` —
+  four further pages of the running app, captured 2026-08-02: the four-node
+  pipeline paused at sign-off, the interpreted change ledger, raw semantic
+  retrieval with distances, and the run history that is the audit trail. These
+  are embedded in the documents that make claims about them.
 - `evidence/debugged-failure-deadline-extraction.md` — the root-cause and
   before/after write-up for the deadline defect found while capturing this.
 
@@ -50,8 +55,9 @@ Re-running any of these needs a live `OPENAI_API_KEY`. Prose wording varies
 between runs (the LLM is non-deterministic); the applicability call, the
 citations, the extracted deadline and the sign-off gate do not.
 
-Setup: `pip install -e .`, `cp .env.example .env` and fill in
-`OPENAI_API_KEY` (+ `OPENAI_BASE_URL` if applicable). Model: `gpt-4o-mini`.
+Setup, from the repository root: `pip install -e app`, then
+`cp app/.env.example app/.env` and fill in `OPENAI_API_KEY` (+ `OPENAI_BASE_URL`
+if applicable). Model: `gpt-4o-mini`.
 
 ---
 
@@ -145,6 +151,11 @@ They are left in because the demo is meant to show what the tool actually
 does on a real 4.3-year diff, and because a reader who spots them and finds
 them undocumented would be right not to trust the rest.
 
+![Draft impact memo: what changed, what to do, what's affected, sign-off pending.](evidence/screens/figures/memo-card.png)
+
+*Rendered memo view. Full page, including the change ledger and the verbatim
+evidence list: `evidence/screens/interaction-1-flagship-memo.html` (`.png`).*
+
 ---
 
 ## Interaction 2 — out-of-scope document, correctly declined
@@ -167,6 +178,11 @@ Approve this memo as actionable? [approved/rejected]: approved
 
 Final state: analyst_decision = approved
 ```
+
+![Memo reads: does not apply to any tracked index. No action needed.](evidence/screens/interaction-2-out-of-scope.png)
+
+*The refusal as the analyst sees it — the applicability screen says "Does not
+apply · high", and the impact mapper and memo drafter never ran.*
 
 ---
 
@@ -204,6 +220,11 @@ Approve this memo as actionable? [approved/rejected]: rejected
 
 Final state: analyst_decision = rejected
 ```
+
+![Draft memo stamped Rejected, with a coverage gap reported by the relevance gate.](evidence/screens/interaction-3-analyst-rejects.png)
+
+*The only artifact showing the reject path: no log can render the Rejected stamp.
+The gate judged all three retrieved candidates unrelated, each with its reason.*
 
 ---
 
@@ -331,6 +352,13 @@ exactly what it considered and why it rejected it — and it grounds the memo
 on the provider notice rather than inventing SOP coverage to look complete.
 A wrong-but-confident citation is worse than an admitted "not found"; this is
 that principle, working, and visible.
+
+![Relevance gate: three candidates retrieved, each judged unrelated with a stated reason.](evidence/screens/interaction-5-relevance-gate.png)
+
+*Retrieval still returns its nearest matches; the gate rules on each one and the
+rejected ones stay visible with their reasons, rather than being dropped.*
+
+---
 
 ## What these five interactions cover, together
 

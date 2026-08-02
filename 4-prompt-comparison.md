@@ -154,6 +154,11 @@ the direction of the change is worth noting: `v3_skeptical` now scores **8/8 on
 instruction to flag rather than resolve uncertainty has started showing up in
 the numbers, not just the tone.
 
+![v3_skeptical reporting a coverage gap and asking for analyst judgment, memo rejected.](evidence/screens/interaction-3-analyst-rejects.png)
+
+*`v3_skeptical` on a thin match: it reports the coverage gap outright rather than
+writing over it, and the analyst rejected the draft.*
+
 The qualitative difference remains the more important one, and the clearest
 example is still `fast_entry_trading_currency_2025` — a case where retrieval
 returned SOP-001 (free float) for a document genuinely about fast-entry

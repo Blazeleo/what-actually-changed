@@ -44,6 +44,11 @@ running the same workflow one layer removed. **Explicitly not the user:** anyone
 making a trading or positioning decision — the ops-not-trading guardrail is
 load-bearing, not incidental.
 
+![Run history: every run, whether it applied, the impact, and the analyst's decision.](evidence/screens/run-history.png)
+
+*The paper trail the current process lacks — including rejections, not just
+approvals.*
+
 ## 3. Current workflow (as-is)
 
 A notice lands; the analyst reads it in full, checks its stated scope against
@@ -61,6 +66,11 @@ auditor asks.
 watcher → applicability_screen → impact_mapper → memo_drafter → [interrupt: analyst sign-off]
 ```
 
+![The four nodes complete; analyst sign-off paused. Nothing is marked actionable until a human decides.](evidence/screens/pipeline-overview.png)
+
+*The pipeline mid-run: watcher, applicability screen, impact mapper and memo
+drafter all complete, and the run stopped at analyst sign-off.*
+
 The agent drafts everything up to the update itself and cites a source for every
 claim; the update stays human, behind an explicit interrupt. Nothing the agent
 produces is actionable without that sign-off — product framing, not a disclaimer
@@ -72,6 +82,11 @@ effective the June 2026 review (sources in
 `app/corpus/provider_docs/SOURCES.md`). The watcher diffs the two ground rules
 versions and surfaces the §6.4 change; the screen flags all three tracked funds;
 the mapper finds the SOP governing free-float screening; the memo cites both.
+
+![Draft impact memo: what changed, what to do, what's affected, with sign-off pending.](evidence/screens/figures/memo-card.png)
+
+*The output the analyst actually reads. "What to do" carries SOP-001 §2.1's four
+numbered steps, lifted from the procedure rather than paraphrased.*
 
 Testing against the real text forced one design decision: the ground rules PDF
 never states a change-specific effective date, while the separate changelog

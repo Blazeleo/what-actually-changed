@@ -285,6 +285,12 @@ prevents. **Evidence stays deterministic; interpretation became a layer above
 it** — resolving the "diffing is deterministic, not LLM-estimated" guardrail
 without breaking it.
 
+![Change ledger: the free-float theme recognised as one change across three sections, redlined, severity graded.](evidence/screens/change-ledger.png)
+
+*The interpretation layer on the flagship pair. One theme — free float (10%) —
+spanning §6.4, §5 Nationality and §4.1, rather than three unrelated edits; each
+change redlined verbatim and graded with its reason.*
+
 **#8 — HTML ingestion.** `document_fetcher.py` decoded anything non-PDF as plain
 text, so the real quarterly-review press release reached the model as 82,869
 characters of markup. The cascade: the memo went *more* vacuous, the deadline was
@@ -410,7 +416,9 @@ and the pipeline returns `applies=false` with "no action needed". It is scored
 like every other case (`applicability_correct`, passing) and, as §2.3 notes, the
 refusal is structural rather than cosmetic: the case completes in 3.5 s against a
 12–21 s norm because the downstream nodes never run.
-Evidence: `evidence/logs/interaction-2-out-of-scope.log`.
+Evidence: `evidence/logs/interaction-2-out-of-scope.log`, and:
+
+![Memo reads: does not apply to any tracked index. No action needed.](evidence/screens/interaction-2-out-of-scope.png)
 
 **Escalation — a coverage gap reported as a gap.**
 `foreign_ownership_headroom_2024` is a genuine, in-scope change that none of the
@@ -421,12 +429,22 @@ relevance gate produces one: it judges all three retrieved candidates
 citation (§3.1, problem 2). Two independent layers back this up — the structural
 gate, and the `v3_skeptical` memo variant as a prose-level backstop that surfaces
 "this situation requires analyst judgment" rather than writing over uncertainty.
-Evidence: `evidence/logs/interaction-5-relevance-gate.log`.
+Evidence: `evidence/logs/interaction-5-relevance-gate.log`, and:
+
+![Relevance gate: three retrieved candidates, each judged unrelated with a stated reason, reported as a coverage gap.](evidence/screens/interaction-5-relevance-gate.png)
+
+*A rejected match stays visible with its reason. The gap is the finding, not an
+error state.*
 
 **Human sign-off is structural.** `MemoDraft.requires_signoff` is always `True`
 for an applicable document, and the graph's `analyst_signoff` interrupt means
 nothing downstream treats a draft as actionable until a human decides. This is a
 graph-level guarantee, not a convention a node could skip.
+
+![Draft memo stamped Rejected after analyst sign-off.](evidence/screens/interaction-3-analyst-rejects.png)
+
+*The interrupt exercised in the negative. No log can show this — the stamp only
+exists in the rendered view.*
 
 **PII-safe logging.** The honest version, stated in full in
 `6-engineering-justification.md`: the largest part of this guarantee is

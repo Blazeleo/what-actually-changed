@@ -69,6 +69,11 @@ graph. The justification only holds if there's genuinely one
 implementation shared by both call paths — there is (`tools/`), by
 construction.
 
+![Retrieval results ranked by embedding distance, top hit SOP-001 2.1 Free float at 0.8012.](evidence/screens/retrieval.png)
+
+*Raw semantic retrieval over the chunked internal corpus. A hit here means
+"nearest", not "governs" — which is exactly why the next section exists.*
+
 ## Why an LLM-judged relevance gate, not a distance threshold
 
 `impact_mapper`'s retrieval answers "what are the closest SOP sections to
