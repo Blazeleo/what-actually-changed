@@ -1593,15 +1593,75 @@ main {
   opacity: 0.65;
   margin-bottom: 14px;
 }
-.overview-open-memo {
-  display: inline-block;
-  margin-top: 8px;
+.overview-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 32px;
+  align-items: start;
+}
+.overview-main {
+  min-width: 0;
+}
+.overview-side {
+  position: sticky;
+  top: 16px;
+}
+
+/* Draft memo preview - shown alongside Overview rather than only reachable
+   by navigating away, so an analyst can see what's in it before committing
+   to opening the full stage view (and its sign-off actions). */
+.memo-preview {
+  display: block;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--bg-alt);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s, background 0.15s;
+}
+.memo-preview:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-bg);
+}
+.memo-preview__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.memo-preview__error {
+  font-size: 12.5px;
+  color: var(--red);
+  margin: 0 0 8px;
+}
+.memo-preview__body {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text);
+  margin: 0 0 10px;
+}
+.memo-preview__meta {
+  display: flex;
+  gap: 8px;
+  font-size: 11.5px;
+  margin-bottom: 12px;
+}
+.memo-preview__cta {
+  display: block;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--accent);
-  text-decoration: none;
 }
-.overview-open-memo:hover {
-  text-decoration: underline;
+
+@media (max-width: 860px) {
+  .overview-layout {
+    grid-template-columns: 1fr;
+  }
+  .overview-side {
+    position: static;
+  }
 }
 
 .register-table {

@@ -383,7 +383,7 @@ const SUMMARY_PARTS = [
   ["What's affected", /what'?s affected:/i],
 ];
 
-function splitSummary(summary) {
+export function splitSummary(summary) {
   const text = (summary || "").trim();
   if (!text) return null;
 

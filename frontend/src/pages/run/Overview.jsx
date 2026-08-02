@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { StatTileRow } from "../../components/StatTile.jsx";
+import MemoPreview from "../../components/MemoPreview.jsx";
 import { useRun } from "../../runContext.jsx";
 import { listDocuments } from "../../api.js";
 
@@ -54,13 +54,8 @@ function CurrentRunCard() {
 
       <StatTileRow tiles={tiles} />
 
-      {memo && (
-        <Link className="overview-open-memo" to="/run/memo">
-          Open the draft memo →
-        </Link>
-      )}
       {!memo && run.statuses.watcher && (
-        <p className="muted">Pipeline running — see live status in the sidebar once a stage completes.</p>
+        <p className="muted">Pipeline running — the draft memo preview appears on the right once it's ready.</p>
       )}
     </div>
   );
@@ -96,71 +91,82 @@ export default function Overview() {
     });
   }
 
+  const memo = run.statuses.memo_drafter?.state || run.pendingMemo;
+  const awaiting = run.statuses.analyst_signoff?.status === "awaiting" || !!run.pendingMemo;
+
   return (
-    <div className="page">
-      <h1>Overview</h1>
-      <p className="page-intro">
-        index-copilot diffs a provider publication against the version already in force, judges
-        whether it reaches the funds in our register, retrieves the internal procedures it
-        touches, and drafts an impact memo where every claim cites both the source paragraph and
-        the procedure it affects. It explains what it did and stops for a human. It never
-        estimates flows, positions, or trades.
-      </p>
+    <div className="page overview-layout">
+      <div className="overview-main">
+        <h1>Overview</h1>
+        <p className="page-intro">
+          index-copilot diffs a provider publication against the version already in force, judges
+          whether it reaches the funds in our register, retrieves the internal procedures it
+          touches, and drafts an impact memo where every claim cites both the source paragraph and
+          the procedure it affects. It explains what it did and stops for a human. It never
+          estimates flows, positions, or trades.
+        </p>
 
-      <CurrentRunCard />
+        <CurrentRunCard />
 
-      <h2>New run</h2>
-      <form className="run-form" onSubmit={handleRun}>
-        <label>
-          Document to analyze
-          <select value={documentPath} onChange={(e) => setDocumentPath(e.target.value)} required>
-            <option value="">Select a document…</option>
-            {analyzable.map((d) => (
-              <option key={d.path} value={d.path}>
-                {d.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <h2>New run</h2>
+        <form className="run-form" onSubmit={handleRun}>
+          <label>
+            Document to analyze
+            <select value={documentPath} onChange={(e) => setDocumentPath(e.target.value)} required>
+              <option value="">Select a document…</option>
+              {analyzable.map((d) => (
+                <option key={d.path} value={d.path}>
+                  {d.label}
+                </option>
+              ))}
+            </select>
+          </label>
 
-        <label>
-          Prior version (optional, enables diffing)
-          <select value={priorDocumentPath} onChange={(e) => setPriorDocumentPath(e.target.value)}>
-            <option value="">None</option>
-            {analyzable.map((d) => (
-              <option key={d.path} value={d.path}>
-                {d.label}
-              </option>
-            ))}
-          </select>
-        </label>
+          <label>
+            Prior version (optional, enables diffing)
+            <select value={priorDocumentPath} onChange={(e) => setPriorDocumentPath(e.target.value)}>
+              <option value="">None</option>
+              {analyzable.map((d) => (
+                <option key={d.path} value={d.path}>
+                  {d.label}
+                </option>
+              ))}
+            </select>
+          </label>
 
-        <label>
-          Memo prompt variant
-          <select value={memoVariant} onChange={(e) => setMemoVariant(e.target.value)}>
-            {MEMO_VARIANTS.map((v) => (
-              <option key={v.value} value={v.value}>
-                {v.label}
-              </option>
-            ))}
-          </select>
-        </label>
+          <label>
+            Memo prompt variant
+            <select value={memoVariant} onChange={(e) => setMemoVariant(e.target.value)}>
+              {MEMO_VARIANTS.map((v) => (
+                <option key={v.value} value={v.value}>
+                  {v.label}
+                </option>
+              ))}
+            </select>
+          </label>
 
-        <button type="submit" disabled={run.loading || !documentPath}>
-          {run.loading ? "Running…" : "Run pipeline"}
-        </button>
-      </form>
+          <button type="submit" disabled={run.loading || !documentPath}>
+            {run.loading ? "Running…" : "Run pipeline"}
+          </button>
+        </form>
 
-      {loadError && <div className="banner banner--error">{loadError}</div>}
-      {run.error && <div className="banner banner--error">{run.error}</div>}
+        {loadError && <div className="banner banner--error">{loadError}</div>}
+        {run.error && <div className="banner banner--error">{run.error}</div>}
 
-      {!run.runId && (
-        <div className="empty-hint">
-          <p>
-            Tip: to see the flagship methodology change, analyze
-            <code>ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf</code> with prior version
-            <code>…v15.2-2021-12.pdf</code> — a real 25% → 10% free-float rule change.
-          </p>
+        {!run.runId && (
+          <div className="empty-hint">
+            <p>
+              Tip: to see the flagship methodology change, analyze
+              <code>ftse-uk-index-series-ground-rules-v17.1-2026-04.pdf</code> with prior version
+              <code>…v15.2-2021-12.pdf</code> — a real 25% → 10% free-float rule change.
+            </p>
+          </div>
+        )}
+      </div>
+
+      {memo && (
+        <div className="overview-side">
+          <MemoPreview memo={memo} applicability={run.statuses.applicability_screen?.state} finalDecision={run.finalDecision} awaiting={awaiting} />
         </div>
       )}
     </div>
